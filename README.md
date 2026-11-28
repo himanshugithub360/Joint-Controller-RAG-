@@ -55,7 +55,7 @@ on, add a `GITHUB_TOKEN` secret if this repo is private, then run all cells.
 ```
 configs/              Hydra config, scale profiles, versioned prompt templates (configs/prompts/v1)
 envs/                 local conda env, Kaggle pip requirements
-src/budgetrag/        thesis code (data, retrieval, llm, eval, cache tree now; cost, env, features, controller next)
+src/budgetrag/        thesis code (data, retrieval, llm, eval, cache tree, cost now; env, features, controller next)
 scripts/sNN_*.py      one entry script per stage
 kaggle/               notebooks and scripts that run on Kaggle GPUs
 tests/                pytest unit tests
@@ -73,7 +73,7 @@ third_party/          reused repos at pinned commits (fetched, not committed; se
 | 2 | Retrieval (BM25, E5) and retrieval cache | E5 done: top-10 for all 9,125 questions (`reports/STAGE_2_REPORT.md`); BM25 pending (only for E6) |
 | 3 | Model serving on Kaggle, prompts, EM/F1 | Done: all three tiers answer the 500 validation questions; top-3 answer F1 1.5B 44.8 / 3B 47.0 / 7B 50.6; 99.5–100% deterministic (`reports/STAGE_3_REPORT.md`) |
 | 4 | Pilot and tier-gap gate | Done: gate fails for 1.5B/3B/7B (M−S = +2.1), passes with the planned fallback S = 0.5B (+11.4, +3.5); retrieval helps on HotpotQA; K stays {3, 5}; cache projected at 48 GPU-h ≈ 29 h of Kaggle time (`reports/STAGE_4_REPORT.md`) |
-| 5 | Cost model and budgets | |
+| 5 | Cost model and budgets | Done: primary prices measured on Kaggle T4 (per-token GPU-seconds fit, $0.35/GPU-h), secondary = Fireworks size bands; every pilot call costed 4 ways; c_ref = 45.7 micro-USD; test grid {0.5 … 12} × c_ref spans cheapest (0.11) to most expensive path (5.8) (`reports/STAGE_5_REPORT.md`) |
 | 6 | Outcome cache | |
 | 7 | Simulator, oracle, faithfulness gate | |
 | 8–12 | Features, controller, behaviour cloning, PPO-Lagrangian, live fine-tuning | |

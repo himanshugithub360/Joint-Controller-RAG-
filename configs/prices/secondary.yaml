@@ -1,0 +1,17 @@
+# Secondary price table (robustness experiment E6). Fireworks AI serverless prices for base
+# models not listed individually, by parameter count; the same price for input and output:
+#   < 4B: $0.10 / 1M tokens;  4B-16B: $0.20;  > 16B: $0.90
+# https://docs.fireworks.ai/serverless/pricing (read 2026-11-29; the page shows no date).
+# Fireworks lists no retrieval price: retrieval_usd is the primary table's measured price.
+name: fireworks_size_bands
+date: '2026-11-29'
+source: https://docs.fireworks.ai/serverless/pricing
+retrieval_usd: 2.4694e-05
+models:
+  Qwen/Qwen2.5-0.5B-Instruct: {in: 0.10, out: 0.10}
+  Qwen/Qwen2.5-1.5B-Instruct: {in: 0.10, out: 0.10}
+  Qwen/Qwen2.5-3B-Instruct: {in: 0.10, out: 0.10}
+  Qwen/Qwen2.5-7B-Instruct: {in: 0.20, out: 0.20}
+  Qwen/Qwen2.5-14B-Instruct: {in: 0.20, out: 0.20}
+  Qwen/Qwen2.5-32B-Instruct: {in: 0.90, out: 0.90}
+  Qwen/Qwen2.5-72B-Instruct: {in: 0.90, out: 0.90}

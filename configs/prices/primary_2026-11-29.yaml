@@ -1,0 +1,56 @@
+# Primary price table (USD per 1M tokens), written by scripts/s05_cost.py fit.
+# Measured on Kaggle T4s, priced at a public T4 GPU-hour rate; see notes.
+name: measured_t4
+date: '2026-11-29'
+source: Stage 4 vLLM batch logs (Kaggle 2x T4, float16) x 0.35 USD/GPU-hour (https://cloud.google.com/compute/gpus-pricing)
+retrieval_usd: 2.4694e-05
+models:
+  Qwen/Qwen2.5-0.5B-Instruct:
+    in: 0.00357884
+    out: 0.118066
+  Qwen/Qwen2.5-1.5B-Instruct:
+    in: 0.010547
+    out: 0.238575
+  Qwen/Qwen2.5-3B-Instruct:
+    in: 0.0182442
+    out: 0.348844
+  Qwen/Qwen2.5-7B-Instruct:
+    in: 0.0437342
+    out: 1.48782
+notes:
+  fit: per model, batch gpu_s = a * n_in + b * n_out, least squares, no intercept
+  rounds:
+  - 1
+  - 2
+  - 3
+  gpu_hour_usd: 0.35
+  retrieval_s: 0.254
+  per_model:
+    Qwen/Qwen2.5-0.5B-Instruct:
+      batches: 38
+      gpu_s_per_1k_in: 0.03681
+      gpu_s_per_1k_out: 1.21439
+      r2: 0.92
+      gpu_s_total: 542.7
+      gpu_s_fitted: 542.1
+    Qwen/Qwen2.5-1.5B-Instruct:
+      batches: 92
+      gpu_s_per_1k_in: 0.10848
+      gpu_s_per_1k_out: 2.45391
+      r2: 0.964
+      gpu_s_total: 3729.3
+      gpu_s_fitted: 3752.0
+    Qwen/Qwen2.5-3B-Instruct:
+      batches: 38
+      gpu_s_per_1k_in: 0.18765
+      gpu_s_per_1k_out: 3.58811
+      r2: 0.941
+      gpu_s_total: 2486.1
+      gpu_s_fitted: 2484.1
+    Qwen/Qwen2.5-7B-Instruct:
+      batches: 38
+      gpu_s_per_1k_in: 0.44984
+      gpu_s_per_1k_out: 15.30333
+      r2: 0.881
+      gpu_s_total: 6256.2
+      gpu_s_fitted: 6248.3

@@ -74,3 +74,31 @@ llm:
     jobs_dir: kaggle/inputs   # stage4_r{1,2,3}.jsonl.gz (committed; Kaggle reads them from the repo)
     outputs: ${paths.data}/stage4   # unzip stage4_r<N>.zip into <outputs>/r<N>/
     kaggle_quota_h: 30        # Kaggle GPU hours per week (session time, any number of GPUs)
+
+# Stage 5: cost model, price tables and budgets (src/budgetrag/cost, scripts/s05_cost.py).
+cost:
+  # Primary prices are measured, not quoted: no provider still lists Qwen2.5 0.5B/1.5B/3B/7B
+  # together, and size-band prices (Fireworks, Together) give 0.5B, 1.5B and 3B one price.
+  # scripts/s05_cost.py fit regresses each model's batch GPU-seconds on its input and output
+  # tokens (Stage 4 logs, Kaggle T4) and prices them at gpu_hour_usd.
+  primary: configs/prices/primary_2026-11-29.yaml
+  secondary: configs/prices/secondary.yaml   # Fireworks size bands, for E6
+  gpu_hour_usd: 0.35          # Google Cloud Compute Engine, NVIDIA T4, on-demand, us-central1
+  gpu_hour_source: https://cloud.google.com/compute/gpus-pricing
+  fit_rounds: [1, 2, 3]       # Stage 4 rounds whose batch logs the fit uses
+  # one E5 query: encoding + exact search, amortised over Stage 2's 9,120-query pass
+  # (reports/STAGE_2_REPORT.md: 254 ms per query, workstation CPU), priced at gpu_hour_usd
+  retrieval_s: 0.254
+  params:                     # parameters per model (model cards), for the FLOPs view
+    Qwen/Qwen2.5-0.5B-Instruct: 0.49e9
+    Qwen/Qwen2.5-1.5B-Instruct: 1.54e9
+    Qwen/Qwen2.5-3B-Instruct: 3.09e9
+    Qwen/Qwen2.5-7B-Instruct: 7.61e9
+    Qwen/Qwen2.5-14B-Instruct: 14.7e9
+    Qwen/Qwen2.5-32B-Instruct: 32.5e9
+    Qwen/Qwen2.5-72B-Instruct: 72.7e9
+  ref: {tier: M, k: 3}        # c_ref = mean cost of one top-K retrieval + one answer by this tier
+  train_budget: [0.5, 12]     # B_0 ~ U[lo, hi] x c_ref
+  test_budgets: [0.5, 1, 2, 4, 8, 12]
+  mask_quantile: 0.95         # action-mask cost estimates (refilled on the training pool after Stage 6)
+  outputs: ${paths.data}/stage5
