@@ -102,3 +102,16 @@ cost:
   test_budgets: [0.5, 1, 2, 4, 8, 12]
   mask_quantile: 0.95         # action-mask cost estimates (refilled on the training pool after Stage 6)
   outputs: ${paths.data}/stage5
+
+# Stage 6: the outcome cache (scripts/s06_cache.py). Full tree for every question of these
+# splits; LLM calls on Kaggle in three rounds, E5 search on the workstation between them.
+cache:
+  splits: [val, train_pool, test_nq, test_hotpotqa, test_triviaqa, test_popqa, test_2wikimultihopqa,
+           test_musique, test_bamboogle]      # run order; live_ft is never cached (used live)
+  shard_size: 1000            # questions per shard (shard = unit of a Kaggle session)
+  max_depth: 3
+  work: ${paths.data}/stage6  # nodes, gens.sqlite (every finished call), Kaggle outputs r<N>/
+  jobs_dir: kaggle/stage6     # r<N>/shard_XX.jsonl.gz; not on main: published to branch stage6-jobs
+  out: ${paths.data}/cache    # <split>/shard_XX.parquet
+  session_cap_h: 11.0         # Kaggle stops a session at 12 h
+  session_setup_h: 0.4        # venv + model downloads and loads per session
