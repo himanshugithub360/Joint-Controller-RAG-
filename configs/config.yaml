@@ -115,3 +115,20 @@ cache:
   out: ${paths.data}/cache    # <split>/shard_XX.parquet
   session_cap_h: 11.0         # Kaggle stops a session at 12 h
   session_setup_h: 0.4        # venv + model downloads and loads per session
+
+# Stage 7: simulator, oracle and the faithfulness gate (src/budgetrag/env, scripts/s07_sim.py,
+# scripts/s07_gate.py).
+env:
+  view: primary               # price view the simulator charges (others: secondary, gpu, flops)
+  outputs: ${paths.data}/stage7
+  oracle_budgets_per_q: 20    # B_0 draws per training question for the oracle labels (as Stage 10)
+  oracle_seed: 42
+  bench_envs: 4096            # simulator speed test: parallel episodes, total steps, one core
+  bench_steps: 200000
+  gate:
+    split: val
+    n_questions: 500
+    seed: 7                   # question sample, budgets and the three random policies
+    work: ${paths.data}/stage7/gate   # episodes, fresh retrieval memo and gen store, Kaggle outputs g<N>/
+    answer_match: 0.99        # identical answers on at least this share of episodes
+    cost_tol: 0.01            # |mean live cost - mean simulated cost| / mean simulated cost below this
