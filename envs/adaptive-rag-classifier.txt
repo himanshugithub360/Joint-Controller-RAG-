@@ -1,0 +1,18 @@
+# Stage 8: environment for Adaptive-RAG's classifier/run_classifier.py, pinned to the versions in
+# third_party/Adaptive-RAG/requirements.txt (torch < 2.0, transformers at commit 8637316e, accelerate
+# 0.15.0). Libraries that file leaves unpinned are pinned to releases of the same period (early 2023)
+# so the script runs unmodified. Python 3.10. On Kaggle torch comes from the cu117 index.
+torch==1.13.1
+transformers @ git+https://github.com/huggingface/transformers.git@8637316e5e94ba0a2493e5df7846f2f23f46eaef
+accelerate==0.15.0
+datasets==2.10.1
+huggingface_hub==0.13.4
+fsspec==2023.1.0
+pyarrow==11.0.0
+numpy==1.23.5
+pandas==1.5.3
+sentencepiece==0.1.97
+protobuf==3.19.0
+nltk==3.8.1
+filelock
+tqdm

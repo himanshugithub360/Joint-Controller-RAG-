@@ -139,28 +139,42 @@ def from_frame(df: pd.DataFrame, view: str, k_choices, tiers, max_depth: int | N
         answers = np.empty((Q, N, T), dtype=object)
         answers[qi, ni, ti] = df.answer.to_numpy()
     tl = plane("tentative_logprob", np.float32)
-    return CacheArrays(qids=qids, paths=paths, depth=depth, child=child, parent=parent, via=via,
+    feats = None
+    if "features" in df.columns:
+        fr = np.stack(df.features.to_numpy()[first]).astype(np.float32)
+        feats = np.zeros((Q, N, fr.shape[1]), dtype=np.float32)
+        feats[qi[first], ni[first]] = fr
+    return CacheArrays(features=feats, qids=qids, paths=paths, depth=depth, child=child, parent=parent, via=via,
                        k_choices=k_choices, tiers=tiers, view=view,
                        f1=cube("f1", np.float32), em=cube("em", np.float32), ans_cost=cube(f"cost_{view}", np.float64),
                        step=plane(f"step_{view}", np.float64), reach=plane(f"reach_{view}", np.float64),
                        tent_logprob=np.nan_to_num(tl), score_mean=sm, max_depth=int(max_depth), answers=answers)
 
 
-def read_split(cache_dir: Path, split: str, view: str) -> pd.DataFrame:
+def read_split(cache_dir: Path, split: str, view: str, features: bool = False) -> pd.DataFrame:
     files = sorted((cache_dir / split).glob("shard_*.parquet"))
     if not files:
         raise FileNotFoundError(f"no cache shards under {cache_dir / split}: run scripts/s06_cache.py build")
-    cols = COLS + [f"cost_{view}", f"step_{view}", f"reach_{view}"]
+    cols = COLS + [f"cost_{view}", f"step_{view}", f"reach_{view}"] + (["features"] if features else [])
     return pd.concat([pd.read_parquet(f, columns=cols) for f in files], ignore_index=True)
 
 
 def load_split(cfg, split: str, view: str = "primary", keep_answers: bool = False,
-               frame: pd.DataFrame | None = None) -> CacheArrays:
+               frame: pd.DataFrame | None = None, features: bool = False) -> CacheArrays:
+    """features=True: add the Stage 8 node features (cache column "features"), standardised with
+    the train-pool scaler, so the simulator's observation is the 84-dimensional one."""
     from budgetrag.config import repo_path
-    df = frame if frame is not None else read_split(repo_path(cfg.cache.out), split, view)
+    df = frame if frame is not None else read_split(repo_path(cfg.cache.out), split, view, features)
     if "split" in df.columns:
         df = df[df.split == split]
+    if not features and "features" in df.columns:
+        df = df.drop(columns="features")
     a = from_frame(df, view, cfg.retrieval.K_choices, list(cfg.models.tiers), keep_answers=keep_answers)
+    if features:
+        from budgetrag.features import Scaler
+        sc = Scaler.load(repo_path(cfg.features.out) / "scaler.json")
+        a.features = sc.transform(a.features)
+        a.meta["feature_names"] = sc.names
     a.meta["split"] = split
     return a
 

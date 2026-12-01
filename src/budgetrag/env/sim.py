@@ -14,9 +14,10 @@ VecBudgetRAGEnv runs many episodes at once with NumPy. Two modes:
   fixed      reset(options={"qidx": ..., "budget": ...}) runs exactly those episodes once;
              finished slots stay done (used for evaluation and the oracle checks).
 
-Observation (before Stage 8's features): depth one-hot (max_depth + 1), budget left, spent and
-B_0 in units of c_ref, the node's tentative-answer mean log-prob and mean retrieval score.
-If arrays.features is set, its (question, node) row is appended.
+Observation. With Stage 8 features (arrays.features set): the node's 82 standardised features
+followed by B_t / B_0 and log(B_0 / c_ref), 84 in all (budgetrag.features). Without them (tests,
+Stage 7): depth one-hot (max_depth + 1), budget left, spent and B_0 in units of c_ref, the node's
+tentative-answer mean log-prob and mean retrieval score.
 """
 
 from __future__ import annotations
@@ -27,6 +28,7 @@ from gymnasium import spaces
 
 from budgetrag.env.arrays import CacheArrays
 from budgetrag.env.mask import MaskTable
+from budgetrag.features.build import budget_features
 
 
 class VecBudgetRAGEnv(gymnasium.vector.VectorEnv):
@@ -36,8 +38,10 @@ class VecBudgetRAGEnv(gymnasium.vector.VectorEnv):
         self.nK, self.T = len(arrays.k_choices), len(arrays.tiers)
         self.max_depth = min(arrays.max_depth, mask.max_depth)
         self.train_range = tuple(float(x) for x in train_range)
-        nf = 0 if arrays.features is None else arrays.features.shape[-1]
-        self.obs_dim = self.max_depth + 1 + 5 + nf
+        if arrays.features is None:
+            self.obs_dim = self.max_depth + 1 + 5
+        else:
+            self.obs_dim = arrays.features.shape[-1] + 2
         obs_space = spaces.Box(-np.inf, np.inf, (self.obs_dim,), np.float32)
         super().__init__(num_envs, obs_space, spaces.Discrete(arrays.n_actions))
         self.rng = np.random.default_rng(seed)
@@ -88,6 +92,11 @@ class VecBudgetRAGEnv(gymnasium.vector.VectorEnv):
         left = self.b0 - self.spent
         d = a.depth[n]
         self.mask_now = self.m.allowed(d, left, self.max_depth)
+        if a.features is not None:     # Stage 8 observation: 82 node features + B_t / B_0, log(B_0 / c_ref)
+            o = np.empty((self.num_envs, self.obs_dim), dtype=np.float32)
+            o[:, :-2] = a.features[q, n]
+            o[:, -2:] = budget_features(left, self.b0, self.c_ref)
+            return o
         o = np.zeros((self.num_envs, self.obs_dim), dtype=np.float32)
         o[self._ar, d] = 1.0
         j = self.max_depth + 1
@@ -96,8 +105,6 @@ class VecBudgetRAGEnv(gymnasium.vector.VectorEnv):
         o[:, j + 2] = self.b0 / self.c_ref
         o[:, j + 3] = a.tent_logprob[q, n]
         o[:, j + 4] = a.score_mean[q, n]
-        if a.features is not None:
-            o[:, j + 5:] = a.features[q, n]
         return o
 
     # ---- one step ------------------------------------------------------------------------

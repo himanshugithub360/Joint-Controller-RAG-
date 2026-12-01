@@ -132,3 +132,14 @@ env:
     work: ${paths.data}/stage7/gate   # episodes, fresh retrieval memo and gen store, Kaggle outputs g<N>/
     answer_match: 0.99        # identical answers on at least this share of episodes
     cost_tol: 0.01            # |mean live cost - mean simulated cost| / mean simulated cost below this
+
+# Stage 8: observation features and the complexity classifier (src/budgetrag/features,
+# scripts/s08_features.py; classifier trained on Kaggle by kaggle/run_stage8.sh).
+features:
+  out: ${paths.data}/stage8         # classifier outputs, E5 question embeddings, PCA, scaler
+  classifier_labels: flan_t5_xl     # Adaptive-RAG label set (made with its 3B FLAN-T5, closest to the lite tiers)
+  pca_dim: 64
+  qlen_scale: 64                    # question length feature = E5 tokens / 64
+  tokens_scale: 4096                # input tokens so far / 4,096
+  passages_scale: 15                # total passages / 15
+  check_nodes: 100                  # live-vs-cache equality test
