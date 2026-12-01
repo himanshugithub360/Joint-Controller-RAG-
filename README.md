@@ -74,7 +74,7 @@ third_party/          reused repos at pinned commits (fetched, not committed; se
 | 3 | Model serving on Kaggle, prompts, EM/F1 | Done: all three tiers answer the 500 validation questions; top-3 answer F1 1.5B 44.8 / 3B 47.0 / 7B 50.6; 99.5–100% deterministic (`reports/STAGE_3_REPORT.md`) |
 | 4 | Pilot and tier-gap gate | Done: gate fails for 1.5B/3B/7B (M−S = +2.1), passes with the planned fallback S = 0.5B (+11.4, +3.5); retrieval helps on HotpotQA; K stays {3, 5}; cache projected at 48 GPU-h ≈ 29 h of Kaggle time (`reports/STAGE_4_REPORT.md`) |
 | 5 | Cost model and budgets | Done: primary prices measured on Kaggle T4 (per-token GPU-seconds fit, $0.35/GPU-h), secondary = Fireworks size bands; every pilot call costed 4 ways; c_ref = 45.7 micro-USD; test grid {0.5 … 12} × c_ref spans cheapest (0.11) to most expensive path (5.8) (`reports/STAGE_5_REPORT.md`) |
-| 6 | Outcome cache | |
+| 6 | Outcome cache | Done: full depth-3 trees (15 nodes × 3 tiers) for all 8,625 cached questions (val, train pool, 7 test sets), 388,125 rows; 3 Kaggle rounds, 40.9 GPU-h (plus 2.8 reused from Stage 4); best-node F1 val S 50.5 / M 63.4 / L 66.8, any tier any node 71.0; matches the Stage 4 pilot (11 of 12 cells within question-level noise; 22,489 of 22,500 pilot rows reproduced exactly) (`reports/STAGE_6_REPORT.md`) |
 | 7 | Simulator, oracle, faithfulness gate | |
 | 8–12 | Features, controller, behaviour cloning, PPO-Lagrangian, live fine-tuning | |
 | 13–16 | Baselines, evaluation, statistics, release | |

@@ -133,20 +133,8 @@ def write_cache(cfg, cache: pd.DataFrame) -> list[Path]:
 
 def mask_table(cfg, cache: pd.DataFrame, split: str = "train_pool") -> list[dict]:
     """95th percentile of each action's cost by step depth (Stage 5, step 7), every view."""
-    qn = float(cfg.cost.mask_quantile)
-    d = cache[cache.split == split]
-    nodes = d.drop_duplicates(["qid", "path"])
-    nodes = nodes[nodes.depth > 0]
-    nodes = nodes.assign(k=nodes.path.str.split("-").str[-1].astype(int))
-    out = []
-    for v in VIEWS:
-        for (dep, k), x in nodes.groupby(["depth", "k"]):
-            out.append({"view": v, "action": f"RETRIEVE({k})", "depth": int(dep) - 1,
-                        "q": float(x[f"step_{v}"].quantile(qn)), "mean": float(x[f"step_{v}"].mean())})
-        for (dep, t), x in d.groupby(["depth", "tier"]):
-            out.append({"view": v, "action": f"ANSWER({t})", "depth": int(dep),
-                        "q": float(x[f"cost_{v}"].quantile(qn)), "mean": float(x[f"cost_{v}"].mean())})
-    return out
+    from budgetrag.env.mask import mask_rows
+    return mask_rows(cache[cache.split == split], float(cfg.cost.mask_quantile), VIEWS)
 
 
 def build(cfg, gs: GenStore) -> None:
@@ -264,8 +252,11 @@ def report(cfg, cache: pd.DataFrame, q: pd.DataFrame, tr: dict, s6) -> None:
     for t in tiers:
         m = tr["models"][t]
         for dep in range(4):
-            a = tp[(tp.tier == t) & (tp.depth == dep)].f1
-            b = pil[(pil.model == m) & (pil.path.map(tree.depth) == dep)].f1
+            # a question's nodes at one depth are correlated (shared question, nested evidence), so the unit of
+            # sampling is the question: compare per-question means, not rows (rows understate the SE ~2x)
+            a = tp[(tp.tier == t) & (tp.depth == dep)].groupby("qid").f1.mean()
+            sel = pil[(pil.model == m) & (pil.path.map(tree.depth) == dep)]
+            b = sel.groupby("qid").f1.mean()
             if len(a) and len(b):
                 se = np.sqrt(a.var() / len(a) + b.var() / len(b))
                 ok = abs(a.mean() - b.mean()) <= 2 * se
@@ -275,10 +266,19 @@ def report(cfg, cache: pd.DataFrame, q: pd.DataFrame, tr: dict, s6) -> None:
     match = len(checks) > 0 and sum(checks) >= len(checks) - 1
     lines += ["## Match with the Stage 4 pilot", "",
               "Mean F1 (%) by tier and depth: the 500 pilot questions (Stage 4) against the rest of the training pool "
-              "(same split, disjoint questions). Within noise = difference at most 2 standard errors.", "",
+              "(same split, disjoint questions). Within noise = difference at most 2 standard errors, with the "
+              "question as the sampling unit (per-question mean F1 at that depth).", "",
               "| Tier | Depth | Pilot | Rest of training pool | 2 SE | Within noise |", "|---|---|---|---|---|---|"] + rows
     lines += ["", f"{sum(checks)} of {len(checks)} within noise (rule: all but at most one, as 2 SE is a ~95% band) "
-              f"-> **{'match' if match else 'NO match'}**.", ""]
+              f"-> **{'match' if match else 'NO match'}**. The cells share the same 500 questions, so they are not "
+              "independent tests: a pilot sample that is slightly harder shows up in every depth >= 1 cell at once.", ""]
+    inv = {v: k for k, v in tr["models"].items()}
+    same = pil.assign(tier=pil.model.map(inv)).dropna(subset=["tier"]).merge(
+        cache[["qid", "path", "tier", "f1"]], on=["qid", "path", "tier"], suffixes=("_pilot", "_cache"))
+    diff = int(((same.f1_pilot - same.f1_cache).abs() > 1e-9).sum())
+    lines += [f"Row-level reproduction: {len(same):,} pilot answer rows (tiers S, M, L) are also in the cache; "
+              f"{len(same) - diff:,} have the same F1 and {diff:,} differ (the cache regenerated a few calls whose "
+              "prompt keys did not match Stage 4's; greedy vLLM output can change with batch composition).", ""]
 
     # mask table
     mt = mask_table(cfg, cache)
