@@ -112,8 +112,10 @@ class PassageNorm:
     def __call__(self, d: int) -> str:
         if d not in self.memo:
             from budgetrag.eval.metrics import normalize_answer
-            self.store.ensure([d])
-            self.memo[d] = normalize_answer(f"{self.store.df.at[d, 'title']} {self.store.df.at[d, 'text']}")
+            if d not in self.store.df.index:
+                self.store.ensure([d])
+            r = self.store.df.loc[d]
+            self.memo[d] = normalize_answer(f"{r['title']} {r['text']}")
         return self.memo[d]
 
 
