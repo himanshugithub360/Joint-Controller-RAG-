@@ -170,6 +170,14 @@ def cache_nodes(cfg) -> pd.DataFrame:
     keys = pd.read_parquet(repo_path(cfg.cache.work) / "nodes.parquet", columns=["qid", "path", "key_tentative",
                                                                                  "key_subquery"])
     df = df.merge(keys, on=["qid", "path"], how="left", validate="one_to_one")
+    # The query that retrieved a node's last passages. Stage 6 overwrote search_query of every node it
+    # expanded with the node's own sub-query (what its children search), so it is the parent's
+    # search_query; depth-1 nodes were retrieved with the question.
+    from budgetrag.cache import tree
+    own = dict(zip(zip(df.qid, df.path), df.search_query))
+    qtext = questions(cfg).set_index("qid").question
+    df["search_query"] = [None if not p else (qtext[q] if tree.depth(p) == 1 else own[(q, tree.parent(p))])
+                          for q, p in zip(df.qid, df.path)]
     if df.key_tentative.isna().any():
         raise SystemExit("cache nodes without a helper key in nodes.parquet")
     gs = GenStore(repo_path(cfg.cache.work) / "gens.sqlite")
@@ -180,20 +188,24 @@ def cache_nodes(cfg) -> pd.DataFrame:
     return df
 
 
+def cache_chains(cfg) -> dict:
+    """NodeRecord chains of every cached (question, node)."""
+    nodes = cache_nodes(cfg)
+    hits = hits_for(repo_path(cfg.paths.retrieval_memo), list(nodes.search_query.dropna().unique()),
+                    int(cfg.retrieval.topk))
+    # root children search the question itself: the cache took those top-10s from Stage 2's
+    # retrieval cache, which wins over any later search of the same string in the memo
+    rc = pd.read_parquet(repo_path(cfg.paths.retrieval_cache))
+    hits.update({qq: [int(x) for x in ids] for qq, ids in zip(rc["query"], rc["doc_ids"])})
+    return chains(nodes, hits, nodes.attrs["n_in"])
+
+
 def cmd_build(cfg) -> None:
     from budgetrag.features import NAMES, Scaler, node_features
     import time
     t0 = time.time()
     qr = question_records(cfg)
-    nodes = cache_nodes(cfg)
-    n_in = nodes.attrs["n_in"]
-    hits = hits_for(repo_path(cfg.paths.retrieval_memo), list(nodes.search_query.dropna().unique()),
-                    int(cfg.retrieval.topk))
-    # root children search the question itself; Stage 2 stored those top-10s in the retrieval cache
-    rc = pd.read_parquet(repo_path(cfg.paths.retrieval_cache))
-    for qq, ids in zip(rc["query"], rc["doc_ids"]):
-        hits.setdefault(qq, [int(x) for x in ids])
-    ch = chains(nodes, hits, n_in)
+    ch = cache_chains(cfg)
     pn, sc = PassageNorm(cfg), scales(cfg)
     keys = list(ch)
     X = np.stack([node_features(qr[q], ch[(q, p)], pn, sc) for q, p in keys])
@@ -245,25 +257,53 @@ def cmd_check(cfg) -> None:
     for eid, grp in live.groupby("eid"):
         for k, v in chains(grp, hits, n_in).items():
             lch[(eid,) + k] = v
-    rng = np.random.default_rng(int(cfg.env.gate.seed))
-    keys = sorted(lch)
-    pick = [keys[i] for i in rng.choice(len(keys), int(cfg.features.check_nodes), replace=False)]
+    # Live LLM outputs are re-generated, so a few differ from the cache (Stage 7 gate) and the mean
+    # log-probs carry GPU numeric noise. The check: wherever the live inputs equal the cached ones
+    # (same passages, hits, answers and token counts; log-prob within logprob_tol; retrieval scores
+    # within 1e-6, the memo's rounding), the live path must give the cached features (to 2e-6, the
+    # log-prob feature within logprob_tol).
+    tol = float(cfg.features.logprob_tol)
+    cch = cache_chains(cfg)
     qr, pn, sc = question_records(cfg), PassageNorm(cfg), scales(cfg)
     cached = pd.read_parquet(out_dir(cfg) / "features_index.parquet")
     X = np.load(out_dir(cfg) / "features_raw.npy")
     pos = {(q, p): i for i, (q, p) in enumerate(zip(cached.qid, cached.path))}
+    j_lp = NAMES.index("tent_logprob")
+
+    def same_inputs(a, b):
+        return len(a) == len(b) and all(
+            x.depth == y.depth and x.k == y.k and list(x.doc_ids) == list(y.doc_ids)
+            and np.allclose(x.doc_scores, y.doc_scores, atol=1e-6) and list(x.hits[:x.k]) == list(y.hits[:y.k])
+            and x.tentative == y.tentative and abs(x.tent_logprob - y.tent_logprob) <= tol
+            and x.n_in_tentative == y.n_in_tentative
+            and (x is a[-1] or x.n_in_subquery == y.n_in_subquery) for x, y in zip(a, b))
+
     rows = []
-    for eid, q, p in pick:
-        fl = node_features(qr[q], lch[(eid, q, p)], pn, sc)
-        fc = X[pos[(q, p)]]
-        diff = np.where(np.abs(fl - fc) > 1e-6)[0]
-        rows.append({"eid": eid, "qid": q, "path": p, "depth": len(lch[(eid, q, p)]) - 1, "equal": len(diff) == 0,
-                     "differs": [NAMES[j] for j in diff]})
+    for (eid, q, p), lc in sorted(lch.items()):
+        cc = cch[(q, p)]
+        fl, fc = node_features(qr[q], lc, pn, sc), X[pos[(q, p)]]
+        d = np.abs(fl.astype(np.float64) - fc)
+        d[j_lp] = 0.0 if d[j_lp] <= tol else d[j_lp]
+        diff = [NAMES[j] for j in np.where(d > 2e-6)[0]]   # retrieval memos store scores to 6 decimals
+        rows.append({"eid": int(eid), "qid": q, "path": p, "depth": len(lc) - 1, "inputs_same": same_inputs(lc, cc),
+                     "features_equal": not diff, "differs": diff,
+                     "logprob_diff": float(abs(lc[-1].tent_logprob - cc[-1].tent_logprob))})
     res = pd.DataFrame(rows)
-    out = {"nodes": len(res), "equal": int(res.equal.sum()), "by_depth": res.groupby("depth").equal.agg(["sum", "count"])
-           .to_dict("index"), "unequal": res[~res.equal].to_dict("records")}
+    same = res[res.inputs_same]
+    rng = np.random.default_rng(int(cfg.env.gate.seed))
+    pick = same.iloc[np.sort(rng.choice(len(same), int(cfg.features.check_nodes), replace=False))]
+    out = {"live_nodes": len(res), "inputs_same": int(res.inputs_same.sum()),
+           "features_equal_given_same_inputs": int(same.features_equal.sum()),
+           "sample": {"nodes": len(pick), "equal": int(pick.features_equal.sum()),
+                      "by_depth": pick.groupby("depth").features_equal.agg(["sum", "count"]).to_dict("index")},
+           "logprob_diff_quantiles": res.logprob_diff.quantile([0.5, 0.9, 0.99, 1.0]).round(6).to_dict(),
+           "pass": bool(len(pick) == int(cfg.features.check_nodes) and pick.features_equal.all()
+                        and same.features_equal.all()),
+           "inputs_differ": res[~res.inputs_same].drop(columns=["inputs_same"]).to_dict("records"),
+           "unequal_given_same_inputs": same[~same.features_equal].to_dict("records")}
     (out_dir(cfg) / "check.json").write_text(json.dumps(out, indent=2, default=str), encoding="utf-8")
-    print(json.dumps(out, indent=2, default=str))
+    print(json.dumps({k: v for k, v in out.items() if k != "inputs_differ"}, indent=2, default=str))
+    print(f"{len(res) - len(same)} live nodes have inputs that differ from the cache (listed in check.json)")
 
 
 COMMANDS = {"export": cmd_export, "classifier": cmd_classifier, "embed": cmd_embed, "build": cmd_build,

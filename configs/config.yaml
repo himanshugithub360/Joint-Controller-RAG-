@@ -143,3 +143,4 @@ features:
   tokens_scale: 4096                # input tokens so far / 4,096
   passages_scale: 15                # total passages / 15
   check_nodes: 100                  # live-vs-cache equality test
+  logprob_tol: 0.01                 # re-generated mean log-probs differ by GPU noise (median 1e-4, p99 6e-3)

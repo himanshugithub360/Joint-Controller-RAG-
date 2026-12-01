@@ -136,4 +136,6 @@ def test_cache_equals_live_on_100_nodes():
     import s08_features
     s08_features.cmd_check(load_config())
     res = json.loads((_out() / "check.json").read_text())
-    assert res["nodes"] == 100 and res["equal"] == 100, res["unequal"]
+    assert res["sample"]["nodes"] == 100 and res["sample"]["equal"] == 100, res["unequal_given_same_inputs"]
+    assert res["features_equal_given_same_inputs"] == res["inputs_same"] and res["pass"]
+    assert res["inputs_same"] >= 0.98 * res["live_nodes"]      # live LLM/search outputs that differ (Stage 7 gate)

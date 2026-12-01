@@ -6,7 +6,10 @@ one row per (question, node, answer tier) (plan Stage 6, step 4), the mask cost 
 
 Row columns:
   qid, split, shard, dataset, path, depth, passage_ids, scores
-  search_query        the query whose results were added last (root: none)
+  search_query        depth 1-2: the query this node's children search (its sub-query, or the
+                      question if that is empty); depth 3: the query that retrieved the node;
+                      root: none. The query that retrieved a node is its parent's search_query
+                      (the question at depth 1). Stage 8 uses that rule.
   subquery            the helper's sub-query written at this node (depth 1-2)
   tentative_answer, tentative_logprob, tentative_em, tentative_f1
   first_correct_depth AutoSearch's label: earliest depth on the path (root .. node) whose
