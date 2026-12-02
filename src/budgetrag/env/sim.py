@@ -50,6 +50,7 @@ class VecBudgetRAGEnv(gymnasium.vector.VectorEnv):
         self.num_envs = num_envs
         self.is_vector_env = True
         self.closed = False
+        self.viewer = None               # gymnasium < 1.0 reads it in close()
         self.single_observation_space, self.single_action_space = obs_space, act_space
         self.observation_space = batch_space(obs_space, n=num_envs)
         self.action_space = batch_space(act_space, n=num_envs)

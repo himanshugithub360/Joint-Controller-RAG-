@@ -144,3 +144,24 @@ features:
   passages_scale: 15                # total passages / 15
   check_nodes: 100                  # live-vs-cache equality test
   logprob_tol: 0.01                 # re-generated mean log-probs differ by GPU noise (median 1e-4, p99 6e-3)
+
+# Stage 10: behaviour cloning on the masked-oracle labels (src/budgetrag/controller/bc.py,
+# scripts/s10_bc.py). Labels: Stage 7's oracle_train_pool.parquet (env.oracle_budgets_per_q draws
+# of B_0 ~ U[cost.train_budget] x c_ref per training question, seed env.oracle_seed).
+bc:
+  out: ${paths.data}/stage10        # replayed dataset, checkpoints bc_seed{0..4}.pt, histories
+  # labels: "oracle" = the plan's recipe (the cheapest max-F1 path, one action per step, cross-entropy);
+  # "sets" = every max-F1 within-budget path the mask allows (controller.bc.optimal_sets). The oracle's
+  # cheapest-among-ties choice depends on outcomes the policy cannot observe; on seed 0 the plan's
+  # recipe reached validation AUC 0.287, sets 0.435 (reports/STAGE_10_REPORT.md).
+  labels: sets
+  set_loss: any                     # -log P(optimal set); "uniform" = cross-entropy to the uniform set distribution
+  dropout: 0.3                      # trunk dropout during BC only (5,000 training questions are easy to memorise)
+  weight_decay: 0.0
+  lr: 3.0e-4
+  batch: 1024
+  epochs: 20                        # at most; stops after `patience` epochs without a better validation AUC
+  patience: 5
+  grad_clip: 1.0
+  val_split: val
+  threads: 8                        # CPU threads for training (the net is ~0.1M parameters)

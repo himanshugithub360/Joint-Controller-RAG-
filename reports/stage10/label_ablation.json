@@ -1,0 +1,13 @@
+{
+  "note": "Exploratory runs on seed 0 before fixing the Stage 10 recipe: validation AUC of the best epoch (greedy, val split, 6 test budgets). Same network, Adam lr 3e-4, batch 1024, clipping 1.0. Reproduce with scripts/s10_bc.py and the bc.* config keys (the 'oracle without F1 = 0 episodes' row filtered the replayed oracle tuples by hand).",
+  "runs": [
+    {"labels": "oracle (plan recipe)", "loss": "cross-entropy", "dropout": 0.0, "weight_decay": 0.0, "epochs": 20, "best_epoch": 5, "val_auc": 0.2867},
+    {"labels": "oracle without F1 = 0 episodes", "loss": "cross-entropy", "dropout": 0.0, "weight_decay": 0.0, "epochs": 20, "best_epoch": 5, "val_auc": 0.3576},
+    {"labels": "sets", "loss": "-log P(set)", "dropout": 0.0, "weight_decay": 0.0, "epochs": 20, "best_epoch": 1, "val_auc": 0.4286},
+    {"labels": "sets", "loss": "-log P(set)", "dropout": 0.3, "weight_decay": 0.0, "epochs": 10, "best_epoch": 3, "val_auc": 0.4354},
+    {"labels": "sets", "loss": "-log P(set)", "dropout": 0.3, "weight_decay": 0.1, "epochs": 10, "best_epoch": 3, "val_auc": 0.4350},
+    {"labels": "sets", "loss": "-log P(set)", "dropout": 0.0, "weight_decay": 0.0, "lr": 1e-4, "epochs": 10, "best_epoch": 2, "val_auc": 0.4333},
+    {"labels": "sets", "loss": "uniform soft target", "dropout": 0.3, "weight_decay": 0.0, "epochs": 8, "best_epoch": 2, "val_auc": 0.4321},
+    {"labels": "sets", "loss": "uniform soft target", "dropout": 0.0, "weight_decay": 0.0, "epochs": 8, "best_epoch": 1, "val_auc": 0.4084}
+  ]
+}

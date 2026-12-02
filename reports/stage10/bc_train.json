@@ -1,0 +1,21 @@
+{
+  "labels": "sets",
+  "episodes": 100000,
+  "episodes_used": 78498,
+  "episodes_best_f1_zero": 21502,
+  "questions": 5000,
+  "tuples": 744862,
+  "tuples_per_episode": 9.488929654258706,
+  "obs_dim": 84,
+  "mean_set_size": 2.624189447172765,
+  "actions": {
+    "RETRIEVE(3)": 0.4502525299988454,
+    "RETRIEVE(5)": 0.4443615058896816,
+    "ANSWER(S)": 0.4041540580671319,
+    "ANSWER(M)": 0.6711149179311067,
+    "ANSWER(L)": 0.6543064352859993
+  },
+  "label_f1": 0.7019644391565025,
+  "label_over": 0.0,
+  "seconds": 10.7
+}

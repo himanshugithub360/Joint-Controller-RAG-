@@ -31,12 +31,13 @@ def _init(layer: nn.Linear, gain: float) -> nn.Linear:
 
 
 class ControllerNet(nn.Module):
-    def __init__(self, obs_dim: int = OBS_DIM, hidden: int = 256, head_gain: float = 0.01):
+    def __init__(self, obs_dim: int = OBS_DIM, hidden: int = 256, head_gain: float = 0.01, dropout: float = 0.0):
         super().__init__()
         g = nn.init.calculate_gain("relu")
+        # dropout (behaviour cloning only, Stage 10) is a no-op in eval mode and adds no parameters
         self.trunk = nn.Sequential(
-            _init(nn.Linear(obs_dim, hidden), g), nn.LayerNorm(hidden), nn.ReLU(),
-            _init(nn.Linear(hidden, hidden), g), nn.LayerNorm(hidden), nn.ReLU())
+            _init(nn.Linear(obs_dim, hidden), g), nn.LayerNorm(hidden), nn.ReLU(), nn.Dropout(dropout),
+            _init(nn.Linear(hidden, hidden), g), nn.LayerNorm(hidden), nn.ReLU(), nn.Dropout(dropout))
         self.stop = _init(nn.Linear(hidden, 2), head_gain)        # 0 retrieve, 1 answer
         self.k = _init(nn.Linear(hidden, N_K), head_gain)
         self.tier = _init(nn.Linear(hidden, N_TIERS), head_gain)
