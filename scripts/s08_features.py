@@ -65,8 +65,8 @@ def cmd_classifier(cfg) -> None:
         "valid_acc_rescored": resc["final_acc_score"],
         "pred_share_by_dataset": p.groupby("dataset").pred.value_counts(normalize=True).unstack(fill_value=0)
                                   .round(3).to_dict("index"),
-        "mean_probs_by_hops": p[p.dataset == "musique"].groupby("hops")[["p_A", "p_B", "p_C"]].mean().round(3)
-                              .to_dict("index"),
+        "mean_probs_by_hops": {str(int(h)): v for h, v in p[p.dataset == "musique"].groupby("hops")[["p_A", "p_B", "p_C"]]
+                               .mean().round(3).to_dict("index").items()},
     }
     p[["qid", "p_A", "p_B", "p_C", "pred"]].to_parquet(out_dir(cfg) / "complexity.parquet", index=False)
     (out_dir(cfg) / "classifier.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
@@ -306,8 +306,117 @@ def cmd_check(cfg) -> None:
     print(f"{len(res) - len(same)} live nodes have inputs that differ from the cache (listed in check.json)")
 
 
+# ---- report -----------------------------------------------------------------------------------
+
+def cmd_report(cfg) -> None:
+    from sklearn.metrics import roc_auc_score
+    from budgetrag.features import GROUPS, NAMES, PCA
+    o = out_dir(cfg)
+    clf = json.loads((o / "classifier.json").read_text())
+    chk = json.loads((o / "check.json").read_text())
+    rt = json.loads((o / "runtime_classifier_check.json").read_text())
+    pca = PCA.load(o / "pca.npz")
+    stats = pd.read_csv(o / "feature_stats.csv").set_index("name")
+    X = np.load(o / "features_raw.npy")
+    idx = pd.read_parquet(o / "features_index.parquet")
+    # sanity: do the confidence features say whether the tentative answer is right?
+    cache = pd.concat([pd.read_parquet(f, columns=["qid", "path", "tier", "tentative_em", "tentative_f1", "split"])
+                       for f in sorted(repo_path(cfg.cache.out).glob("*/shard_*.parquet"))])
+    cache = cache[cache.tier == list(cfg.models.tiers)[0]]
+    m = idx.merge(cache, on=["qid", "path"], how="left")
+    ok = (m.tentative_em > 0).to_numpy()
+    tr = (m.split == "train_pool").to_numpy()
+    auc = {n: roc_auc_score(ok[tr], X[tr, NAMES.index(n)]) for n in ["tent_logprob", "tent_in_evidence", "top1_score",
+                                                                      "p_no_retrieval", "p_multi_step"]}
+    q = questions(cfg).merge(pd.read_parquet(o / "complexity.parquet"), on="qid")
+    by_ds = q.groupby("dataset")[["p_A", "p_B", "p_C"]].mean()
+    by_ds["pred A/B/C"] = q.groupby("dataset").pred.apply(
+        lambda s: " / ".join(f"{(s == c).mean():.0%}" for c in "ABC"))
+    hops = q[q.dataset == "musique"].groupby(q.hops.fillna(0).astype(int))[["p_A", "p_B", "p_C"]].mean()
+
+    L = ["# Stage 8 report: features and the complexity classifier", "",
+         "## Complexity classifier (Adaptive-RAG)", "",
+         f"- Adaptive-RAG's own training script (`classifier/run_classifier.py`, commit 0c88670) and its released "
+         f"labels: `{clf['label_set']}/binary_silver/train.json` (3,692 questions; labels from its FLAN-T5-XL runs "
+         f"plus dataset-bias labels), validated on `silver/valid.json` (1,350). t5-large, lr 3e-5, batch 32 "
+         f"(as 8 x 4 gradient accumulation on a T4), seed 42. Not relabelled. One Kaggle session (two T4s, one run "
+         f"per GPU at a time): 2.3 h including scoring the project's questions.",
+         "- Epoch sweep (validation accuracy, %): " + ", ".join(f"{e} epochs {a:.2f}" for e, a in
+                                                              sorted(clf["valid_acc_by_epochs"].items(), key=lambda x: int(x[0]))),
+         f"- Kept: **{clf['best_epochs']} epochs, validation accuracy {clf['valid_acc']:.2f}%**; our scoring of the same "
+         f"checkpoint (`kaggle/stage8_classify.py`, used for every project question) gives {clf['valid_acc_rescored']:.2f}%.",
+         "- The run-time scorer (`budgetrag.features.classifier`, current transformers, CPU) on the downloaded "
+         "checkpoint reproduces the Kaggle probabilities of 40 random questions to "
+         f"{rt['max_abs_diff']:.1e} (same class for {rt['same_class']:.0%}).",
+         "- Checkpoint: `data/stage8/stage8_classifier/model/` (2.95 GB, not in git).", "",
+         "Mean class probabilities per dataset (A no retrieval, B single-step, C multi-step) and the share of each "
+         "predicted class:", "",
+         "| Dataset | P(A) | P(B) | P(C) | Predicted A / B / C |", "|---|---|---|---|---|"]
+    for d, r in by_ds.iterrows():
+        L.append(f"| {d} | {r.p_A:.2f} | {r.p_B:.2f} | {r.p_C:.2f} | {r['pred A/B/C']} |")
+    L += ["", "MuSiQue by hop count: " + "; ".join(f"{h} hops P(C) {r.p_C:.2f}" for h, r in hops.iterrows() if h > 0), "",
+          "## Query embedding", "",
+          f"E5-base-v2 (`query: ` prefix) for all 9,125 questions; PCA to {len(pca.explained)} dimensions fitted on the "
+          f"5,000 train-pool questions keeps {pca.explained.sum():.1%} of the variance (first component "
+          f"{pca.explained[0]:.1%}).", "",
+          "## Features", "",
+          f"{X.shape[0]:,} cache nodes (8,625 questions x 15) x 82 budget-free features, stored raw as the cache column "
+          "`features` (every tier row of a node carries it); the environment adds B_t / B_0 and log(B_0 / c_ref). "
+          "`load_split(..., features=True)` standardises with the train-pool scaler (`data/stage8/scaler.json`; "
+          "one-hot and 0/1 features unscaled), and the simulator's observation is then 84-dimensional.", "",
+          "| Group | Dims | Feature | Train mean | Train std | Min | Max |", "|---|---|---|---|---|---|---|"]
+    for g, names in GROUPS.items():
+        if g == "budget":
+            L.append("| budget | 2 | B_t / B_0, log(B_0 / c_ref) | run time | | | |")
+            continue
+        if g == "query":
+            L.append(f"| query | 64 | PCA components | 0 | {stats.loc[names, 'train_std'].min():.3f}-"
+                     f"{stats.loc[names, 'train_std'].max():.3f} | | |")
+            continue
+        for i, n in enumerate(names):
+            s = stats.loc[n]
+            raw_mean = X[tr, NAMES.index(n)].mean()
+            raw_std = X[tr, NAMES.index(n)].std()
+            L.append(f"| {g if i == 0 else ''} | {len(names) if i == 0 else ''} | {n} | {raw_mean:.3f} | {raw_std:.3f} | "
+                     f"{s['min']:.3f} | {s['max']:.3f} |")
+    L += ["", "Sanity check (train-pool nodes): AUC of each feature for 'the helper's tentative answer is an exact "
+          "match' — " + ", ".join(f"{n} {a:.3f}" for n, a in auc.items()) + ".", "",
+          "## Cache features = live features", "",
+          f"The Stage 7 gate replayed {chk['live_nodes']:,} nodes live (fresh E5 search, every helper call re-run on "
+          "Kaggle). The live runner's records go through the same `node_features()` as the cache's.",
+          f"- {chk['inputs_same']:,} live nodes have the same inputs as the cache (passages, hits, helper answers and "
+          f"token counts; mean log-prob within {cfg.features.logprob_tol}). The other "
+          f"{chk['live_nodes'] - chk['inputs_same']} differ because a live helper call or search came out differently, "
+          "the same 1% the gate measured.",
+          f"- Re-generated mean log-probs differ by GPU noise even when the text is identical: median "
+          f"{chk['logprob_diff_quantiles']['0.5']:.1e}, 99th percentile {chk['logprob_diff_quantiles']['0.99']:.1e}.",
+          f"- **{chk['features_equal_given_same_inputs']:,} of {chk['inputs_same']:,}** nodes with the same inputs give "
+          f"the cached features (to 2e-6; retrieval memos keep 6 decimals); the 100-node sample: "
+          f"{chk['sample']['equal']} of {chk['sample']['nodes']}. **Equality test: "
+          f"{'PASS' if chk['pass'] else 'FAIL'}.**", "",
+          "## Departures", "",
+          "- Classifier batch 32 as 8 x 4 gradient accumulation (15 GB T4; the schedule counts optimiser steps, so "
+          "the update count is unchanged) and epochs {15, 25, 35} instead of {15, 20, 25, 30, 35} (GPU quota).",
+          "- Label set: Adaptive-RAG releases three (FLAN-T5-XL, FLAN-T5-XXL, GPT-3.5); FLAN-T5-XL's is used as the "
+          "closest to the lite tiers (0.5-7B).",
+          "- Evidence features use each step's own retrieval: top-1 / mean / top-1 minus K-th score of the passages "
+          "the step added; 'overlap' is the share of the step's top-K hits already in the parent's evidence; 'new "
+          "passages' is the number added / 5. Input tokens so far count the helper prompts on the path (tentative "
+          "answers and sub-queries), as the plan's 'input tokens so far / 4,096'.",
+          "- The cache's `search_query` column is the query a node's children search (Stage 6 overwrites it when a "
+          "node is expanded); the feature builder takes each node's retrieving query from its parent. The Stage 6 "
+          "docstring now says so.", ""]
+    (repo_path(cfg.paths.reports) / "STAGE_8_REPORT.md").write_text("\n".join(L), encoding="utf-8")
+    rd = repo_path(cfg.paths.reports) / "stage8"
+    rd.mkdir(exist_ok=True)
+    for f in ("classifier.json", "check.json", "feature_stats.csv", "scaler.json", "runtime_classifier_check.json"):
+        (rd / f).write_bytes((o / f).read_bytes())
+    save_run_config(cfg, rd)
+    print("\n".join(L))
+
+
 COMMANDS = {"export": cmd_export, "classifier": cmd_classifier, "embed": cmd_embed, "build": cmd_build,
-            "check": cmd_check}
+            "check": cmd_check, "report": cmd_report}
 
 
 def main(argv: list[str]) -> None:

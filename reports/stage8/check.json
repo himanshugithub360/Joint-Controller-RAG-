@@ -1,0 +1,313 @@
+{
+  "live_nodes": 2724,
+  "inputs_same": 2702,
+  "features_equal_given_same_inputs": 2702,
+  "sample": {
+    "nodes": 100,
+    "equal": 100,
+    "by_depth": {
+      "0": {
+        "sum": 57,
+        "count": 57
+      },
+      "1": {
+        "sum": 15,
+        "count": 15
+      },
+      "2": {
+        "sum": 21,
+        "count": 21
+      },
+      "3": {
+        "sum": 7,
+        "count": 7
+      }
+    }
+  },
+  "logprob_diff_quantiles": {
+    "0.5": 0.000113,
+    "0.9": 0.001226,
+    "0.99": 0.005972,
+    "1.0": 0.268341
+  },
+  "pass": true,
+  "inputs_differ": [
+    {
+      "eid": 111,
+      "qid": "hotpotqa-train_44797",
+      "path": "5",
+      "depth": 1,
+      "features_equal": false,
+      "differs": [
+        "tent_logprob"
+      ],
+      "logprob_diff": 0.051852386521442
+    },
+    {
+      "eid": 187,
+      "qid": "hotpotqa-train_67917",
+      "path": "5",
+      "depth": 1,
+      "features_equal": false,
+      "differs": [
+        "tent_logprob"
+      ],
+      "logprob_diff": 0.010054148772419946
+    },
+    {
+      "eid": 662,
+      "qid": "hotpotqa-train_61569",
+      "path": "5-3",
+      "depth": 2,
+      "features_equal": false,
+      "differs": [
+        "top1_score",
+        "mean_topk_score",
+        "top1_minus_topk"
+      ],
+      "logprob_diff": 0.0002615606599650003
+    },
+    {
+      "eid": 662,
+      "qid": "hotpotqa-train_61569",
+      "path": "5-3-5",
+      "depth": 3,
+      "features_equal": true,
+      "differs": [],
+      "logprob_diff": 4.1029610000492545e-07
+    },
+    {
+      "eid": 904,
+      "qid": "nq-train_54391",
+      "path": "5",
+      "depth": 1,
+      "features_equal": false,
+      "differs": [
+        "tent_logprob"
+      ],
+      "logprob_diff": 0.010706499221669052
+    },
+    {
+      "eid": 906,
+      "qid": "nq-train_54763",
+      "path": "3-3",
+      "depth": 2,
+      "features_equal": false,
+      "differs": [
+        "top1_score",
+        "mean_topk_score",
+        "top1_minus_topk",
+        "overlap_prev",
+        "tent_logprob",
+        "input_tokens"
+      ],
+      "logprob_diff": 0.081556586259069
+    },
+    {
+      "eid": 906,
+      "qid": "nq-train_54763",
+      "path": "3-3-3",
+      "depth": 3,
+      "features_equal": false,
+      "differs": [
+        "top1_score",
+        "mean_topk_score",
+        "top1_minus_topk",
+        "tent_logprob",
+        "input_tokens"
+      ],
+      "logprob_diff": 0.07593749693560703
+    },
+    {
+      "eid": 1014,
+      "qid": "hotpotqa-train_12426",
+      "path": "3-3-3",
+      "depth": 3,
+      "features_equal": false,
+      "differs": [
+        "top1_score",
+        "mean_topk_score",
+        "top1_minus_topk",
+        "tent_logprob",
+        "tent_changed",
+        "input_tokens"
+      ],
+      "logprob_diff": 0.04706136436429201
+    },
+    {
+      "eid": 1056,
+      "qid": "hotpotqa-train_26005",
+      "path": "5-5",
+      "depth": 2,
+      "features_equal": false,
+      "differs": [
+        "top1_score",
+        "mean_topk_score",
+        "top1_minus_topk",
+        "tent_logprob",
+        "tent_changed",
+        "input_tokens"
+      ],
+      "logprob_diff": 0.031961956058997
+    },
+    {
+      "eid": 1105,
+      "qid": "hotpotqa-train_41909",
+      "path": "3-3-3",
+      "depth": 3,
+      "features_equal": false,
+      "differs": [
+        "top1_score",
+        "mean_topk_score",
+        "top1_minus_topk",
+        "tent_logprob",
+        "input_tokens"
+      ],
+      "logprob_diff": 0.172885380570591
+    },
+    {
+      "eid": 1149,
+      "qid": "hotpotqa-train_57757",
+      "path": "3-3",
+      "depth": 2,
+      "features_equal": false,
+      "differs": [
+        "top1_score",
+        "mean_topk_score",
+        "top1_minus_topk",
+        "tent_logprob",
+        "input_tokens"
+      ],
+      "logprob_diff": 0.05424839506546697
+    },
+    {
+      "eid": 1162,
+      "qid": "hotpotqa-train_61569",
+      "path": "5-3",
+      "depth": 2,
+      "features_equal": false,
+      "differs": [
+        "top1_score",
+        "mean_topk_score",
+        "top1_minus_topk"
+      ],
+      "logprob_diff": 0.0002615606599650003
+    },
+    {
+      "eid": 1162,
+      "qid": "hotpotqa-train_61569",
+      "path": "5-3-5",
+      "depth": 3,
+      "features_equal": true,
+      "differs": [],
+      "logprob_diff": 4.1029610000492545e-07
+    },
+    {
+      "eid": 1174,
+      "qid": "hotpotqa-train_64289",
+      "path": "3-5",
+      "depth": 2,
+      "features_equal": false,
+      "differs": [
+        "tent_logprob",
+        "tent_changed",
+        "tent_in_evidence"
+      ],
+      "logprob_diff": 0.26834064218756903
+    },
+    {
+      "eid": 1251,
+      "qid": "nq-train_10046",
+      "path": "5-5",
+      "depth": 2,
+      "features_equal": false,
+      "differs": [
+        "top1_score",
+        "mean_topk_score",
+        "top1_minus_topk",
+        "overlap_prev",
+        "tent_changed",
+        "input_tokens"
+      ],
+      "logprob_diff": 0.0031940327303270066
+    },
+    {
+      "eid": 1284,
+      "qid": "nq-train_21538",
+      "path": "5-5-3",
+      "depth": 3,
+      "features_equal": false,
+      "differs": [
+        "top1_score",
+        "mean_topk_score",
+        "top1_minus_topk",
+        "new_passages",
+        "total_passages",
+        "tent_logprob",
+        "input_tokens"
+      ],
+      "logprob_diff": 0.042827906846859
+    },
+    {
+      "eid": 1308,
+      "qid": "nq-train_27758",
+      "path": "5",
+      "depth": 1,
+      "features_equal": false,
+      "differs": [
+        "tent_logprob"
+      ],
+      "logprob_diff": 0.177640276211327
+    },
+    {
+      "eid": 1308,
+      "qid": "nq-train_27758",
+      "path": "5-3",
+      "depth": 2,
+      "features_equal": true,
+      "differs": [],
+      "logprob_diff": 0.0006596977390079806
+    },
+    {
+      "eid": 1404,
+      "qid": "nq-train_54391",
+      "path": "5",
+      "depth": 1,
+      "features_equal": false,
+      "differs": [
+        "tent_logprob"
+      ],
+      "logprob_diff": 0.011642321941054024
+    },
+    {
+      "eid": 1404,
+      "qid": "nq-train_54391",
+      "path": "5-3",
+      "depth": 2,
+      "features_equal": true,
+      "differs": [],
+      "logprob_diff": 0.00046196055251698787
+    },
+    {
+      "eid": 1404,
+      "qid": "nq-train_54391",
+      "path": "5-3-3",
+      "depth": 3,
+      "features_equal": true,
+      "differs": [],
+      "logprob_diff": 0.001364435184707996
+    },
+    {
+      "eid": 1448,
+      "qid": "nq-train_65605",
+      "path": "5",
+      "depth": 1,
+      "features_equal": false,
+      "differs": [
+        "tent_logprob"
+      ],
+      "logprob_diff": 0.122041477901841
+    }
+  ],
+  "unequal_given_same_inputs": []
+}
