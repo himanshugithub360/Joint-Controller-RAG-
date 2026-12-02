@@ -25,6 +25,7 @@ from __future__ import annotations
 import gymnasium
 import numpy as np
 from gymnasium import spaces
+from gymnasium.vector.utils import batch_space
 
 from budgetrag.env.arrays import CacheArrays
 from budgetrag.env.mask import MaskTable
@@ -43,7 +44,15 @@ class VecBudgetRAGEnv(gymnasium.vector.VectorEnv):
         else:
             self.obs_dim = arrays.features.shape[-1] + 2
         obs_space = spaces.Box(-np.inf, np.inf, (self.obs_dim,), np.float32)
-        super().__init__(num_envs, obs_space, spaces.Discrete(arrays.n_actions))
+        # set the vector-env attributes directly: gymnasium < 1.0 takes them in VectorEnv.__init__,
+        # gymnasium >= 1.0 takes no arguments and expects subclasses to set them
+        act_space = spaces.Discrete(arrays.n_actions)
+        self.num_envs = num_envs
+        self.is_vector_env = True
+        self.closed = False
+        self.single_observation_space, self.single_action_space = obs_space, act_space
+        self.observation_space = batch_space(obs_space, n=num_envs)
+        self.action_space = batch_space(act_space, n=num_envs)
         self.rng = np.random.default_rng(seed)
         n = num_envs
         self.q = np.zeros(n, dtype=np.int64)
