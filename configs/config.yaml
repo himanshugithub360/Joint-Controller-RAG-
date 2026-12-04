@@ -165,3 +165,32 @@ bc:
   grad_clip: 1.0
   val_split: val
   threads: 8                        # CPU threads for training (the net is ~0.1M parameters)
+
+# Stage 11: PPO-Lagrangian in the simulator on OmniSafe 0.5 (src/budgetrag/controller/omnisafe_env.py,
+# ppo_lag.py; scripts/s11_ppo.py). Each seed starts from reports/stage10/bc_seed{s}.pt. Reward = F1 at
+# the answer, cost = c_t / B_0 per step, so the cost limit is beta (average share of the budget spent).
+ppo:
+  out: ${paths.data}/stage11        # <tag>/ppo_seed{s}.pt, history_seed{s}.json, OmniSafe logs
+  bc_dir: ${paths.reports}/stage10  # BC checkpoints (in git)
+  algo: PPOLag                      # fallback CPPOPID (plan: if lambda oscillates for more than a few epochs)
+  beta: 0.8                         # cost limit; tuned on seed 0 over tune_betas
+  actor_lr: 3.0e-4                  # tuned on seed 0 over tune_lrs (plan: 1e-4 with the whole network trained)
+  critic_lr: 3.0e-4                 # OmniSafe default
+  num_envs: 256                     # parallel simulator episodes
+  steps_per_epoch: 10240            # 40 steps per env; about 4,096 episodes at the BC policy's episode length
+  epochs: 1400                      # about 5M episodes (~3,500 episodes per epoch)
+  update_iters: 4
+  batch: 512
+  clip: 0.2
+  gamma: 1.0
+  gae_lambda: 0.95
+  entropy: [0.01, 0.001]            # annealed linearly over the epochs
+  critic_warmup: 0                  # epochs with actor learning rate 0 (value heads start untrained)
+  max_grad_norm: 40.0               # OmniSafe default
+  train_trunk: false                # false = update only the actor's policy heads (BC trunk fixed)
+  obs_noise: 0.0                    # Gaussian noise on the node features of training observations
+  eval_every: 50                    # greedy validation at all test budgets; the best-AUC epoch is kept (epoch 0 = BC is not)
+  val_split: val
+  threads: 2                        # CPU threads per run (several runs in parallel)
+  tune_betas: [0.7, 0.8, 0.9]
+  tune_lrs: [3.0e-4, 1.0e-3]

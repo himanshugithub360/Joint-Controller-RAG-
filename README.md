@@ -79,7 +79,8 @@ third_party/          reused repos at pinned commits (fetched, not committed; se
 | 8 | Features and the complexity classifier | Done: Adaptive-RAG's T5-large classifier retrained with its own script and labels (FLAN-T5-XL set), validation accuracy 53.70% (25 epochs; 2.3 Kaggle GPU-h); 84-dim observation = 64 PCA of E5 question embedding + 4 complexity + 6 evidence + 3 confidence + 5 progress (stored per cache node) + 2 budget (added by the env); cache features equal live features on all 2,702 gate nodes with matching inputs (100 of 100 sampled) (`reports/STAGE_8_REPORT.md`) |
 | 9 | Controller network and action masking | Done: 84 → 256 → 256 trunk with stop / K / tier heads combined into 5 actions, mask applied after combining, reward and cost value heads; 90,889 parameters; 9 unit tests pass, forward pass of 4,096 observations 0.97 ms on a T4 (`reports/STAGE_9_REPORT.md`) |
 | 10 | Behaviour cloning | Done: 5 seeds trained on set-valued oracle labels (every max-F1 within-budget path, 745k states); validation AUC 0.436 ± 0.003 vs best fixed strategy 0.340 and oracle 0.643 (plan's single-path labels: 0.287); checkpoints in `reports/stage10/` (`reports/STAGE_10_REPORT.md`) |
-| 11–12 | PPO-Lagrangian, live fine-tuning | |
+| 11 | PPO-Lagrangian (simulator) | Done, negative result: OmniSafe PPOLag from each BC seed (~5M episodes, policy heads only) gives validation AUC 0.434 ± 0.002 vs BC 0.436 (−0.005 to +0.003 per seed) while training-question AUC rises (memorisation of the deterministic cache); spend ~0.5 B_0 so the cost constraint never binds. BC carried forward; checkpoints in `reports/stage11/` (`reports/STAGE_11_REPORT.md`) |
+| 12 | Live fine-tuning | |
 | 13–16 | Baselines, evaluation, statistics, release | |
 
 Conventions: seed 42 for data sampling, 0–4 for training; questions are keyed
