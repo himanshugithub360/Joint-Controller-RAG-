@@ -109,6 +109,7 @@ cache:
   splits: [val, train_pool, test_nq, test_hotpotqa, test_triviaqa, test_popqa, test_2wikimultihopqa,
            test_musique, test_bamboogle]      # run order; live_ft is never cached (used live)
   shard_size: 1000            # questions per shard (shard = unit of a Kaggle session)
+  round_prefix: ""            # job dirs kaggle/stage6/r<prefix><round> (Stage 12 uses its own prefix)
   max_depth: 3
   work: ${paths.data}/stage6  # nodes, gens.sqlite (every finished call), Kaggle outputs r<N>/
   jobs_dir: kaggle/stage6     # r<N>/shard_XX.jsonl.gz; not on main: published to branch stage6-jobs
@@ -194,3 +195,19 @@ ppo:
   threads: 2                        # CPU threads per run (several runs in parallel)
   tune_betas: [0.7, 0.8, 0.9]
   tune_lrs: [3.0e-4, 1.0e-3]
+
+# Stage 12: live fine-tuning (scripts/s12_live.py). The 500 live_ft questions' full trees are run
+# fresh (E5 here, every LLM call on Kaggle, as Stage 6) into their own cache; with greedy decoding
+# every live episode on them is then an exact lookup, so the PPOLag fine-tuning runs on CPU.
+live:
+  split: live_ft
+  work: ${paths.data}/stage12/work   # nodes, gens.sqlite, Kaggle outputs r<N>/ of this stage only
+  cache_out: ${paths.data}/stage12/cache
+  round_prefix: 12c                 # job dirs kaggle/stage6/r12c<N>, Kaggle: run_stage6.sh 12c<N> "00"
+  out: ${paths.data}/stage12        # fine-tuning runs
+  budgets_per_q: 3                  # plan: one pass, 3 sampled budgets per question (~1,500 episodes per seed here)
+  actor_lr_factor: 0.1              # actor lr = 0.1 x Stage 11's
+  steps_per_epoch: 4096             # 16 steps x 256 envs, ~1,450 episodes: one pass over 500 questions x 3 budgets
+  epochs: 8                         # validated after every epoch; plan: one pass, stop early if AUC drops
+  entropy: [0.001, 0.001]           # where Stage 11's schedule ended
+  critic_warmup: 0

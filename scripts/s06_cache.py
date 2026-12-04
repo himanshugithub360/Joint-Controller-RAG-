@@ -65,7 +65,13 @@ def nodes_path(cfg) -> Path:
 
 
 def jobs_dir(cfg, r: int) -> Path:
-    return repo_path(cfg.cache.jobs_dir) / f"r{r}"
+    return repo_path(cfg.cache.jobs_dir) / f"r{round_tag(cfg, r)}"
+
+
+def round_tag(cfg, r: int) -> str:
+    """Round r's job directory is r<tag> and its Kaggle run `run_stage6.sh <tag>`; Stage 12 prefixes
+    the round number (cache.round_prefix) so its jobs sit beside Stage 6's."""
+    return f"{cfg.cache.get('round_prefix', '')}{r}"
 
 
 def questions(cfg) -> pd.DataFrame:
@@ -231,7 +237,7 @@ def estimate(cfg, r: int, jobs: list[dict], tr: dict, tok) -> None:
     tot = sum(h for _, _, h in rows) + setup * len(sessions)
     print(f"  total {tot:.1f} h in {len(sessions)} session(s) of at most {cap} h:")
     for ss, h in sessions:
-        print(f"    bash kaggle/run_stage6.sh {r} \"{' '.join(f'{s:02d}' for s in ss)}\"    # ~{h + setup:.1f} h")
+        print(f"    bash kaggle/run_stage6.sh {round_tag(cfg, r)} \"{' '.join(f'{s:02d}' for s in ss)}\"    # ~{h + setup:.1f} h")
     est = {"round": r, "per_shard_h": {f"{s:02d}": round(h, 3) for s, _, h in rows}, "total_h": round(tot, 2),
            "sessions": [[f"{s:02d}" for s in ss] for ss, _ in sessions]}
     (jobs_dir(cfg, r) / "estimate.json").write_text(json.dumps(est, indent=2), encoding="utf-8")

@@ -80,7 +80,7 @@ third_party/          reused repos at pinned commits (fetched, not committed; se
 | 9 | Controller network and action masking | Done: 84 → 256 → 256 trunk with stop / K / tier heads combined into 5 actions, mask applied after combining, reward and cost value heads; 90,889 parameters; 9 unit tests pass, forward pass of 4,096 observations 0.97 ms on a T4 (`reports/STAGE_9_REPORT.md`) |
 | 10 | Behaviour cloning | Done: 5 seeds trained on set-valued oracle labels (every max-F1 within-budget path, 745k states); validation AUC 0.436 ± 0.003 vs best fixed strategy 0.340 and oracle 0.643 (plan's single-path labels: 0.287); checkpoints in `reports/stage10/` (`reports/STAGE_10_REPORT.md`) |
 | 11 | PPO-Lagrangian (simulator) | Done, negative result: OmniSafe PPOLag from each BC seed (~5M episodes, policy heads only) gives validation AUC 0.434 ± 0.002 vs BC 0.436 (−0.005 to +0.003 per seed) while training-question AUC rises (memorisation of the deterministic cache); spend ~0.5 B_0 so the cost constraint never binds. BC carried forward; checkpoints in `reports/stage11/` (`reports/STAGE_11_REPORT.md`) |
-| 12 | Live fine-tuning | |
+| 12 | Live fine-tuning | Done: the 500 live_ft questions' full trees run fresh on Kaggle (3 rounds, 22,500 calls), then PPOLag fine-tuning from each BC seed (lr 3e-5, 8 passes of 1,500 episodes); final checkpoints chosen by validation AUC: 4 of 5 seeds fine-tuned, AUC 0.437 ± 0.002 vs BC 0.436 (gains within selection noise); `reports/stage12/final_seed{0..4}.pt` (`reports/STAGE_12_REPORT.md`) |
 | 13–16 | Baselines, evaluation, statistics, release | |
 
 Conventions: seed 42 for data sampling, 0–4 for training; questions are keyed
