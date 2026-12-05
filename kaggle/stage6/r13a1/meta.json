@@ -1,0 +1,40 @@
+{
+  "stage": 13,
+  "round": 1,
+  "agent": "Search-R1",
+  "git_hash": "344385a7a7f6da9432131104df07d406fd54462f",
+  "n_jobs": 6000,
+  "jobs_per_tier": {
+    "R3P": 1500,
+    "R3G": 1500,
+    "R7P": 1500,
+    "R7G": 1500
+  },
+  "run_tiers": [
+    "R3P",
+    "R3G",
+    "R7P",
+    "R7G"
+  ],
+  "models": {
+    "R3P": "PeterJinGo/SearchR1-nq_hotpotqa_train-qwen2.5-3b-em-ppo-v0.2",
+    "R3G": "PeterJinGo/SearchR1-nq_hotpotqa_train-qwen2.5-3b-em-grpo-v0.2",
+    "R7P": "PeterJinGo/SearchR1-nq_hotpotqa_train-qwen2.5-7b-em-ppo-v0.2",
+    "R7G": "PeterJinGo/SearchR1-nq_hotpotqa_train-qwen2.5-7b-em-grpo-v0.2"
+  },
+  "tensor_parallel": {
+    "R3P": 1,
+    "R3G": 1,
+    "R7P": 2,
+    "R7G": 2
+  },
+  "dtype": "float16",
+  "max_model_len": 4608,
+  "seed": 0,
+  "gpu_memory_utilization": 0.9,
+  "batch_size": 256,
+  "clean_hf_cache": true,
+  "shards": [
+    0
+  ]
+}
