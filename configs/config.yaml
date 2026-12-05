@@ -211,3 +211,26 @@ live:
   epochs: 8                         # validated after every epoch; plan: one pass, stop early if AUC drops
   entropy: [0.001, 0.001]           # where Stage 11's schedule ended
   critic_warmup: 0
+
+# Stage 13: RL-agent baselines (scripts/s13_agents.py). Search-R1's released checkpoints (v0.2,
+# the paper's models), run with its own prompt, loop and settings (search_r1/llm_agent/generation.py,
+# scripts/nq_hotpotqa/evaluate.sh). Every search turn is one Kaggle round (E5 search here between
+# rounds); job dirs kaggle/stage6/r13a<N>, Kaggle: run_stage6.sh 13a<N> "00".
+agents:
+  searchr1:
+    models:
+      R3P: PeterJinGo/SearchR1-nq_hotpotqa_train-qwen2.5-3b-em-ppo-v0.2
+      R3G: PeterJinGo/SearchR1-nq_hotpotqa_train-qwen2.5-3b-em-grpo-v0.2
+      R7P: PeterJinGo/SearchR1-nq_hotpotqa_train-qwen2.5-7b-em-ppo-v0.2
+      R7G: PeterJinGo/SearchR1-nq_hotpotqa_train-qwen2.5-7b-em-grpo-v0.2
+    tensor_parallel: {R3P: 1, R3G: 1, R7P: 2, R7G: 2}
+    price_as: {R3P: M, R3G: M, R7P: L, R7G: L}   # same size and architecture as these Qwen2.5 tiers
+    splits: [val, test_nq, test_hotpotqa]       # val for the comparison, NQ / HotpotQA test for the reproduction check
+    max_turns: 4                                # evaluate.sh; then one final generation without search
+    topk: 3
+    max_response_length: 500
+    max_obs_length: 500
+    max_prompt_length: 4096
+    max_model_len: 4608
+    work: ${paths.data}/stage13/agents
+    round_prefix: 13a

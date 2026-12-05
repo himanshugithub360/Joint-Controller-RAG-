@@ -22,7 +22,7 @@ mkdir -p "$OUT/logs"
 mapfile -t Q < <("$PY" - "$META" <<'PYEOF'
 import json, re, sys
 m = json.load(open(sys.argv[1]))
-size = lambda t: float(re.search(r"([\d.]+)B", m["models"][t]).group(1))
+size = lambda t: float(re.search(r"([\d.]+)[bB](?![a-zA-Z])", m["models"][t]).group(1))
 one = sorted([t for t in m["run_tiers"] if m["tensor_parallel"][t] == 1], key=size, reverse=True)
 qs, w = [[], []], [0.0, 0.0]
 for t in one:

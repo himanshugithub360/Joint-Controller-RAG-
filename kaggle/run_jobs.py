@@ -3,7 +3,7 @@
     /tmp/vllm-env/bin/python kaggle/run_jobs.py --jobs kaggle/inputs/stage4_r1.jsonl.gz --tier S
 
 A job file is gzipped JSONL, one rendered prompt per line:
-    {job_id, qid, tier, kind, max_tokens, stop, prompt, ...}
+    {job_id, qid, tier, kind, max_tokens, stop, prompt, [include_stop], ...}
 next to <name>.meta.json (models per tier, tensor parallel, dtype, seed, batch size).
 Jobs of the chosen tier run grouped by decoding settings, in file order (the builder sorts
 them so prompts of one question sit together and share vLLM's prefix cache).
@@ -59,12 +59,12 @@ def main() -> None:
 
     groups = defaultdict(list)
     for j in jobs:
-        groups[(j["max_tokens"], tuple(j["stop"]))].append(j)
+        groups[(j["max_tokens"], tuple(j["stop"]), bool(j.get("include_stop", False)))].append(j)
     rows, batches = [], []
     t_all = time.time()
-    for (max_tokens, stop), js in groups.items():
+    for (max_tokens, stop, inc), js in groups.items():
         t0 = time.time()
-        res = client.generate(args.tier, [j["prompt"] for j in js], max_tokens, list(stop))
+        res = client.generate(args.tier, [j["prompt"] for j in js], max_tokens, list(stop), include_stop=inc)
         for j, g in zip(js, res.gens):
             rows.append({"job_id": j["job_id"], "qid": j["qid"], "tier": args.tier, "kind": j["kind"], **asdict(g)})
         batches.extend({"max_tokens": max_tokens, "stop": list(stop), **asdict(b)} for b in res.batches)
@@ -84,6 +84,12 @@ def main() -> None:
             "gpus": [torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())]}
     (out_dir / f"{args.tier}.meta.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
     print(f"tier {args.tier}: {len(rows)} rows in {total:.1f} s -> {out_dir}", flush=True)
+    if meta.get("clean_hf_cache"):     # Stage 13 runs several 3B-7B checkpoints per session: free the disk
+        import shutil
+        from huggingface_hub.constants import HF_HUB_CACHE
+        d = Path(HF_HUB_CACHE) / ("models--" + meta["models"][args.tier].replace("/", "--"))
+        shutil.rmtree(d, ignore_errors=True)
+        print(f"removed {d}", flush=True)
 
 
 if __name__ == "__main__":

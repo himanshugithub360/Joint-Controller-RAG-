@@ -80,11 +80,14 @@ class LLMClient:
         return self.llm
 
     def generate(self, tier: str, prompts: list[str], max_tokens: int, stop: list[str] | None = None,
-                 logprobs: bool = True) -> Result:
+                 logprobs: bool = True, include_stop: bool = False) -> Result:
+        """include_stop: keep the matched stop string at the end of the text (Stage 13's agents need to
+        know whether they stopped at </search> or </answer>)."""
         from vllm import SamplingParams
         llm = self.load(tier)
         params = SamplingParams(temperature=0.0, top_p=1.0, max_tokens=max_tokens, stop=stop or None,
-                                logprobs=1 if logprobs else None, seed=self.seed)
+                                logprobs=1 if logprobs else None, seed=self.seed,
+                                include_stop_str_in_output=include_stop)
         n_gpu = self.tp.get(tier, 1)
         res = Result()
         for s in range(0, len(prompts), self.batch_size):

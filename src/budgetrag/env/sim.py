@@ -159,6 +159,8 @@ def rollout(arrays: CacheArrays, mask: MaskTable, c_ref: float, policy, qidx, bu
     qidx = np.asarray(qidx, dtype=np.int64)
     env = VecBudgetRAGEnv(arrays, mask, c_ref, num_envs=len(qidx))
     obs, info = env.reset(options={"qidx": qidx, "budget": budget})
+    if hasattr(policy, "bind"):          # rule-based baselines read the episode's question and node
+        policy.bind(env)
     rng = np.random.default_rng(seed)
     n = len(qidx)
     out = {"f1": np.full(n, np.nan), "cost": np.full(n, np.nan), "node": np.zeros(n, dtype=int),
