@@ -1,0 +1,242 @@
+# ====================================================================================================
+# Stage 0: Project and environment setup
+# Source: configs/config.yaml (reference copy; the code that runs is the original)
+# Role in this stage: The one Hydra config every script reads (paths, models, splits, prices, training settings). Started here; later stages added their own sections. This copy is the current version.
+# ====================================================================================================
+
+# Top-level config. Pick a scale profile with:  profile=lite  (default) or  profile=full
+# Load from Python with budgetrag.config.load_config(); every script saves the resolved
+# config next to its outputs.
+defaults:
+  - profile: lite
+  - _self_
+
+project: joint-controller-rag
+
+paths:
+  data: data                 # relative to the repo root unless absolute
+  raw: ${paths.data}/raw
+  splits: ${paths.data}/splits
+  questions: ${paths.data}/questions.parquet
+  reports: reports
+  third_party: third_party
+  # Search-R1's corpus and E5 index (scripts/download.py of Search-R1). Put on an SSD:
+  # exact search streams the whole 60 GB index once per batch of queries.
+  wiki18: ${paths.data}/wiki18
+  index_parts: [part_aa, part_ab]
+  corpus_gz: ${paths.wiki18}/wiki-18.jsonl.gz
+  corpus_jsonl: ${paths.wiki18}/wiki-18.jsonl
+  corpus_offsets: ${paths.wiki18}/wiki-18.offsets.npy
+  retrieval_memo: ${paths.data}/retrieval_memo.sqlite
+  retrieval_cache: ${paths.data}/retrieval_cache.parquet
+  passages: ${paths.data}/passages.parquet
+
+seeds:
+  data: 42                    # every data sample
+  train: [0, 1, 2, 3, 4]      # one training run per seed
+
+flashrag:
+  hf_repo: RUC-NLPIR/FlashRAG_datasets
+  # dataset -> split used for testing (same as Search-R1 / AutoSearch)
+  test_split:
+    nq: test
+    hotpotqa: dev
+    triviaqa: test
+    popqa: test
+    2wikimultihopqa: dev
+    musique: dev
+    bamboogle: test
+  # train sets the training pool, validation and live fine-tuning sets are drawn from
+  train_sources: [nq, hotpotqa]
+
+tokenizer: Qwen/Qwen2.5-7B-Instruct   # counts question tokens; renders Stage 3+ chat prompts (same template for all Qwen2.5 sizes)
+
+# Stage 3: prompts, decoding and the Kaggle round trip. Decoding is greedy for every call.
+llm:
+  prompt_version: v1          # configs/prompts/<version>/*.txt
+  seed: 0
+  gpu_memory_utilization: 0.90
+  batch_size: 256             # prompts per vLLM generate() call (timing is logged per batch)
+  calls:                      # call kind -> prompt file, decoding limits
+    answer:    {prompt: answer.txt,        max_tokens: 32, stop: ["\n"]}
+    closed:    {prompt: answer_nodocs.txt, max_tokens: 32, stop: ["\n"]}
+    tentative: {prompt: tentative.txt,     max_tokens: 32, stop: ["</answer>"]}
+    subquery:  {prompt: subquery.txt,      max_tokens: 48, stop: ["\n"]}
+  stage3:
+    k: 3                      # passages in each Stage 3 prompt
+    determinism_n: 200        # answer prompts generated twice per tier
+    jobs: kaggle/inputs/stage3_jobs.jsonl.gz   # committed: Kaggle reads it from the repo
+    outputs: ${paths.data}/stage3              # Kaggle output files go here (S.jsonl, ...)
+  # Stage 4: pilot and tier-gap gate. Three Kaggle rounds, with E5 retrieval of the new
+  # sub-queries on the workstation between them (scripts/s04_pilot.py).
+  stage4:
+    val_k: [3]                # validation: the fixed 3-step path 3-3-3 and its prefixes
+    pilot_split: train_pool   # cost pilot: the full Stage 6 tree on a sample of this split
+    pilot_per_source: 250     # -> 500 questions (250 NQ + 250 HotpotQA)
+    max_depth: 3
+    gate_min_gap: 3.0         # F1 points between neighbouring tiers, top-3 retrieval, validation
+    try_fallback: [S]         # also run models.fallback for these tiers (Stage 3 showed M - S = 2.2)
+    k_change_min: 0.01        # keep K = 5 unless it changes the answer on fewer than 1% of node pairs
+    jobs_dir: kaggle/inputs   # stage4_r{1,2,3}.jsonl.gz (committed; Kaggle reads them from the repo)
+    outputs: ${paths.data}/stage4   # unzip stage4_r<N>.zip into <outputs>/r<N>/
+    kaggle_quota_h: 30        # Kaggle GPU hours per week (session time, any number of GPUs)
+
+# Stage 5: cost model, price tables and budgets (src/budgetrag/cost, scripts/s05_cost.py).
+cost:
+  # Primary prices are measured, not quoted: no provider still lists Qwen2.5 0.5B/1.5B/3B/7B
+  # together, and size-band prices (Fireworks, Together) give 0.5B, 1.5B and 3B one price.
+  # scripts/s05_cost.py fit regresses each model's batch GPU-seconds on its input and output
+  # tokens (Stage 4 logs, Kaggle T4) and prices them at gpu_hour_usd.
+  primary: configs/prices/primary_2026-11-29.yaml
+  secondary: configs/prices/secondary.yaml   # Fireworks size bands, for E6
+  gpu_hour_usd: 0.35          # Google Cloud Compute Engine, NVIDIA T4, on-demand, us-central1
+  gpu_hour_source: https://cloud.google.com/compute/gpus-pricing
+  fit_rounds: [1, 2, 3]       # Stage 4 rounds whose batch logs the fit uses
+  # one E5 query: encoding + exact search, amortised over Stage 2's 9,120-query pass
+  # (reports/STAGE_2_REPORT.md: 254 ms per query, workstation CPU), priced at gpu_hour_usd
+  retrieval_s: 0.254
+  params:                     # parameters per model (model cards), for the FLOPs view
+    Qwen/Qwen2.5-0.5B-Instruct: 0.49e9
+    Qwen/Qwen2.5-1.5B-Instruct: 1.54e9
+    Qwen/Qwen2.5-3B-Instruct: 3.09e9
+    Qwen/Qwen2.5-7B-Instruct: 7.61e9
+    Qwen/Qwen2.5-14B-Instruct: 14.7e9
+    Qwen/Qwen2.5-32B-Instruct: 32.5e9
+    Qwen/Qwen2.5-72B-Instruct: 72.7e9
+  ref: {tier: M, k: 3}        # c_ref = mean cost of one top-K retrieval + one answer by this tier
+  train_budget: [0.5, 12]     # B_0 ~ U[lo, hi] x c_ref
+  test_budgets: [0.5, 1, 2, 4, 8, 12]
+  mask_quantile: 0.95         # action-mask cost estimates (refilled on the training pool after Stage 6)
+  outputs: ${paths.data}/stage5
+
+# Stage 6: the outcome cache (scripts/s06_cache.py). Full tree for every question of these
+# splits; LLM calls on Kaggle in three rounds, E5 search on the workstation between them.
+cache:
+  splits: [val, train_pool, test_nq, test_hotpotqa, test_triviaqa, test_popqa, test_2wikimultihopqa,
+           test_musique, test_bamboogle]      # run order; live_ft is never cached (used live)
+  shard_size: 1000            # questions per shard (shard = unit of a Kaggle session)
+  round_prefix: ""            # job dirs kaggle/stage6/r<prefix><round> (Stage 12 uses its own prefix)
+  max_depth: 3
+  work: ${paths.data}/stage6  # nodes, gens.sqlite (every finished call), Kaggle outputs r<N>/
+  jobs_dir: kaggle/stage6     # r<N>/shard_XX.jsonl.gz; not on main: published to branch stage6-jobs
+  out: ${paths.data}/cache    # <split>/shard_XX.parquet
+  session_cap_h: 11.0         # Kaggle stops a session at 12 h
+  session_setup_h: 0.4        # venv + model downloads and loads per session
+
+# Stage 7: simulator, oracle and the faithfulness gate (src/budgetrag/env, scripts/s07_sim.py,
+# scripts/s07_gate.py).
+env:
+  view: primary               # price view the simulator charges (others: secondary, gpu, flops)
+  outputs: ${paths.data}/stage7
+  oracle_budgets_per_q: 20    # B_0 draws per training question for the oracle labels (as Stage 10)
+  oracle_seed: 42
+  bench_envs: 4096            # simulator speed test: parallel episodes, total steps, one core
+  bench_steps: 200000
+  gate:
+    split: val
+    n_questions: 500
+    seed: 7                   # question sample, budgets and the three random policies
+    work: ${paths.data}/stage7/gate   # episodes, fresh retrieval memo and gen store, Kaggle outputs g<N>/
+    answer_match: 0.99        # identical answers on at least this share of episodes
+    cost_tol: 0.01            # |mean live cost - mean simulated cost| / mean simulated cost below this
+
+# Stage 8: observation features and the complexity classifier (src/budgetrag/features,
+# scripts/s08_features.py; classifier trained on Kaggle by kaggle/run_stage8.sh).
+features:
+  out: ${paths.data}/stage8         # classifier outputs, E5 question embeddings, PCA, scaler
+  classifier_labels: flan_t5_xl     # Adaptive-RAG label set (made with its 3B FLAN-T5, closest to the lite tiers)
+  pca_dim: 64
+  qlen_scale: 64                    # question length feature = E5 tokens / 64
+  tokens_scale: 4096                # input tokens so far / 4,096
+  passages_scale: 15                # total passages / 15
+  check_nodes: 100                  # live-vs-cache equality test
+  logprob_tol: 0.01                 # re-generated mean log-probs differ by GPU noise (median 1e-4, p99 6e-3)
+
+# Stage 10: behaviour cloning on the masked-oracle labels (src/budgetrag/controller/bc.py,
+# scripts/s10_bc.py). Labels: Stage 7's oracle_train_pool.parquet (env.oracle_budgets_per_q draws
+# of B_0 ~ U[cost.train_budget] x c_ref per training question, seed env.oracle_seed).
+bc:
+  out: ${paths.data}/stage10        # replayed dataset, checkpoints bc_seed{0..4}.pt, histories
+  # labels: "oracle" = the plan's recipe (the cheapest max-F1 path, one action per step, cross-entropy);
+  # "sets" = every max-F1 within-budget path the mask allows (controller.bc.optimal_sets). The oracle's
+  # cheapest-among-ties choice depends on outcomes the policy cannot observe; on seed 0 the plan's
+  # recipe reached validation AUC 0.287, sets 0.435 (reports/STAGE_10_REPORT.md).
+  labels: sets
+  set_loss: any                     # -log P(optimal set); "uniform" = cross-entropy to the uniform set distribution
+  dropout: 0.3                      # trunk dropout during BC only (5,000 training questions are easy to memorise)
+  weight_decay: 0.0
+  lr: 3.0e-4
+  batch: 1024
+  epochs: 20                        # at most; stops after `patience` epochs without a better validation AUC
+  patience: 5
+  grad_clip: 1.0
+  val_split: val
+  threads: 8                        # CPU threads for training (the net is ~0.1M parameters)
+
+# Stage 11: PPO-Lagrangian in the simulator on OmniSafe 0.5 (src/budgetrag/controller/omnisafe_env.py,
+# ppo_lag.py; scripts/s11_ppo.py). Each seed starts from reports/stage10/bc_seed{s}.pt. Reward = F1 at
+# the answer, cost = c_t / B_0 per step, so the cost limit is beta (average share of the budget spent).
+ppo:
+  out: ${paths.data}/stage11        # <tag>/ppo_seed{s}.pt, history_seed{s}.json, OmniSafe logs
+  bc_dir: ${paths.reports}/stage10  # BC checkpoints (in git)
+  algo: PPOLag                      # fallback CPPOPID (plan: if lambda oscillates for more than a few epochs)
+  beta: 0.8                         # cost limit; tuned on seed 0 over tune_betas
+  actor_lr: 3.0e-4                  # tuned on seed 0 over tune_lrs (plan: 1e-4 with the whole network trained)
+  critic_lr: 3.0e-4                 # OmniSafe default
+  num_envs: 256                     # parallel simulator episodes
+  steps_per_epoch: 10240            # 40 steps per env; about 4,096 episodes at the BC policy's episode length
+  epochs: 1400                      # about 5M episodes (~3,500 episodes per epoch)
+  update_iters: 4
+  batch: 512
+  clip: 0.2
+  gamma: 1.0
+  gae_lambda: 0.95
+  entropy: [0.01, 0.001]            # annealed linearly over the epochs
+  critic_warmup: 0                  # epochs with actor learning rate 0 (value heads start untrained)
+  max_grad_norm: 40.0               # OmniSafe default
+  train_trunk: false                # false = update only the actor's policy heads (BC trunk fixed)
+  obs_noise: 0.0                    # Gaussian noise on the node features of training observations
+  eval_every: 50                    # greedy validation at all test budgets; the best-AUC epoch is kept (epoch 0 = BC is not)
+  val_split: val
+  threads: 2                        # CPU threads per run (several runs in parallel)
+  tune_betas: [0.7, 0.8, 0.9]
+  tune_lrs: [3.0e-4, 1.0e-3]
+
+# Stage 12: live fine-tuning (scripts/s12_live.py). The 500 live_ft questions' full trees are run
+# fresh (E5 here, every LLM call on Kaggle, as Stage 6) into their own cache; with greedy decoding
+# every live episode on them is then an exact lookup, so the PPOLag fine-tuning runs on CPU.
+live:
+  split: live_ft
+  work: ${paths.data}/stage12/work   # nodes, gens.sqlite, Kaggle outputs r<N>/ of this stage only
+  cache_out: ${paths.data}/stage12/cache
+  round_prefix: 12c                 # job dirs kaggle/stage6/r12c<N>, Kaggle: run_stage6.sh 12c<N> "00"
+  out: ${paths.data}/stage12        # fine-tuning runs
+  budgets_per_q: 3                  # plan: one pass, 3 sampled budgets per question (~1,500 episodes per seed here)
+  actor_lr_factor: 0.1              # actor lr = 0.1 x Stage 11's
+  steps_per_epoch: 4096             # 16 steps x 256 envs, ~1,450 episodes: one pass over 500 questions x 3 budgets
+  epochs: 8                         # validated after every epoch; plan: one pass, stop early if AUC drops
+  entropy: [0.001, 0.001]           # where Stage 11's schedule ended
+  critic_warmup: 0
+
+# Stage 13: RL-agent baselines (scripts/s13_agents.py). Search-R1's released checkpoints (v0.2,
+# the paper's models), run with its own prompt, loop and settings (search_r1/llm_agent/generation.py,
+# scripts/nq_hotpotqa/evaluate.sh). Every search turn is one Kaggle round (E5 search here between
+# rounds); job dirs kaggle/stage6/r13a<N>, Kaggle: run_stage6.sh 13a<N> "00".
+agents:
+  searchr1:
+    models:
+      R3P: PeterJinGo/SearchR1-nq_hotpotqa_train-qwen2.5-3b-em-ppo-v0.2
+      R3G: PeterJinGo/SearchR1-nq_hotpotqa_train-qwen2.5-3b-em-grpo-v0.2
+      R7P: PeterJinGo/SearchR1-nq_hotpotqa_train-qwen2.5-7b-em-ppo-v0.2
+      R7G: PeterJinGo/SearchR1-nq_hotpotqa_train-qwen2.5-7b-em-grpo-v0.2
+    tensor_parallel: {R3P: 1, R3G: 1, R7P: 2, R7G: 2}
+    price_as: {R3P: M, R3G: M, R7P: L, R7G: L}   # same size and architecture as these Qwen2.5 tiers
+    splits: [val, test_nq, test_hotpotqa]       # val for the comparison, NQ / HotpotQA test for the reproduction check
+    max_turns: 4                                # evaluate.sh; then one final generation without search
+    topk: 3
+    max_response_length: 500
+    max_obs_length: 500
+    max_prompt_length: 4096
+    max_model_len: 4608
+    work: ${paths.data}/stage13/agents
+    round_prefix: 13a

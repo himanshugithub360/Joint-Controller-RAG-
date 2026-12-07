@@ -1,0 +1,18 @@
+# ====================================================================================================
+# Stage 0: Project and environment setup
+# Source: envs/kaggle-requirements.txt (reference copy; the code that runs is the original)
+# Role in this stage: Pinned packages for the separate Python 3.12 vLLM env on Kaggle (vLLM 0.6.6, pyarrow 17).
+# ====================================================================================================
+
+# Kaggle GPU notebooks (Accelerator: "GPU T4 x2"; the P100 option is too old for vLLM).
+# Kaggle's image is Python 3.13, but this stack needs Python <= 3.12 (no xformers 3.13 wheels),
+# so install it into a separate environment (as kaggle/stage0_smoke.ipynb does):
+#   pip install -q uv && uv venv --python 3.12 /tmp/vllm-env
+#   uv pip install --python /tmp/vllm-env/bin/python -r envs/kaggle-requirements.txt
+# vLLM 0.6.x still runs on T4 (compute capability 7.5) in float16; later releases dropped
+# the engine that supports it. torch comes in as vLLM's pinned dependency (2.5.1).
+vllm==0.6.6.post1
+transformers==4.46.3
+# vLLM 0.6.6 pins numpy<2; pyarrow >= 18 needs numpy 2, so keep pyarrow at 17 (supports numpy 1.x).
+pandas==2.2.3
+pyarrow==17.0.0

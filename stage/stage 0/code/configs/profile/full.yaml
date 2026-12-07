@@ -1,0 +1,36 @@
+# ====================================================================================================
+# Stage 0: Project and environment setup
+# Source: configs/profile/full.yaml (reference copy; the code that runs is the original)
+# Role in this stage: Full profile: the plan's original 3B / 7B / 32B tiers and full split sizes (kept for reference).
+# ====================================================================================================
+
+# @package _global_
+# "full" profile: the original plan (one node with 4-8x 80 GB GPUs). Kept so results can be
+# scaled up later, e.g. on an institute cluster or rented A100/H100s.
+profile_name: full
+
+models:
+  tiers:
+    S: Qwen/Qwen2.5-3B-Instruct
+    M: Qwen/Qwen2.5-7B-Instruct
+    L: Qwen/Qwen2.5-32B-Instruct
+  helper: S
+  # Stage 4 gate fallbacks: a smaller S if M - S is too small, a larger L if L - M is.
+  fallback: {S: Qwen/Qwen2.5-1.5B-Instruct, L: Qwen/Qwen2.5-72B-Instruct}
+  fallback_label: {S: XS, L: XL}
+  dtype: bfloat16
+  tensor_parallel: {S: 1, M: 1, L: 2}
+  max_model_len: 8192
+  retriever: intfloat/e5-base-v2
+
+retrieval:
+  primary: e5
+  topk: 10
+  K_choices: [3, 5]
+
+splits:
+  per_source:
+    train_pool: 10000          # -> 20,000 questions
+    val: 500                   # -> 1,000
+    live_ft: 1000              # -> 2,000
+  test_per_dataset: null       # whole test splits (~51,700 questions)
