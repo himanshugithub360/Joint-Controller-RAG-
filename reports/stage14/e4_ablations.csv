@@ -1,0 +1,14 @@
+Variant,Mean AUC,Δ AUC,Mean AUC (hard),Over budget
+Full controller (Stage 12 final),0.347 ± 0.003,-,0.347,0.3%
+no budget input (B_t / B_0 and log B_0 / c_ref zeroed),0.335 ± 0.004,-0.012,0.335,0.3%
+no query embedding (64 PCA features zeroed),0.364 ± 0.001,+0.017,0.364,0.4%
+no complexity features (4),0.343 ± 0.001,-0.004,0.343,0.3%
+no evidence features (6),0.344 ± 0.001,-0.003,0.344,0.3%
+no answer-confidence features (3),0.344 ± 0.003,-0.003,0.344,0.3%
+no progress features (5),0.343 ± 0.002,-0.004,0.343,0.3%
+no shared trunk (one trunk per head),0.344 ± 0.002,-0.003,0.344,0.2%
+no action mask (budget learned from the inputs only),0.353 ± 0.002,+0.006,0.348,1.9%
+no PPO and no live fine-tuning (Stage 10 BC),0.345 ± 0.003,-0.002,0.345,0.3%
+no live fine-tuning (Stage 11),0.346 ± 0.003,-0.001,0.346,0.3%
+PPO with a fixed cost penalty (lambda held at 0.1) instead of the Lagrangian,not run,-,-,-
+PPO-Lagrangian from a random network (no behaviour-cloning warm start),not run,-,-,-

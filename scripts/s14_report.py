@@ -162,6 +162,8 @@ def report(cfg) -> None:
           f"Freeze: code, configs and prompts hashed at {fz['time']} (git {fz['git']['commit'][:7]}, "
           f"sha256 {fz['code']['sha256'][:12]} over {fz['code']['files']} files); every test run checked the hash first "
           f"and recorded the sha256 of each checkpoint it read ({len(mm['checkpoints'])} in the main run).", ""]
+    at_summary = len(L)
+    F = []                                  # findings, filled below from the same numbers as the tables
 
     # ---- E1: main table ------------------------------------------------------------------------------
     ps = per_seed(main[main.family != "fixed strategy"], tm)
@@ -194,6 +196,19 @@ def report(cfg) -> None:
           md_table(t1), "",
           f"Ours: mean AUC {ours_auc:.3f}; best baseline {best_b} {mac.loc[best_b, 'auc']:.3f} "
           f"(difference {ours_auc - mac.loc[best_b, 'auc']:+.3f}); oracle {mac.loc['Oracle', 'auc']:.3f}.", ""]
+    b9l = "B9 ours, tier fixed to L"
+    n_better = int((mac.loc[base, "auc"] > ours_auc).sum())
+    s13 = json.loads((rep / "stage13" / "summary.json").read_text(encoding="utf-8"))["methods"]
+    v_ours = s13["Ours (Stage 12 final)"]["auc"]
+    v_best = s13.get(best_b.replace(" (chosen per budget)", ""), {}).get("auc", np.nan)
+    F += [f"- **E1, joint control at matched cost: not supported on test.** Our controller's mean AUC over the seven "
+          f"test sets is {ours_auc:.3f} ± {mac.loc['Ours (Stage 12 final)', 'auc_std']:.3f} (five seeds); {n_better} of "
+          f"the {len(base)} baselines B1-B8 and B11 score higher, the best being {best_b} at {mac.loc[best_b, 'auc']:.3f} "
+          f"({ours_auc - mac.loc[best_b, 'auc']:+.3f}). Our own network with the tier fixed to L (B9) reaches "
+          f"{mac.loc[b9l, 'auc']:.3f}. On validation the two were tied (ours {v_ours:.3f}, {best_b.split(' (')[0]} "
+          f"{v_best:.3f}, Stage 13), so the controller lost {v_ours - ours_auc:.3f} AUC from validation to test against "
+          f"{v_best - mac.loc[best_b, 'auc']:.3f} for that baseline. The oracle ({mac.loc['Oracle', 'auc']:.3f}) still "
+          f"shows the headroom is there."]
 
     # per-budget F1 and cost (macro), main methods
     d = main[main.budget.isin(tm) & (main.family != "fixed strategy")]
@@ -236,6 +251,12 @@ def report(cfg) -> None:
              "Share of oracle, unseen": f"{a_un.loc[m, 'auc'] / a_un.loc['Oracle', 'auc']:.2f}"} for m in methods]
     t5 = pd.DataFrame(rows)
     t5.to_csv(ro / "e5_generalisation.csv", index=False)
+    om = "Ours (Stage 12 final)"
+    F += [f"- **E5, generalisation:** ours drops {a_in.loc[om, 'auc'] - a_un.loc[om, 'auc']:.3f} AUC from the two "
+          f"training datasets to the five unseen ones, {best_b.split(' (')[0]} drops "
+          f"{a_in.loc[best_b, 'auc'] - a_un.loc[best_b, 'auc']:.3f}; ours trails it by "
+          f"{a_in.loc[best_b, 'auc'] - a_in.loc[om, 'auc']:.3f} in-domain and {a_un.loc[best_b, 'auc'] - a_un.loc[om, 'auc']:.3f} "
+          f"on unseen sets, so the gap is not specific to new domains."]
     L += ["## E5: does it generalise beyond the training datasets?", "",
           "The controller and every learned baseline were trained on NQ and HotpotQA questions only. Mean AUC over "
           "the two in-domain test sets and over the five unseen ones:", "", md_table(t5), ""]
@@ -260,6 +281,15 @@ def report(cfg) -> None:
                                   if (fb.budget == b).any() else "-") for b in am}})
     t2 = pd.DataFrame(rows)
     t2.to_csv(ro / "e2_budgets.csv", index=False)
+    if var is not None and (st.method.str.startswith("E2")).any():
+        ob = st[st.method == "Ours (Stage 12 final)"].set_index("budget")["mean"]
+        fbm = st[st.method.str.startswith("E2")].groupby("budget")["mean"].mean()
+        diff = (ob.reindex(fbm.index) - fbm)
+        F += [f"- **E2, one policy for all budgets:** against six policies each trained at one budget, the single "
+              f"budget-conditioned policy is {diff.mean():+.3f} F1 on average ({diff.min():+.3f} to {diff.max():+.3f} "
+              f"across budgets); outside the training range it keeps working (F1 {ob.get(0.35, np.nan):.3f} at 0.35 and "
+              f"{ob.get(16.0, np.nan):.3f} at 16 x c_ref, against {ob.get(0.5, np.nan):.3f} and {ob.get(12.0, np.nan):.3f} at "
+              f"the range ends)."]
     L += ["## E2: does one budget-conditioned policy work at every budget?", "",
           f"Mean F1 over the seven test sets at each budget (x c_ref). {', '.join(f'{b:g}' for b in EXTRA_MULTS)} lie "
           "outside the training range U[0.5, 12]; the per-budget policies (Stage 10 recipe with labels at that one "
@@ -282,6 +312,13 @@ def report(cfg) -> None:
                              "Cost (c_ref)": f"{y.cost.mean():.2f}", "F1": f"{y.f1.mean():.3f}"})
     t3 = pd.DataFrame(rows)
     t3.to_csv(ro / "e3_difficulty.csv", index=False)
+    o4 = ours[(ours.budget == 4.0) & (ours.dataset == "musique")].assign(h=lambda t: t.qid.map(qm))
+    sh = o4.groupby("h").searches.mean()
+    oc = ours[ours.budget == 4.0].assign(c=lambda t: t.qid.map(cls)).groupby("c").searches.mean()
+    F += [f"- **E3, spend by difficulty: not supported.** At 4 x c_ref our controller searches "
+          f"{', '.join(f'{v:.2f}' for v in sh.to_numpy())} times on 2-, 3- and 4-hop MuSiQue questions and "
+          f"{', '.join(f'{oc.get(c, np.nan):.2f}' for c in 'ABC')} times on Adaptive-RAG classes A, B, C: its depth "
+          f"follows the budget, not the question."]
     L += ["## E3: is spend allocated by difficulty?", "",
           "Our controller (all five seeds) and the oracle, grouped by MuSiQue hop count and by the Adaptive-RAG "
           "class of the question (A no retrieval, B single-step, C multi-step; Stage 8 classifier, all test sets), "
@@ -316,6 +353,14 @@ def report(cfg) -> None:
     t4 = pd.DataFrame(rows)
     t4.to_csv(ro / "e4_ablations.csv", index=False)
     summ["e4"] = {m: {"auc": float(ma.loc[m, "auc"]), "auc_hard": float(mah.loc[m, "auc"])} for m in ma.index}
+    done = [m for m in desc if m in ma.index]
+    if done:
+        dd = {m: ma.loc[m, "auc"] - ref for m in done}
+        worst, best_ab = min(dd, key=dd.get), max(dd, key=dd.get)
+        F += [f"- **E4, ablations:** the largest loss is with {desc[worst].split(' (')[0]} ({dd[worst]:+.3f} AUC); the "
+              f"largest gain with {desc[best_ab].split(' (')[0]} ({dd[best_ab]:+.3f}, mean AUC {ma.loc[best_ab, 'auc']:.3f} "
+              f"against {mac.loc[best_b, 'auc']:.3f} for {best_b.split(' (')[0]}). "
+              f"{sum(abs(v) < 0.005 for v in dd.values())} of {len(dd)} variants are within 0.005 of the full controller."]
     L += ["## E4: which parts matter?", "",
           "Each variant is retrained with the Stage 10 recipe (five seeds, chosen on validation) with one part "
           "removed, except the two PPO variants (Stage 11 recipe) and the two earlier checkpoints. Mean AUC over the "
@@ -354,10 +399,16 @@ def report(cfg) -> None:
     eff = efficiency(main[main.family != "fixed strategy"], fcd, tm)
     eff = eff.iloc[sorted(range(len(eff)), key=lambda i: order_key(eff.id.iloc[i], eff.method.iloc[i]))]
     eff.round(4).to_csv(ro / "efficiency.csv", index=False)
+    e = eff.set_index("method")
+    F += [f"- **Efficiency:** per question our controller uses {e.loc[om, 'tokens in']:,.0f} input tokens, "
+          f"{e.loc[om, 'calls']:.1f} calls and {e.loc[om, 'latency mean (s)']:.2f} s (P95 {e.loc[om, 'latency P95 (s)']:.2f} s) "
+          f"for F1 {e.loc[om, 'F1']:.3f}; {best_b.split(' (')[0]} uses {e.loc[best_b, 'tokens in']:,.0f}, "
+          f"{e.loc[best_b, 'calls']:.1f} and {e.loc[best_b, 'latency mean (s)']:.2f} s for {e.loc[best_b, 'F1']:.3f}. "
+          f"Ours over-searches on {100 * e.loc[om, 'OSR']:.0f}% of questions (oracle {100 * e.loc['Oracle', 'OSR']:.0f}%)."]
     te = eff.drop(columns="id").copy()
     for c in te.columns[1:]:
         te[c] = te[c].map(lambda v: f"{v:.3f}" if abs(v) < 10 else f"{v:,.0f}")
-    pg = pgr_table(main[main.family != "fixed strategy"], tm)
+    pg = pgr_table(main[(main.family != "fixed strategy") & (main.id != "B12")], tm)
     pg = pg.iloc[sorted(range(len(pg)), key=lambda i: order_key(pg.id.iloc[i], pg.method.iloc[i]))]
     pg.round(4).to_csv(ro / "routing_pgr.csv", index=False)
     tp = pg.drop(columns="id").copy()
@@ -370,7 +421,8 @@ def report(cfg) -> None:
           "SD, OSR, SE as defined in scripts/s14_report.py.", "", md_table(te), "",
           "## Routing: PGR, APGR and CPT", "",
           "Weak and strong reference: our controller with the tier fixed to S and to L (B9). PGR per budget, APGR = "
-          "mean, CPT = L share at the smallest budget reaching 50% / 80% of the gap.", "", md_table(tp), ""]
+          "mean, CPT = L share at the smallest budget reaching 50% / 80% of the gap. B12 is left out: it was run on two "
+          "of the seven test sets and takes no budget.", "", md_table(tp), ""]
 
     # ---- E7 ------------------------------------------------------------------------------------------------
     tr_f = ro / "traces.md"
@@ -390,6 +442,7 @@ def report(cfg) -> None:
           "- E5 in-domain vs unseen: **yes**",
           f"- E6 robustness: **{'prices yes' if rec is not None else 'no'}; BM25 and 72B not run (lite profile)**",
           f"- E7 traces: **{'yes' if tr_f.exists() else 'no'}**", ""]
+    L[at_summary:at_summary] = ["## Summary", ""] + F + [""]
     (rep / "STAGE_14_REPORT.md").write_text("\n".join(L), encoding="utf-8")
     (ro / "summary.json").write_text(json.dumps(summ, indent=1, default=float), encoding="utf-8")
     for f in ["freeze.json"]:
@@ -415,14 +468,15 @@ def traces(cfg) -> None:
     B = 4.0
     ours = main[(main.method == "Ours (Stage 12 final)") & (main.seed == 0) & (main.budget == B)].set_index("qid")
     orc = main[(main.method == "Oracle") & (main.budget == B)].set_index("qid")
-    easy = ours[(ours.f1 >= 0.999) & (ours.searches <= 1) & (ours.tier != "L")]
-    hard = ours[(ours.f1 >= 0.999) & ((ours.searches >= 2) | (ours.tier == "L"))]
-    fail = ours[(ours.f1 <= 0.0) & (orc.reindex(ours.index).f1 >= 0.999)]
+    o = orc.reindex(ours.index)               # difficulty from the cheapest correct path (the oracle's)
+    easy = ours[(ours.f1 >= 0.999) & (o.f1 >= 0.999) & (o.searches == 0)]
+    hard = ours[(ours.f1 >= 0.999) & (o.f1 >= 0.999) & ((o.searches >= 2) | (o.tier == "L"))]
+    fail = ours[(ours.f1 <= 0.0) & (o.f1 >= 0.999)]
     rng = np.random.default_rng(7)
 
     def pick(x, n=10):
         x = x.sort_index()
-        per = x.groupby("dataset").head(4)                 # spread over test sets
+        per = x.groupby("dataset").head(10)                # spread over test sets
         return per.iloc[rng.permutation(len(per))[:n]].index.tolist()
 
     chosen = [("easy", q) for q in pick(easy)] + [("hard", q) for q in pick(hard)] + [("failed", q) for q in pick(fail)]
@@ -433,7 +487,9 @@ def traces(cfg) -> None:
     psg = pd.read_parquet(repo_path(cfg.paths.passages)).set_index("doc_id")
     cache = {}
     out, md = [], ["# Stage 14, E7: decision traces", "",
-                   f"Our controller (Stage 12 final, seed 0), budget {B:g} x c_ref, test sets. Each step shows the "
+                   f"Our controller (Stage 12 final, seed 0), budget {B:g} x c_ref, test sets. Easy: the oracle's cheapest "
+                   "correct answer needs no retrieval; hard: it needs two or more searches or the 7B tier (ours correct "
+                   "in both); failed: ours scores F1 0 where the oracle is correct. Each step shows the "
                    "controller's action probabilities after the mask (5 actions), the node's search query, the "
                    "passages it added (title and first 160 characters) and the helper's tentative answer.", ""]
     for kind, qid in chosen:
@@ -458,7 +514,11 @@ def traces(cfg) -> None:
             nd = nodes.loc[(qid, a.paths[n])]
             new = [int(x) for x in nd.passage_ids if int(x) not in seen]
             seen.update(new)
-            steps.append({"node": a.paths[n] or "(root)", "depth": int(a.depth[n]), "search_query": nd.search_query,
+            # the query that retrieved this node: the question at depth 1, else the parent's search_query (Stage 6)
+            d_n = int(a.depth[n])
+            q_in = None if d_n == 0 else (qmeta.loc[qid, "question"] if d_n == 1
+                                          else nodes.loc[(qid, a.paths[a.parent[n]])].search_query)
+            steps.append({"node": a.paths[n] or "(root)", "depth": d_n, "search_query": q_in,
                           "passages": [{"title": str(psg.loc[x, "title"]).strip('"'), "text": str(psg.loc[x, "text"])[:160]}
                                        for x in new if x in psg.index],
                           "tentative_answer": nd.tentative_answer, "tentative_logprob": float(nd.tentative_logprob),
@@ -482,7 +542,7 @@ def traces(cfg) -> None:
             md.append(f"- **{s['node']}** (budget left {s['budget_left']:.2f}): tentative \"{s['tentative_answer']}\" "
                       f"(log-prob {s['tentative_logprob']:.2f}) -> **{s['action']}** [{pr}]")
             if s["search_query"]:
-                md.append(f"  - searched: \"{s['search_query']}\"")
+                md.append(f"  - reached by searching \"{s['search_query']}\", which added:")
             for p_ in s["passages"]:
                 md.append(f"  - {p_['title']}: {p_['text']}...")
         md.append("")

@@ -1,0 +1,39 @@
+{
+ "group": "recost",
+ "frozen": {
+  "time": "2026-12-07 22:10:20",
+  "code": {
+   "files": 81,
+   "sha256": "1e7d74cc2d258381de3e66c0997ce7f0c46722223b51714a77da86b1c9f27172"
+  },
+  "git": {
+   "commit": "b40e180011a829a6f68d27708ea3ea6ee79b1674",
+   "dirty": []
+  }
+ },
+ "code_now": {
+  "files": 81,
+  "sha256": "1e7d74cc2d258381de3e66c0997ce7f0c46722223b51714a77da86b1c9f27172"
+ },
+ "checkpoints": {
+  "reports\\stage12\\final_seed0.pt": "eef4d61490683e700b16bebcba4c3165f87548903a92482f233d301a297efcc0",
+  "reports\\stage12\\final_seed1.pt": "436131cede056211a5ec50b2e8746c5047a0c50d0e9a71d50236796975f339bd",
+  "reports\\stage12\\final_seed2.pt": "0fc60215511062b045c5412b588cfe0cf1c9b5806b34049188cfbc967dd86d75",
+  "reports\\stage12\\final_seed3.pt": "815d7b358b8268ace834dbf183455e529a67c76a1e0f2b09a840c7c6e885cfda",
+  "reports\\stage12\\final_seed4.pt": "133e077e65809ba1db1819b631d4dd56c5d8a1ffc93a3f00c96617164b77c6af"
+ },
+ "rows": 525000,
+ "methods": [
+  "B1 no retrieval (chosen per budget)",
+  "B2 single-step (chosen per budget)",
+  "B3 fixed 3-step (chosen per budget)",
+  "B4 Adaptive-RAG classifier depth (chosen per budget)",
+  "B5 confidence stop (chosen per budget)",
+  "B6 RouteLLM mf tier router (chosen per budget)",
+  "B7 FrugalGPT cascade (chosen per budget)",
+  "B8 classifier depth + RouteLLM tier (chosen per budget)",
+  "Oracle",
+  "Ours (Stage 12 final)"
+ ],
+ "seconds": 120.5
+}

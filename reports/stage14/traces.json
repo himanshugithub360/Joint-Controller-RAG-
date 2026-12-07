@@ -1,0 +1,3087 @@
+[
+ {
+  "kind": "easy",
+  "qid": "nq-test_1096",
+  "dataset": "nq",
+  "question": "who played in the stanley cup finals last year",
+  "gold": [
+   "Nashville Predators",
+   "Pittsburgh Penguins"
+  ],
+  "answer": "Pittsburgh Penguins",
+  "f1": 1.0,
+  "tier": "L",
+  "cost": 1.6263320761414386,
+  "oracle": {
+   "path": "",
+   "tier": "M",
+   "answer": "Pittsburgh Penguins",
+   "cost": 0.25340244795938477
+  },
+  "steps": [
+   {
+    "node": "(root)",
+    "depth": 0,
+    "search_query": null,
+    "passages": [],
+    "tentative_answer": "The Stanley Cup Finals last year was between the Toronto Maple Leafs and the Boston Bruins. The Toronto Maple Leafs won the Stanley Cup Finals in 2021",
+    "tentative_logprob": -0.40882957221862104,
+    "budget_left": 3.812334870116868,
+    "probs": {
+     "RETRIEVE(3)": 0.61,
+     "RETRIEVE(5)": 0.289,
+     "ANSWER(S)": 0.007,
+     "ANSWER(M)": 0.034,
+     "ANSWER(L)": 0.061
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "3",
+    "depth": 1,
+    "search_query": "who played in the stanley cup finals last year",
+    "passages": [
+     {
+      "title": "2018 Stanley Cup Finals",
+      "text": "2018 Stanley Cup Finals The 2018 Stanley Cup Finals was the championship series of the National Hockey League's (NHL) 2017\u201318 season, and the culmination of the"
+     },
+     {
+      "title": "2017 Stanley Cup Finals",
+      "text": "2017 Stanley Cup Finals The 2017 Stanley Cup Finals was the championship series of the National Hockey League's (NHL) 2016\u201317 season, and the culmination of the"
+     },
+     {
+      "title": "2017 Stanley Cup Finals",
+      "text": "history to sweep the top seed in their conference. They followed that up by eliminating the St. Louis Blues and Anaheim Ducks, both in six games. Kevin Fiala an"
+     }
+    ],
+    "tentative_answer": "The 2017 Stanley Cup Finals were played between the Pittsburgh Penguins and the Nashville Predators",
+    "tentative_logprob": -0.135578110776908,
+    "budget_left": 3.0333713387822727,
+    "probs": {
+     "RETRIEVE(3)": 0.384,
+     "RETRIEVE(5)": 0.097,
+     "ANSWER(S)": 0.003,
+     "ANSWER(M)": 0.013,
+     "ANSWER(L)": 0.502
+    },
+    "action": "ANSWER(L)"
+   }
+  ]
+ },
+ {
+  "kind": "easy",
+  "qid": "bamboogle-test_111",
+  "dataset": "bamboogle",
+  "question": "What's the capital of the state that Washington University in St. Louis is in?",
+  "gold": [
+   "Jefferson City"
+  ],
+  "answer": "Jefferson City",
+  "f1": 1.0,
+  "tier": "L",
+  "cost": 1.9374338851553488,
+  "oracle": {
+   "path": "",
+   "tier": "L",
+   "answer": "Jefferson City",
+   "cost": 0.3234643492060828
+  },
+  "steps": [
+   {
+    "node": "(root)",
+    "depth": 0,
+    "search_query": null,
+    "passages": [],
+    "tentative_answer": "The capital of the state that Washington University in St. Louis is in is Jefferson City",
+    "tentative_logprob": -0.099232529663296,
+    "budget_left": 3.8786101621944256,
+    "probs": {
+     "RETRIEVE(3)": 0.348,
+     "RETRIEVE(5)": 0.528,
+     "ANSWER(S)": 0.001,
+     "ANSWER(M)": 0.016,
+     "ANSWER(L)": 0.108
+    },
+    "action": "RETRIEVE(5)"
+   },
+   {
+    "node": "5",
+    "depth": 1,
+    "search_query": "What's the capital of the state that Washington University in St. Louis is in?",
+    "passages": [
+     {
+      "title": "Washington University in St. Louis",
+      "text": "Washington University in St. Louis Washington University in St. Louis (also referred to as WashU, or WUSTL) is a private research university located in the St. "
+     },
+     {
+      "title": "Washington University School of Law",
+      "text": "Washington University School of Law Washington University in St. Louis School of Law is a private American law school located in St. Louis, Missouri. The law sc"
+     },
+     {
+      "title": "Washington University in St. Louis",
+      "text": "\"\"Flight Plan\"\") Actor Harold Ramis (\"\"Ghostbusters\"\", \"\"Caddyshack\"\") Baseball player Dal Maxvill; Science-show host Deanne Bell (\"\"Design Squad\"\"). Washington"
+     },
+     {
+      "title": "Washington University in St. Louis",
+      "text": "Graduate School of Art. The School of Engineering & Applied Science at Washington University in St. Louis (WashU Engineering) is a top-ranked, dynamic school wi"
+     },
+     {
+      "title": "Washington University in St. Louis",
+      "text": "member of the Association of Schools and Programs of Public Health. Founded as the Missouri Dental College in 1866, the Washington University School of Dental M"
+     }
+    ],
+    "tentative_answer": "The capital of the state that Washington University in St. Louis is in is Jefferson City",
+    "tentative_logprob": -0.074026798613646,
+    "budget_left": 3.0324300232817425,
+    "probs": {
+     "RETRIEVE(3)": 0.263,
+     "RETRIEVE(5)": 0.298,
+     "ANSWER(S)": 0.001,
+     "ANSWER(M)": 0.013,
+     "ANSWER(L)": 0.425
+    },
+    "action": "ANSWER(L)"
+   }
+  ]
+ },
+ {
+  "kind": "easy",
+  "qid": "hotpotqa-dev_1338",
+  "dataset": "hotpotqa",
+  "question": "Are both The Straight Story and Frozen films of the same genre?",
+  "gold": [
+   "no"
+  ],
+  "answer": "No",
+  "f1": 1.0,
+  "tier": "L",
+  "cost": 2.8085643004279888,
+  "oracle": {
+   "path": "",
+   "tier": "M",
+   "answer": "No",
+   "cost": 0.10142476851154764
+  },
+  "steps": [
+   {
+    "node": "(root)",
+    "depth": 0,
+    "search_query": null,
+    "passages": [],
+    "tentative_answer": "No",
+    "tentative_logprob": -0.23511538046693603,
+    "budget_left": 3.9422026547483795,
+    "probs": {
+     "RETRIEVE(3)": 0.44,
+     "RETRIEVE(5)": 0.367,
+     "ANSWER(S)": 0.035,
+     "ANSWER(M)": 0.018,
+     "ANSWER(L)": 0.14
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "3",
+    "depth": 1,
+    "search_query": "Are both The Straight Story and Frozen films of the same genre?",
+    "passages": [
+     {
+      "title": "Frozen (franchise)",
+      "text": "Frozen (franchise) Frozen is a Disney media franchise started by the 2013 American animated feature film, \"\"Frozen\"\", which was directed by Chris Buck and Jenni"
+     },
+     {
+      "title": "Frozen (2013 film)",
+      "text": "Frozen (2013 film) Frozen is a 2013 American 3D computer-animated musical fantasy film produced by Walt Disney Animation Studios and released by Walt Disney Pic"
+     },
+     {
+      "title": "Frozen (2007 film)",
+      "text": "Frozen (2007 film) Frozen is a 2007 black-and-white Indian drama film directed by Shivajee Chandrabhushan. The original screenplay written by Shanker Raman, bas"
+     }
+    ],
+    "tentative_answer": "No",
+    "tentative_logprob": -0.096646590856806,
+    "budget_left": 3.2398715565820595,
+    "probs": {
+     "RETRIEVE(3)": 0.35,
+     "RETRIEVE(5)": 0.285,
+     "ANSWER(S)": 0.021,
+     "ANSWER(M)": 0.013,
+     "ANSWER(L)": 0.33
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "3-3",
+    "depth": 2,
+    "search_query": "What is the genre of Frozen (2013 film)?",
+    "passages": [
+     {
+      "title": "Frozen (2013 film)",
+      "text": "Evan Goldberg. The setting was principally based on Norway, and the cultural influences in the film come from Scandinavian culture. Several landmarks in Norway "
+     },
+     {
+      "title": "Frozen (2013 film)",
+      "text": "2\"\", while it was confirmed that Bell, Menzel, and Gad will reprise their roles in the sequel. In early 2018, discussions from within Disney Studios were public"
+     },
+     {
+      "title": "Frozen (2013 film)",
+      "text": "Disney Animation Studios effort that reaches as deep as a Pixar film.\"\" Scott Mendelson of \"\"Forbes\"\" wrote, \"\"\"\"Frozen\"\" is both a declaration of Disney's rene"
+     }
+    ],
+    "tentative_answer": "No",
+    "tentative_logprob": -0.10346702350453,
+    "budget_left": 2.227318773484514,
+    "probs": {
+     "RETRIEVE(3)": 0.116,
+     "RETRIEVE(5)": 0.167,
+     "ANSWER(S)": 0.014,
+     "ANSWER(M)": 0.024,
+     "ANSWER(L)": 0.678
+    },
+    "action": "ANSWER(L)"
+   }
+  ]
+ },
+ {
+  "kind": "easy",
+  "qid": "bamboogle-test_103",
+  "dataset": "bamboogle",
+  "question": "Who was governor of Florida during Hurricane Irma?",
+  "gold": [
+   "Rick Scott"
+  ],
+  "answer": "Rick Scott",
+  "f1": 1.0,
+  "tier": "L",
+  "cost": 2.681405600880125,
+  "oracle": {
+   "path": "",
+   "tier": "M",
+   "answer": "Rick Scott",
+   "cost": 0.111762431844663
+  },
+  "steps": [
+   {
+    "node": "(root)",
+    "depth": 0,
+    "search_query": null,
+    "passages": [],
+    "tentative_answer": "Rick Scott",
+    "tentative_logprob": -0.28553562204314104,
+    "budget_left": 3.9379037354608424,
+    "probs": {
+     "RETRIEVE(3)": 0.476,
+     "RETRIEVE(5)": 0.471,
+     "ANSWER(S)": 0.002,
+     "ANSWER(M)": 0.009,
+     "ANSWER(L)": 0.042
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "3",
+    "depth": 1,
+    "search_query": "Who was governor of Florida during Hurricane Irma?",
+    "passages": [
+     {
+      "title": "Effects of Hurricane Irma in Florida",
+      "text": "the previous 25 years. Florida Governor Rick Scott declared a state of emergency on September 4. Several local state of emergencies were declared. A total of 10"
+     },
+     {
+      "title": "Hurricane Irma",
+      "text": "September 4, Florida Governor Rick Scott declared a state of emergency. Governor Scott placed 100 members of the Florida National Guard on duty to assist in pre"
+     },
+     {
+      "title": "Effects of Hurricane Irma in Florida",
+      "text": "improvements to mitigation, preparations, and recovery in relation to a hurricane. On September 11, Scott and U.S. senators Bill Nelson and Marco Rubio toured d"
+     }
+    ],
+    "tentative_answer": "Rick Scott",
+    "tentative_logprob": -0.098982809575166,
+    "budget_left": 3.2616292275205923,
+    "probs": {
+     "RETRIEVE(3)": 0.385,
+     "RETRIEVE(5)": 0.369,
+     "ANSWER(S)": 0.003,
+     "ANSWER(M)": 0.013,
+     "ANSWER(L)": 0.229
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "3-3",
+    "depth": 2,
+    "search_query": "Who was the governor of Florida during Hurricane Irma?",
+    "passages": [
+     {
+      "title": "Effects of Hurricane Irma in Florida",
+      "text": "for the hurricane began nearly a week before it struck the Keys, beginning with Governor Rick Scott declaring a state of emergency on September 4. With both the"
+     },
+     {
+      "title": "Hurricane Irma",
+      "text": "had warned. Hurricane Irma weakened after making landfall in Cuba, but strengthened back into a Category 4 prior to hitting the Keys. The Florida Keys suffered "
+     },
+     {
+      "title": "Effects of Hurricane Irma in Florida",
+      "text": "in the county, one of which resulted in a death. In Jackson County, many electrical wires and trees were knocked over, blocking streets and extensively damaging"
+     }
+    ],
+    "tentative_answer": "Rick Scott",
+    "tentative_logprob": -0.27965654448022703,
+    "budget_left": 2.3095010979468444,
+    "probs": {
+     "RETRIEVE(3)": 0.132,
+     "RETRIEVE(5)": 0.209,
+     "ANSWER(S)": 0.003,
+     "ANSWER(M)": 0.03,
+     "ANSWER(L)": 0.626
+    },
+    "action": "ANSWER(L)"
+   }
+  ]
+ },
+ {
+  "kind": "easy",
+  "qid": "popqa-test_11427",
+  "dataset": "popqa",
+  "question": "What sport does 1997 Conference USA Baseball Tournament play?",
+  "gold": [
+   "baseball",
+   "America's pastime",
+   "\u26be"
+  ],
+  "answer": "Baseball",
+  "f1": 1.0,
+  "tier": "L",
+  "cost": 2.928341262573559,
+  "oracle": {
+   "path": "",
+   "tier": "S",
+   "answer": "Baseball",
+   "cost": 0.0766445926476996
+  },
+  "steps": [
+   {
+    "node": "(root)",
+    "depth": 0,
+    "search_query": null,
+    "passages": [],
+    "tentative_answer": "baseball",
+    "tentative_logprob": -0.127064002947747,
+    "budget_left": 3.9367493642008897,
+    "probs": {
+     "RETRIEVE(3)": 0.572,
+     "RETRIEVE(5)": 0.379,
+     "ANSWER(S)": 0.003,
+     "ANSWER(M)": 0.007,
+     "ANSWER(L)": 0.039
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "3",
+    "depth": 1,
+    "search_query": "What sport does 1997 Conference USA Baseball Tournament play?",
+    "passages": [
+     {
+      "title": "1997 Conference USA Baseball Tournament",
+      "text": "1997 Conference USA Baseball Tournament The 1997 Conference USA Baseball Tournament was the 1997 postseason baseball championship of the NCAA Division I Confere"
+     },
+     {
+      "title": "1997 Conference USA Baseball Tournament",
+      "text": "the worst regular season records decided which two teams would have the final two spots in the eight-team double-elimination bracket. 1997 Conference USA Baseba"
+     },
+     {
+      "title": "2013 Conference USA Baseball Tournament",
+      "text": "2013 Conference USA Baseball Tournament The 2013 Conference USA Baseball Tournament was held from May 22 through May 26 at Reckling Park in Houston, Texas. The "
+     }
+    ],
+    "tentative_answer": "baseball",
+    "tentative_logprob": -0.228087533134385,
+    "budget_left": 3.2466224011412104,
+    "probs": {
+     "RETRIEVE(3)": 0.643,
+     "RETRIEVE(5)": 0.235,
+     "ANSWER(S)": 0.003,
+     "ANSWER(M)": 0.015,
+     "ANSWER(L)": 0.105
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "3-3",
+    "depth": 2,
+    "search_query": "What sport does the 1997 Conference USA Baseball Tournament, held in 1997, involve?",
+    "passages": [
+     {
+      "title": "1997 Southeastern Conference Baseball Tournament",
+      "text": "1997 Southeastern Conference Baseball Tournament The 1997 Southeastern Conference Baseball Tournament was the 1997 postseason baseball championship of the NCAA "
+     },
+     {
+      "title": "1997 Southeastern Conference Baseball Tournament",
+      "text": "1997 Southeastern Conference Baseball Tournament The 1997 Southeastern Conference Baseball Tournament was the 1997 postseason baseball championship of the NCAA "
+     },
+     {
+      "title": "2014 Conference USA Baseball Tournament",
+      "text": "2014 Conference USA Baseball Tournament The 2014 Conference USA Baseball Tournament will be held from May 21 through May 25 at Pete Taylor Park in Hattiesburg, "
+     }
+    ],
+    "tentative_answer": "baseball",
+    "tentative_logprob": -0.185796568096217,
+    "budget_left": 2.1793613295682026,
+    "probs": {
+     "RETRIEVE(3)": 0.229,
+     "RETRIEVE(5)": 0.178,
+     "ANSWER(S)": 0.002,
+     "ANSWER(M)": 0.055,
+     "ANSWER(L)": 0.535
+    },
+    "action": "ANSWER(L)"
+   }
+  ]
+ },
+ {
+  "kind": "easy",
+  "qid": "musique-dev_1175",
+  "dataset": "musique",
+  "question": "Who founded the organization that wrote GNU Free Documentation License?",
+  "gold": [
+   "Richard Stallman",
+   "rms"
+  ],
+  "answer": "Richard Stallman",
+  "f1": 1.0,
+  "tier": "L",
+  "cost": 3.6366414287881037,
+  "oracle": {
+   "path": "",
+   "tier": "L",
+   "answer": "Richard Stallman",
+   "cost": 0.26411088041218955
+  },
+  "steps": [
+   {
+    "node": "(root)",
+    "depth": 0,
+    "search_query": null,
+    "passages": [],
+    "tentative_answer": "Richard Stallman",
+    "tentative_logprob": -0.15226091325106,
+    "budget_left": 3.932219570661362,
+    "probs": {
+     "RETRIEVE(3)": 0.379,
+     "RETRIEVE(5)": 0.493,
+     "ANSWER(S)": 0.004,
+     "ANSWER(M)": 0.021,
+     "ANSWER(L)": 0.104
+    },
+    "action": "RETRIEVE(5)"
+   },
+   {
+    "node": "5",
+    "depth": 1,
+    "search_query": "Who founded the organization that wrote GNU Free Documentation License?",
+    "passages": [
+     {
+      "title": "GNU Free Documentation License",
+      "text": "GNU Free Documentation License version 2 was released on September 26, 2006, along with a draft of the new GNU Simpler Free Documentation License. On December 1"
+     },
+     {
+      "title": "Open Content License",
+      "text": "Open Content License The Open Content License is a share-alike public copyright license by Open Content Project in 1998. The license can be applied to a work to"
+     },
+     {
+      "title": "GNE (encyclopedia)",
+      "text": "encyclopedia, the Nupedia encyclopedia project adopted the GNU Free Documentation License and thus became a free commercial project. So we decided to merge GNUp"
+     },
+     {
+      "title": "GNU Free Documentation License",
+      "text": "GNU Free Documentation License The GNU Free Documentation License (GNU FDL or simply GFDL) is a copyleft license for free documentation, designed by the Free So"
+     },
+     {
+      "title": "Open Content License",
+      "text": "in 2003. Open Content License The Open Content License is a share-alike public copyright license by Open Content Project in 1998. The license can be applied to "
+     }
+    ],
+    "tentative_answer": "The Free Software Foundation",
+    "tentative_logprob": -0.283552908878482,
+    "budget_left": 3.175776206028985,
+    "probs": {
+     "RETRIEVE(3)": 0.324,
+     "RETRIEVE(5)": 0.505,
+     "ANSWER(S)": 0.016,
+     "ANSWER(M)": 0.017,
+     "ANSWER(L)": 0.138
+    },
+    "action": "RETRIEVE(5)"
+   },
+   {
+    "node": "5-5",
+    "depth": 2,
+    "search_query": "Who founded the organization that wrote the GNU Free Documentation License?",
+    "passages": [
+     {
+      "title": "GNU Free Documentation License",
+      "text": "was designed for manuals, textbooks, other reference and instructional materials, and documentation which often accompanies GNU software. However, it can be use"
+     },
+     {
+      "title": "GNU Free Documentation License",
+      "text": "trouble\"\", namely because of its incompatibility with the major free software licenses. Those opposed to the GFDL have recommended the use of alternative licens"
+     },
+     {
+      "title": "GNU Free Documentation License",
+      "text": "chose not to use the GFDL because it considers it unsuitable for short printed texts. Some of these were developed independently of the GNU FDL, while others we"
+     },
+     {
+      "title": "Nupedia",
+      "text": "published. From its beginning, Nupedia was a free content encyclopedia, with Bomis intending to generate revenue from online ads on Nupedia.com. Initially the p"
+     },
+     {
+      "title": "GNE (encyclopedia)",
+      "text": "GNE (encyclopedia) GNE (previously known as GNUPedia) was a project to create a free content encyclopedia (licensed under the GNU Free Documentation License) un"
+     }
+    ],
+    "tentative_answer": "The Free Software Foundation",
+    "tentative_logprob": -0.165127971756919,
+    "budget_left": 1.9880453569220833,
+    "probs": {
+     "RETRIEVE(3)": 0.055,
+     "RETRIEVE(5)": 0.187,
+     "ANSWER(S)": 0.008,
+     "ANSWER(M)": 0.053,
+     "ANSWER(L)": 0.696
+    },
+    "action": "ANSWER(L)"
+   }
+  ]
+ },
+ {
+  "kind": "easy",
+  "qid": "triviaqa-test_1033",
+  "dataset": "triviaqa",
+  "question": "The UEFA (Union of European Football Associations) was founded in which European country in 1954?",
+  "gold": [
+   "ISO 3166-1:CH",
+   "Svissland",
+   "Etymology of Switzerland",
+   "Confederation Helvetia",
+   "Swizerland",
+   "Confederatio Helvetica",
+   "Environmental Integrity Group",
+   "Confoederatio Helvetica",
+   "Svizra",
+   "SWITZERLAND",
+   "Conf\u00e9d\u00e9ration suisse",
+   "SwissEnergy",
+   "Schweitz",
+   "\u0160v\u00fdcarsko",
+   "Die Schweiz",
+   "Schwitzerland",
+   "Confederation suisse",
+   "Der Schweiz",
+   "Swiss Confederated States",
+   "Suiza",
+   "Switz",
+   "Switzeland",
+   "Schweiz",
+   "Confederation Helvetica",
+   "Switserland",
+   "Suisse",
+   "Schweizerische Eidgenossenschaft",
+   "Switzerland information",
+   "Confederaziun Svizra",
+   "Switzer land",
+   "Switzerland",
+   "Land of the Switzers",
+   "Swiss confederation",
+   "Conf\u0153deratio Helvetica",
+   "Swiss",
+   "Confederation Suisse",
+   "Confederation of Helvatia",
+   "Land of the Swiss",
+   "Confederaziun svizra",
+   "Svizzera",
+   "Swissland",
+   "Swizterland",
+   "Conf\u00e9d\u00e9ration Suisse",
+   "Confederazione Svizzera",
+   "Swiss Confederation"
+  ],
+  "answer": "Switzerland",
+  "f1": 1.0,
+  "tier": "L",
+  "cost": 2.8938323237343395,
+  "oracle": {
+   "path": "",
+   "tier": "M",
+   "answer": "Switzerland",
+   "cost": 0.11473314230850871
+  },
+  "steps": [
+   {
+    "node": "(root)",
+    "depth": 0,
+    "search_query": null,
+    "passages": [],
+    "tentative_answer": "Belgium",
+    "tentative_logprob": -0.264617087326314,
+    "budget_left": 3.940124786480465,
+    "probs": {
+     "RETRIEVE(3)": 0.514,
+     "RETRIEVE(5)": 0.453,
+     "ANSWER(S)": 0.003,
+     "ANSWER(M)": 0.015,
+     "ANSWER(L)": 0.015
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "3",
+    "depth": 1,
+    "search_query": "The UEFA (Union of European Football Associations) was founded in which European country in 1954?",
+    "passages": [
+     {
+      "title": "UEFA",
+      "text": "UEFA The Union of European Football Associations (UEFA ; ; ) is the administrative body for association football in Europe, although several member states are p"
+     },
+     {
+      "title": "UEFA",
+      "text": "secretary and Ebbe Schwartz the first president. The current president is Aleksander \u010ceferin, a former Football Association of Slovenia president, who was elect"
+     },
+     {
+      "title": "UEFA",
+      "text": "revenue comparison. All figures in Euros. \"\"Source is the Deloitte 2015 annual report, which uses 2013\u201314 figures.\"\" Legend Notes Legend President Vice-presiden"
+     }
+    ],
+    "tentative_answer": "Switzerland",
+    "tentative_logprob": -0.168719100910664,
+    "budget_left": 3.23381333477888,
+    "probs": {
+     "RETRIEVE(3)": 0.523,
+     "RETRIEVE(5)": 0.292,
+     "ANSWER(S)": 0.018,
+     "ANSWER(M)": 0.063,
+     "ANSWER(L)": 0.104
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "3-3",
+    "depth": 2,
+    "search_query": "When was UEFA (Union of European Football Associations) founded, and in which European country?",
+    "passages": [
+     {
+      "title": "UEFA",
+      "text": "be carried at the territorial level coterminous with the UEFA member entity. Some UEFA members are transcontinental states (Azerbaijan, Georgia, Kazakhstan, Tur"
+     },
+     {
+      "title": "Slovenia national football team results",
+      "text": "Slovenia national football team results The Slovenia national football team represents Slovenia in association football and is controlled by the Football Associ"
+     },
+     {
+      "title": "Gibraltar national football team records and statistics",
+      "text": "Gibraltar national football team records and statistics The Gibraltar national football team represents the Gibraltar in association football and is controlled "
+     }
+    ],
+    "tentative_answer": "The UEFA (Union of European Football Associations) was founded in Basel, Switzerland in 1954",
+    "tentative_logprob": -0.065861564416793,
+    "budget_left": 2.1248373333395887,
+    "probs": {
+     "RETRIEVE(3)": 0.204,
+     "RETRIEVE(5)": 0.18,
+     "ANSWER(S)": 0.033,
+     "ANSWER(M)": 0.182,
+     "ANSWER(L)": 0.401
+    },
+    "action": "ANSWER(L)"
+   }
+  ]
+ },
+ {
+  "kind": "easy",
+  "qid": "hotpotqa-dev_1194",
+  "dataset": "hotpotqa",
+  "question": "Jaroslav Seifert and John McGahern were both part of what shared profession?",
+  "gold": [
+   "writer"
+  ],
+  "answer": "writer",
+  "f1": 1.0,
+  "tier": "L",
+  "cost": 3.057240102096039,
+  "oracle": {
+   "path": "",
+   "tier": "M",
+   "answer": "Writer",
+   "cost": 0.10520621163124534
+  },
+  "steps": [
+   {
+    "node": "(root)",
+    "depth": 0,
+    "search_query": null,
+    "passages": [],
+    "tentative_answer": "literature",
+    "tentative_logprob": -0.087348407453776,
+    "budget_left": 3.9408174092364363,
+    "probs": {
+     "RETRIEVE(3)": 0.48,
+     "RETRIEVE(5)": 0.378,
+     "ANSWER(S)": 0.007,
+     "ANSWER(M)": 0.023,
+     "ANSWER(L)": 0.112
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "3",
+    "depth": 1,
+    "search_query": "Jaroslav Seifert and John McGahern were both part of what shared profession?",
+    "passages": [
+     {
+      "title": "Jaroslav Seifert Prize",
+      "text": "Jaroslav Seifert Prize The Jaroslav Seifert Prize (Czech: Cena Jaroslava Seiferta) is a prestigious Czech literary prize created by the Charta 77 Foundation in "
+     },
+     {
+      "title": "Jaroslav Seifert",
+      "text": "Jaroslav Seifert Jaroslav Seifert (; 23 September 1901 \u2013 10 January 1986) was a Nobel Prize\u2013winning Czechoslovak writer, poet and journalist. In 1984 Jaroslav S"
+     },
+     {
+      "title": "Jan Strza\u0328da\u0142a",
+      "text": "Jan Strz\u0105da\u0142a Jan Strz\u0105da\u0142a (born 4 February 1945 in Wi\u015bla, Poland) \u2013 is a Polish poet. He studied at the Faculty of Medicine, University of Lodz (1961\u20131967). A"
+     }
+    ],
+    "tentative_answer": "literature",
+    "tentative_logprob": -0.412968787004005,
+    "budget_left": 3.196674780457266,
+    "probs": {
+     "RETRIEVE(3)": 0.429,
+     "RETRIEVE(5)": 0.371,
+     "ANSWER(S)": 0.036,
+     "ANSWER(M)": 0.029,
+     "ANSWER(L)": 0.136
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "3-3",
+    "depth": 2,
+    "search_query": "What shared profession did Jaroslav Seifert and John McGahern have?",
+    "passages": [
+     {
+      "title": "John A. Mulheren",
+      "text": "John A. Mulheren John A. Mulheren, Jr. (June 20, 1949 in The Bronx, New York \u2014 December 15, 2003 in Rumson, New Jersey) was an American businessman, investor, a"
+     },
+     {
+      "title": "John McGahern",
+      "text": "as a primary schoolteacher at Scoil Eoin B\u00e1iste (Belgrove) primary school in Clontarf where, for a period, he taught the eminent academic Declan Kiberd, where h"
+     },
+     {
+      "title": "John McGahern",
+      "text": "Festival and was runner-up for the Audience Prize at the Seattle Film Festival. John McGahern John McGahern (12 November 1934 \u2013 30 March 2006) is regarded as on"
+     }
+    ],
+    "tentative_answer": "The shared profession of Jaroslav Seifert and John McGahern was writing",
+    "tentative_logprob": -0.23958243349506703,
+    "budget_left": 2.0600171597816876,
+    "probs": {
+     "RETRIEVE(3)": 0.108,
+     "RETRIEVE(5)": 0.167,
+     "ANSWER(S)": 0.035,
+     "ANSWER(M)": 0.067,
+     "ANSWER(L)": 0.623
+    },
+    "action": "ANSWER(L)"
+   }
+  ]
+ },
+ {
+  "kind": "easy",
+  "qid": "nq-test_1409",
+  "dataset": "nq",
+  "question": "in 1945 which party came into power in england",
+  "gold": [
+   "Labour Party",
+   "Conservative",
+   "Labour"
+  ],
+  "answer": "Labour Party",
+  "f1": 1.0,
+  "tier": "M",
+  "cost": 2.270850895670842,
+  "oracle": {
+   "path": "",
+   "tier": "M",
+   "answer": "Labour Party",
+   "cost": 0.09442333553037288
+  },
+  "steps": [
+   {
+    "node": "(root)",
+    "depth": 0,
+    "search_query": null,
+    "passages": [],
+    "tentative_answer": "The Labour Party",
+    "tentative_logprob": -0.27098216116428303,
+    "budget_left": 3.957639029382887,
+    "probs": {
+     "RETRIEVE(3)": 0.59,
+     "RETRIEVE(5)": 0.355,
+     "ANSWER(S)": 0.009,
+     "ANSWER(M)": 0.03,
+     "ANSWER(L)": 0.016
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "3",
+    "depth": 1,
+    "search_query": "in 1945 which party came into power in england",
+    "passages": [
+     {
+      "title": "1945 United Kingdom general election",
+      "text": "government, precipitating an election which took place in July 1945. King George VI dissolved Parliament, which had been sitting for ten years without an electi"
+     },
+     {
+      "title": "Social history of the United Kingdom (1945\u2013present)",
+      "text": "to 45% to remain part of the UK. In May 1945 the governing coalition dissolved, triggering the long-overdue 1945 general election. Labour won just under 50% of "
+     },
+     {
+      "title": "1945 United Kingdom general election",
+      "text": "1945 United Kingdom general election The 1945 United Kingdom general election was held on 5 July 1945, with polls in some constituencies delayed until 12 July a"
+     }
+    ],
+    "tentative_answer": "The Labour Party came into power in England in 1945",
+    "tentative_logprob": -0.094198112270493,
+    "budget_left": 3.2063160077894404,
+    "probs": {
+     "RETRIEVE(3)": 0.495,
+     "RETRIEVE(5)": 0.298,
+     "ANSWER(S)": 0.035,
+     "ANSWER(M)": 0.108,
+     "ANSWER(L)": 0.063
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "3-3",
+    "depth": 2,
+    "search_query": "Which political party won the 1945 United Kingdom general election?",
+    "passages": [
+     {
+      "title": "1945 United Kingdom general election",
+      "text": "economy, and re-arming Britain, while Churchill was less interested in furthering his party, much to the chagrin of many of its members and MPs. 1945 United Kin"
+     },
+     {
+      "title": "1945 United Kingdom general election",
+      "text": "parties split in 1931. This was the final election that the Liberal Nationals fought as an autonomous party, as they merged with the Conservative Party two year"
+     },
+     {
+      "title": "1945 United Kingdom general election",
+      "text": "won its first majority government, and a mandate to implement its postwar reforms. The 10.7% national swing from the Conservative Party to the Labour Party rema"
+     }
+    ],
+    "tentative_answer": "The Labour Party came into power in England in 1945",
+    "tentative_logprob": -0.07955924522869001,
+    "budget_left": 2.142637941745428,
+    "probs": {
+     "RETRIEVE(3)": 0.252,
+     "RETRIEVE(5)": 0.23,
+     "ANSWER(S)": 0.037,
+     "ANSWER(M)": 0.419,
+     "ANSWER(L)": 0.061
+    },
+    "action": "ANSWER(M)"
+   }
+  ]
+ },
+ {
+  "kind": "easy",
+  "qid": "2wikimultihopqa-dev_10030",
+  "dataset": "2wikimultihopqa",
+  "question": "Which film was released first, Teen Maar or Ignacio De Loyola?",
+  "gold": [
+   "Teen Maar"
+  ],
+  "answer": "Teen Maar",
+  "f1": 1.0,
+  "tier": "L",
+  "cost": 2.8905587908349974,
+  "oracle": {
+   "path": "",
+   "tier": "S",
+   "answer": "Teen Maar",
+   "cost": 0.07695380785048118
+  },
+  "steps": [
+   {
+    "node": "(root)",
+    "depth": 0,
+    "search_query": null,
+    "passages": [],
+    "tentative_answer": "Teen Maar",
+    "tentative_logprob": -0.12586491144583,
+    "budget_left": 3.936518489948899,
+    "probs": {
+     "RETRIEVE(3)": 0.46,
+     "RETRIEVE(5)": 0.407,
+     "ANSWER(S)": 0.001,
+     "ANSWER(M)": 0.043,
+     "ANSWER(L)": 0.089
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "3",
+    "depth": 1,
+    "search_query": "Which film was released first, Teen Maar or Ignacio De Loyola?",
+    "passages": [
+     {
+      "title": "Teen Maar",
+      "text": "Teen Maar \"\"Teenmaar (Celebration of Love)\"\" is a 2011 Indian Telugu-language romantic drama film directed by Jayanth C. Paranjee. The film is a remake of the H"
+     },
+     {
+      "title": "Ignacio de Loyola",
+      "text": "Ignacio de Loyola Ignacio de Loyola () is a 2016 Philippine historical biographical religious drama film directed by Paolo Dy in his directorial debut. It is ba"
+     },
+     {
+      "title": "Ignacio de Loyola",
+      "text": "Ryan Cayabyab. The film was shot primarily in Spain, particularly in Navarra and the Basque Country, over twenty days, with a ten-hour cap per day. The film bud"
+     }
+    ],
+    "tentative_answer": "Teen Maar",
+    "tentative_logprob": -0.079389948844133,
+    "budget_left": 3.253779502952915,
+    "probs": {
+     "RETRIEVE(3)": 0.425,
+     "RETRIEVE(5)": 0.359,
+     "ANSWER(S)": 0.001,
+     "ANSWER(M)": 0.091,
+     "ANSWER(L)": 0.125
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "3-3",
+    "depth": 2,
+    "search_query": "Which film was released first, Teen Maar or Ignacio De Loyola?",
+    "passages": [
+     {
+      "title": "Devar",
+      "text": "Devar Devar is a 1966 Hindi film directed by Mohan Sehgal. It stars Dharmendra, Sharmila Tagore, Deven Verma and Shashikala. The music is by Roshan and the lyri"
+     },
+     {
+      "title": "Waar",
+      "text": "Waar Waar (Urdu: <nowiki>;</nowiki> , meaning \"\"The Strike\"\") is a 2013 Pakistani action-thriller film directed by Bilal Lashari and written and produced by Has"
+     },
+     {
+      "title": "Maayan (magazine)",
+      "text": "by Shmulik Duvdevani, and also Ramle one-held-hand made films by high school students by Nimrod Kamer and all together 20 articles. \"\"Maarvon\"\" and \"\"Maayan\"\" f"
+     }
+    ],
+    "tentative_answer": "Teen Maar",
+    "tentative_logprob": -0.059745508032695,
+    "budget_left": 2.2362906690632878,
+    "probs": {
+     "RETRIEVE(3)": 0.193,
+     "RETRIEVE(5)": 0.196,
+     "ANSWER(S)": 0.001,
+     "ANSWER(M)": 0.295,
+     "ANSWER(L)": 0.315
+    },
+    "action": "ANSWER(L)"
+   }
+  ]
+ },
+ {
+  "kind": "hard",
+  "qid": "2wikimultihopqa-dev_1568",
+  "dataset": "2wikimultihopqa",
+  "question": "When is the director of film Mischief (1985 Film) 's birthday?",
+  "gold": [
+   "July 21, 1946"
+  ],
+  "answer": "July 21, 1946",
+  "f1": 1.0,
+  "tier": "M",
+  "cost": 3.069714036323817,
+  "oracle": {
+   "path": "3-3",
+   "tier": "M",
+   "answer": "July 21, 1946",
+   "cost": 2.421051865643222
+  },
+  "steps": [
+   {
+    "node": "(root)",
+    "depth": 0,
+    "search_query": null,
+    "passages": [],
+    "tentative_answer": "Unknown",
+    "tentative_logprob": -0.45099756985564404,
+    "budget_left": 3.9405865349844458,
+    "probs": {
+     "RETRIEVE(3)": 0.392,
+     "RETRIEVE(5)": 0.571,
+     "ANSWER(S)": 0.003,
+     "ANSWER(M)": 0.003,
+     "ANSWER(L)": 0.03
+    },
+    "action": "RETRIEVE(5)"
+   },
+   {
+    "node": "5",
+    "depth": 1,
+    "search_query": "When is the director of film Mischief (1985 Film) 's birthday?",
+    "passages": [
+     {
+      "title": "Mischief (film)",
+      "text": "Mischief (film) Mischief is a 1985 American teen comedy film starring Doug McKeon, Chris Nash, Catherine Mary Stewart and Kelly Preston. The film was directed b"
+     },
+     {
+      "title": "Mischief (film)",
+      "text": "love life to maintain with his crush, Bunny Miller, who reciprocates his feelings, as well as counseling Jonathan on how to attract women. Gene also has to defe"
+     },
+     {
+      "title": "Mischief Night (2013 film)",
+      "text": "Mischief Night (2013 film) Mischief Night is a 2013 American horror film written and directed by Richard Schenkman. It focuses on a young girl who suffers from "
+     },
+     {
+      "title": "Mischief Night (2014 film)",
+      "text": "Mischief Night (2014 film) Mischief Night is a 2014 American slasher film written and directed by Travis Baker. It stars Brooke Anne Smith, Marc Valera, Nikki L"
+     },
+     {
+      "title": "As Night Comes",
+      "text": "haunting, beautiful, repellent and symbolic.\"\" As Night Comes As Night Comes, also known under the working title of \"\"Mischief Night\"\", is a 2014 crime drama fi"
+     }
+    ],
+    "tentative_answer": "March 15",
+    "tentative_logprob": -0.645621082405341,
+    "budget_left": 3.140022897219314,
+    "probs": {
+     "RETRIEVE(3)": 0.326,
+     "RETRIEVE(5)": 0.538,
+     "ANSWER(S)": 0.003,
+     "ANSWER(M)": 0.011,
+     "ANSWER(L)": 0.122
+    },
+    "action": "RETRIEVE(5)"
+   },
+   {
+    "node": "5-5",
+    "depth": 2,
+    "search_query": "When was the director of Mischief (1985 film), Mel Damski, born?",
+    "passages": [
+     {
+      "title": "Mel Damski",
+      "text": "Mel Damski Melvin \"\"Mel\"\" Damski (born July 21, 1946 in New York, New York) is an American director and producer of film and television. Mel Damski (born in New"
+     },
+     {
+      "title": "Mel Damski",
+      "text": "the episode \"\"Murder\"\". Damski's column \"\"If I Ran The Zoo\"\" runs every Wednesday in the \"\"La Conner Weekly News\"\" and a week later on his blog http://ifmelrant"
+     },
+     {
+      "title": "Mischief Night (2014 film)",
+      "text": "fleeting.\"\" Mischief Night (2014 film) Mischief Night is a 2014 American slasher film written and directed by Travis Baker. It stars Brooke Anne Smith, Marc Val"
+     },
+     {
+      "title": "Mel Damski",
+      "text": "his long directing career, including 29 movies and scores of episodes, he has taught film and television at NYU, USC and AFI. He is also President of Lyrique Wi"
+     },
+     {
+      "title": "Kres\u030co Golik",
+      "text": "Kre\u0161o Golik Kre\u0161imir \"\"Kre\u0161o\"\" Golik (20 May 1922 \u2013 20 September 1996) was a Yugoslav and Croatian film and television director and screenwriter. In a creative "
+     }
+    ],
+    "tentative_answer": "The director of the film Mischief (1985 Film), Mel Damski, was born on July 21, 194",
+    "tentative_logprob": -0.126196114059833,
+    "budget_left": 1.7031910761972382,
+    "probs": {
+     "ANSWER(S)": 0.023,
+     "ANSWER(M)": 0.977
+    },
+    "action": "ANSWER(M)"
+   }
+  ]
+ },
+ {
+  "kind": "hard",
+  "qid": "2wikimultihopqa-dev_3707",
+  "dataset": "2wikimultihopqa",
+  "question": "Where did Henry Beresford, 2Nd Marquess Of Waterford's father graduate from?",
+  "gold": [
+   "Kilkenny College"
+  ],
+  "answer": "Kilkenny College",
+  "f1": 1.0,
+  "tier": "M",
+  "cost": 2.9083886924923776,
+  "oracle": {
+   "path": "5-3",
+   "tier": "M",
+   "answer": "Kilkenny College",
+   "cost": 2.9083886924923776
+  },
+  "steps": [
+   {
+    "node": "(root)",
+    "depth": 0,
+    "search_query": null,
+    "passages": [],
+    "tentative_answer": "Trinity College, Dublin",
+    "tentative_logprob": -0.19506338769501702,
+    "budget_left": 3.9246884118459575,
+    "probs": {
+     "RETRIEVE(3)": 0.457,
+     "RETRIEVE(5)": 0.506,
+     "ANSWER(S)": 0.003,
+     "ANSWER(M)": 0.009,
+     "ANSWER(L)": 0.026
+    },
+    "action": "RETRIEVE(5)"
+   },
+   {
+    "node": "5",
+    "depth": 1,
+    "search_query": "Where did Henry Beresford, 2Nd Marquess Of Waterford's father graduate from?",
+    "passages": [
+     {
+      "title": "Henry Beresford, 6th Marquess of Waterford",
+      "text": "Henry Beresford, 6th Marquess of Waterford Henry de La Poer Beresford, 6th Marquess of Waterford KP (28 April 1875 \u2013 1 December 1911) was an Irish peer, styled "
+     },
+     {
+      "title": "Henry Nicholas de la Poer Beresford, 9th Marquess of Waterford",
+      "text": "Henry Nicholas de la Poer Beresford, 9th Marquess of Waterford The Most Hon. Henry Nicholas de la Poer Beresford, 9th Marquess of Waterford (born 23 March 1958)"
+     },
+     {
+      "title": "Marquess of Waterford",
+      "text": "Marquess of Waterford Marquess of Waterford is a title in the Peerage of Ireland and the premier marquessate in that peerage. It was created in 1789 for George "
+     },
+     {
+      "title": "John Beresford, 4th Marquess of Waterford",
+      "text": "had five sons: Beresford inherited the marquessate from his childless brother in 1859. On his own death in 1866, the title passed to his eldest son, John. John "
+     },
+     {
+      "title": "Lord John Beresford",
+      "text": "Lord John Beresford Lord John George de la Poer Beresford (22 November 1773 \u2013 18 July 1862) was an Anglican archbishop and Primate. Born at , Dublin, he was the"
+     }
+    ],
+    "tentative_answer": "Eton",
+    "tentative_logprob": -0.158117601799555,
+    "budget_left": 3.1308989096425477,
+    "probs": {
+     "RETRIEVE(3)": 0.442,
+     "RETRIEVE(5)": 0.362,
+     "ANSWER(S)": 0.02,
+     "ANSWER(M)": 0.054,
+     "ANSWER(L)": 0.122
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "5-3",
+    "depth": 2,
+    "search_query": "Where did Henry Beresford, 2nd Marquess of Waterford's father, George Beresford, 1st Marquess of Waterford, graduate from?",
+    "passages": [
+     {
+      "title": "George Beresford, 1st Marquess of Waterford",
+      "text": "George Beresford, 1st Marquess of Waterford George de la Poer Beresford, 1st Marquess of Waterford, KP, PC (Ire) (8 January 1735 \u2013 3 December 1800) was an Irish"
+     },
+     {
+      "title": "John Beresford, 4th Marquess of Waterford",
+      "text": "John Beresford, 4th Marquess of Waterford Reverend John de la Poer Beresford, 4th Marquess of Waterford (27 April 1814 \u2013 6 November 1866) was an Irish peer and "
+     },
+     {
+      "title": "William Beresford",
+      "text": "William Beresford William Beresford (17 April 1797 \u2013 6 October 1883) was a British Conservative politician. He was the only son of Marcus Beresford and his wife"
+     }
+    ],
+    "tentative_answer": "Eton",
+    "tentative_logprob": -0.19422329304264402,
+    "budget_left": 1.7671809167574628,
+    "probs": {
+     "ANSWER(S)": 0.026,
+     "ANSWER(M)": 0.974
+    },
+    "action": "ANSWER(M)"
+   }
+  ]
+ },
+ {
+  "kind": "hard",
+  "qid": "bamboogle-test_111",
+  "dataset": "bamboogle",
+  "question": "What's the capital of the state that Washington University in St. Louis is in?",
+  "gold": [
+   "Jefferson City"
+  ],
+  "answer": "Jefferson City",
+  "f1": 1.0,
+  "tier": "L",
+  "cost": 1.9374338851553488,
+  "oracle": {
+   "path": "",
+   "tier": "L",
+   "answer": "Jefferson City",
+   "cost": 0.3234643492060828
+  },
+  "steps": [
+   {
+    "node": "(root)",
+    "depth": 0,
+    "search_query": null,
+    "passages": [],
+    "tentative_answer": "The capital of the state that Washington University in St. Louis is in is Jefferson City",
+    "tentative_logprob": -0.099232529663296,
+    "budget_left": 3.8786101621944256,
+    "probs": {
+     "RETRIEVE(3)": 0.348,
+     "RETRIEVE(5)": 0.528,
+     "ANSWER(S)": 0.001,
+     "ANSWER(M)": 0.016,
+     "ANSWER(L)": 0.108
+    },
+    "action": "RETRIEVE(5)"
+   },
+   {
+    "node": "5",
+    "depth": 1,
+    "search_query": "What's the capital of the state that Washington University in St. Louis is in?",
+    "passages": [
+     {
+      "title": "Washington University in St. Louis",
+      "text": "Washington University in St. Louis Washington University in St. Louis (also referred to as WashU, or WUSTL) is a private research university located in the St. "
+     },
+     {
+      "title": "Washington University School of Law",
+      "text": "Washington University School of Law Washington University in St. Louis School of Law is a private American law school located in St. Louis, Missouri. The law sc"
+     },
+     {
+      "title": "Washington University in St. Louis",
+      "text": "\"\"Flight Plan\"\") Actor Harold Ramis (\"\"Ghostbusters\"\", \"\"Caddyshack\"\") Baseball player Dal Maxvill; Science-show host Deanne Bell (\"\"Design Squad\"\"). Washington"
+     },
+     {
+      "title": "Washington University in St. Louis",
+      "text": "Graduate School of Art. The School of Engineering & Applied Science at Washington University in St. Louis (WashU Engineering) is a top-ranked, dynamic school wi"
+     },
+     {
+      "title": "Washington University in St. Louis",
+      "text": "member of the Association of Schools and Programs of Public Health. Founded as the Missouri Dental College in 1866, the Washington University School of Dental M"
+     }
+    ],
+    "tentative_answer": "The capital of the state that Washington University in St. Louis is in is Jefferson City",
+    "tentative_logprob": -0.074026798613646,
+    "budget_left": 3.0324300232817425,
+    "probs": {
+     "RETRIEVE(3)": 0.263,
+     "RETRIEVE(5)": 0.298,
+     "ANSWER(S)": 0.001,
+     "ANSWER(M)": 0.013,
+     "ANSWER(L)": 0.425
+    },
+    "action": "ANSWER(L)"
+   }
+  ]
+ },
+ {
+  "kind": "hard",
+  "qid": "popqa-test_1378",
+  "dataset": "popqa",
+  "question": "What genre is Marty Marsala?",
+  "gold": [
+   "jazz",
+   "jazz music",
+   "jass",
+   "jas",
+   "jaz",
+   "Jazz"
+  ],
+  "answer": "Jazz",
+  "f1": 1.0,
+  "tier": "S",
+  "cost": 3.648094732019979,
+  "oracle": {
+   "path": "3",
+   "tier": "L",
+   "answer": "jazz",
+   "cost": 1.4160005497108106
+  },
+  "steps": [
+   {
+    "node": "(root)",
+    "depth": 0,
+    "search_query": null,
+    "passages": [],
+    "tentative_answer": "Action",
+    "tentative_logprob": -0.440026237646634,
+    "budget_left": 3.9435879002603222,
+    "probs": {
+     "RETRIEVE(3)": 0.437,
+     "RETRIEVE(5)": 0.52,
+     "ANSWER(S)": 0.004,
+     "ANSWER(M)": 0.017,
+     "ANSWER(L)": 0.023
+    },
+    "action": "RETRIEVE(5)"
+   },
+   {
+    "node": "5",
+    "depth": 1,
+    "search_query": "What genre is Marty Marsala?",
+    "passages": [
+     {
+      "title": "Marty Marsala",
+      "text": "Marty Marsala Marty Marsala (2 April 1909 \u2013 27 April 1975) was an American jazz trumpeter born in Chicago, perhaps best known for working from 1926-1946 with hi"
+     },
+     {
+      "title": "Marty Marsala",
+      "text": "name. He served briefly in the United States Army from 1944\u20131945. After service he toured between San Francisco and Chicago, playing lots of dixieland with his "
+     },
+     {
+      "title": "Joe Marsala",
+      "text": "Joe Marsala Joe Marsala (January 4, 1907 \u2013 March 4, 1978) was an Italian-American jazz clarinetist and songwriter. His younger brother was trumpeter Marty Marsa"
+     },
+     {
+      "title": "Joe Marsala",
+      "text": "a time. Although his younger brother Marty was drafted, Marsala was an unacceptable candidate because of cartilage and ligament tears in his knee. He and his wi"
+     },
+     {
+      "title": "Marty Marsala",
+      "text": "drums for bands led by Joe Bananas and Red Feilen in Chicago. During the 1920s he switched to the trumpet and soon joined his brother Joe Marsala's band in New "
+     }
+    ],
+    "tentative_answer": "jazz",
+    "tentative_logprob": -0.339572451588017,
+    "budget_left": 3.156613643113774,
+    "probs": {
+     "RETRIEVE(3)": 0.402,
+     "RETRIEVE(5)": 0.452,
+     "ANSWER(S)": 0.005,
+     "ANSWER(M)": 0.064,
+     "ANSWER(L)": 0.076
+    },
+    "action": "RETRIEVE(5)"
+   },
+   {
+    "node": "5-5",
+    "depth": 2,
+    "search_query": "What genre did Marty Marsala primarily perform in during his career?",
+    "passages": [
+     {
+      "title": "Tony Marsico",
+      "text": "- among many others. Marsico has co-written songs that appear in the motion picture \"\"Desperados\"\". In addition, Marsico was the bassist for indie pop singer Ma"
+     },
+     {
+      "title": "Xavion",
+      "text": "Xavion Xavion is a black rock band from Memphis, Tennessee who were around in the 1980s. They had the distinction of being the first African American rock group"
+     },
+     {
+      "title": "Joe Marsala",
+      "text": "the son of Jack Gordon, who worked for RCA Records. Marsala became Gordon's mentor and produced his records for Decca, including \"\"Warm and Sentimental\"\" and \"\""
+     },
+     {
+      "title": "Scott H. Biram",
+      "text": "Scott H. Biram Scott H. Biram aka The Dirty Old One Man Band (born April 4, 1974) is an American blues, punk, country, heavy metal musician, record producer, an"
+     },
+     {
+      "title": "Before the Music Dies",
+      "text": "film looks at the evolution of American popular music and discusses the marketing of contemporary pop stars. \"\"The reality is that superficiality is in,\"\" says "
+     }
+    ],
+    "tentative_answer": "jazz",
+    "tentative_logprob": -0.40369154526972906,
+    "budget_left": 1.911196431258105,
+    "probs": {
+     "RETRIEVE(3)": 0.162,
+     "RETRIEVE(5)": 0.305,
+     "ANSWER(S)": 0.011,
+     "ANSWER(M)": 0.249,
+     "ANSWER(L)": 0.273
+    },
+    "action": "RETRIEVE(5)"
+   },
+   {
+    "node": "5-5-5",
+    "depth": 3,
+    "search_query": "What genre did Marty Marsala primarily perform in during his career?",
+    "passages": [],
+    "tentative_answer": "jazz",
+    "tentative_logprob": -0.40369154526972906,
+    "budget_left": 0.4893912908817005,
+    "probs": {
+     "ANSWER(S)": 1.0
+    },
+    "action": "ANSWER(S)"
+   }
+  ]
+ },
+ {
+  "kind": "hard",
+  "qid": "musique-dev_188",
+  "dataset": "musique",
+  "question": "Who played the monarch at the end of WW2 in The King's Speech?",
+  "gold": [
+   "Colin Firth"
+  ],
+  "answer": "Colin Firth",
+  "f1": 1.0,
+  "tier": "L",
+  "cost": 3.1620392815673144,
+  "oracle": {
+   "path": "",
+   "tier": "L",
+   "answer": "Colin Firth",
+   "cost": 0.2973979916441601
+  },
+  "steps": [
+   {
+    "node": "(root)",
+    "depth": 0,
+    "search_query": null,
+    "passages": [],
+    "tentative_answer": "Geoffrey Rush",
+    "tentative_logprob": -0.15836384785083601,
+    "budget_left": 3.9362876156969087,
+    "probs": {
+     "RETRIEVE(3)": 0.475,
+     "RETRIEVE(5)": 0.47,
+     "ANSWER(S)": 0.005,
+     "ANSWER(M)": 0.016,
+     "ANSWER(L)": 0.034
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "3",
+    "depth": 1,
+    "search_query": "Who played the monarch at the end of WW2 in The King's Speech?",
+    "passages": [
+     {
+      "title": "The King's Speech",
+      "text": "The King's Speech The King's Speech is a 2010 British historical drama film directed by Tom Hooper and written by David Seidler. Colin Firth plays the future Ki"
+     },
+     {
+      "title": "The King's Speech",
+      "text": "Film Awards, and the 2011 Goya Award for Best European Film from the Academia de las Artes y las Ciencias Cinematogr\u00e1ficas de Espa\u00f1a (Spanish Academy of Cinemat"
+     },
+     {
+      "title": "The King's Speech",
+      "text": "Bertie is in a crisis when he must broadcast Britain's declaration of war with Nazi Germany in 1939. Lionel is summoned to Buckingham Palace to prepare the king"
+     }
+    ],
+    "tentative_answer": "The King",
+    "tentative_logprob": -0.490572075049082,
+    "budget_left": 3.259089610748697,
+    "probs": {
+     "RETRIEVE(3)": 0.392,
+     "RETRIEVE(5)": 0.42,
+     "ANSWER(S)": 0.024,
+     "ANSWER(M)": 0.039,
+     "ANSWER(L)": 0.125
+    },
+    "action": "RETRIEVE(5)"
+   },
+   {
+    "node": "3-5",
+    "depth": 2,
+    "search_query": "Who played the monarch at the end of World War II in The King's Speech?",
+    "passages": [
+     {
+      "title": "The King's Speech",
+      "text": "stammer was exaggerated and the characters of Edward VIII, Wallis Simpson, and George V made more antagonistic than they really were, to increase the dramatic e"
+     },
+     {
+      "title": "The King's Speech (play)",
+      "text": "The King's Speech (play) The King's Speech is a 2012 play written by David Seidler and based on the 2010 Academy Award-winning film of the same name. The play w"
+     },
+     {
+      "title": "The King's Speech",
+      "text": "Knebworth, Hatfield House, the Old Royal Naval College in Greenwich, Queen Street Mill Textile Museum in Burnley, and Battersea Power Station, which doubled as "
+     },
+     {
+      "title": "The King's Speech (play)",
+      "text": "able to gather information about the story. Valentine Logue asked Seidler to contact the Queen Mother and ask her for approval of the story being publicized. Th"
+     },
+     {
+      "title": "The King's Speech",
+      "text": "the story a greater resonance and wider than normal lenses were employed to recreate the Duke of York's feelings of constriction. A third technique Hooper emplo"
+     }
+    ],
+    "tentative_answer": "The King",
+    "tentative_logprob": -0.32738920052846204,
+    "budget_left": 2.1965248064694967,
+    "probs": {
+     "RETRIEVE(3)": 0.085,
+     "RETRIEVE(5)": 0.091,
+     "ANSWER(S)": 0.009,
+     "ANSWER(M)": 0.14,
+     "ANSWER(L)": 0.674
+    },
+    "action": "ANSWER(L)"
+   }
+  ]
+ },
+ {
+  "kind": "hard",
+  "qid": "popqa-test_10620",
+  "dataset": "popqa",
+  "question": "Who was the composer of Oklahoma!?",
+  "gold": [
+   "Richard Rodgers",
+   "Richard Charles Rodgers"
+  ],
+  "answer": "Richard Rodgers",
+  "f1": 1.0,
+  "tier": "L",
+  "cost": 2.9013845670362817,
+  "oracle": {
+   "path": "",
+   "tier": "L",
+   "answer": "Richard Rodgers",
+   "cost": 0.23296933020786192
+  },
+  "steps": [
+   {
+    "node": "(root)",
+    "depth": 0,
+    "search_query": null,
+    "passages": [],
+    "tentative_answer": "The composer of Oklahoma! was Richard Rodgers",
+    "tentative_logprob": -0.20062884817034501,
+    "budget_left": 3.9279206513738245,
+    "probs": {
+     "RETRIEVE(3)": 0.633,
+     "RETRIEVE(5)": 0.34,
+     "ANSWER(S)": 0.009,
+     "ANSWER(M)": 0.006,
+     "ANSWER(L)": 0.013
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "3",
+    "depth": 1,
+    "search_query": "Who was the composer of Oklahoma!?",
+    "passages": [
+     {
+      "title": "Oklahoma!",
+      "text": "develop characterization.\"\" Mordden also notes that \"\"Oklahoma!\"\" was called the first great dance musical, but other musicals had earlier focused on dance, amo"
+     },
+     {
+      "title": "Oklahoma!",
+      "text": "Oklahoma! Oklahoma! is the first musical written by the team of composer Richard Rodgers and librettist Oscar Hammerstein II. The musical is based on Lynn Riggs"
+     },
+     {
+      "title": "Oklahoma (Rodgers and Hammerstein song)",
+      "text": "Oklahoma (Rodgers and Hammerstein song) \"\"Oklahoma\"\" is the title song from the Broadway musical \"\"Oklahoma!\"\", named for the setting of the musical play. The m"
+     }
+    ],
+    "tentative_answer": "The composer of Oklahoma! was Richard Rodgers",
+    "tentative_logprob": -0.10400128631808901,
+    "budget_left": 3.2067777562934214,
+    "probs": {
+     "RETRIEVE(3)": 0.552,
+     "RETRIEVE(5)": 0.38,
+     "ANSWER(S)": 0.007,
+     "ANSWER(M)": 0.005,
+     "ANSWER(L)": 0.056
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "3-3",
+    "depth": 2,
+    "search_query": "Who composed the music for Oklahoma!?",
+    "passages": [
+     {
+      "title": "Oklahoma! (1955 film)",
+      "text": "Oklahoma! (1955 film) Oklahoma! is a 1955 American musical film based on the 1943 musical of the same name by Richard Rodgers and Oscar Hammerstein II, starring"
+     },
+     {
+      "title": "Oklahoma!",
+      "text": "Musical director John Owen Edwards, Brohn and dance arranger David Krane adapted Robert Russell Bennett's original orchestrations and extended some of the dance"
+     },
+     {
+      "title": "Oklahoma! (soundtrack)",
+      "text": "Oklahoma! (soundtrack) Oklahoma! is the original soundtrack album of the 1955 film \"\"Oklahoma!\"\", an adaptation of the musical play of the same name. The soundt"
+     }
+    ],
+    "tentative_answer": "The composer of Oklahoma! was Richard Rodgers",
+    "tentative_logprob": -0.089716677306569,
+    "budget_left": 2.1948299044515656,
+    "probs": {
+     "RETRIEVE(3)": 0.204,
+     "RETRIEVE(5)": 0.323,
+     "ANSWER(S)": 0.004,
+     "ANSWER(M)": 0.008,
+     "ANSWER(L)": 0.462
+    },
+    "action": "ANSWER(L)"
+   }
+  ]
+ },
+ {
+  "kind": "hard",
+  "qid": "popqa-test_13908",
+  "dataset": "popqa",
+  "question": "What is the capital of Mayotte?",
+  "gold": [
+   "Mamoudzou"
+  ],
+  "answer": "Mamoudzou",
+  "f1": 1.0,
+  "tier": "M",
+  "cost": 2.3413835641180065,
+  "oracle": {
+   "path": "",
+   "tier": "L",
+   "answer": "Mamoudzou",
+   "cost": 0.3256831061495127
+  },
+  "steps": [
+   {
+    "node": "(root)",
+    "depth": 0,
+    "search_query": null,
+    "passages": [],
+    "tentative_answer": "An unknown entity",
+    "tentative_logprob": -0.651575980681754,
+    "budget_left": 3.9329121934173332,
+    "probs": {
+     "RETRIEVE(3)": 0.493,
+     "RETRIEVE(5)": 0.451,
+     "ANSWER(S)": 0.007,
+     "ANSWER(M)": 0.029,
+     "ANSWER(L)": 0.019
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "3",
+    "depth": 1,
+    "search_query": "What is the capital of Mayotte?",
+    "passages": [
+     {
+      "title": "Mayotte",
+      "text": "and a habitat for fish. Dzaoudzi was the capital of Mayotte (and earlier the capital of all the colonial Comoros) until 1977, when the capital relocated at Mamo"
+     },
+     {
+      "title": "Demographics of Mayotte",
+      "text": "Demographics of Mayotte This article is about the demographic features of the population of Mayotte, including population density, ethnicity, education level, h"
+     },
+     {
+      "title": "Mamoudzou",
+      "text": "Mamoudzou Mamoudzou (; Shimaore Comorian: \"\"Momoju\"\") is the capital of the French overseas region and department of Mayotte, in the Indian Ocean. Mamoudzou is "
+     }
+    ],
+    "tentative_answer": "The capital of Mayotte is Dzaoudzi",
+    "tentative_logprob": -0.117006783129302,
+    "budget_left": 3.1837780225946544,
+    "probs": {
+     "RETRIEVE(3)": 0.541,
+     "RETRIEVE(5)": 0.293,
+     "ANSWER(S)": 0.011,
+     "ANSWER(M)": 0.059,
+     "ANSWER(L)": 0.095
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "3-3",
+    "depth": 2,
+    "search_query": "What is the current capital of Mayotte?",
+    "passages": [
+     {
+      "title": "Mamoudzou",
+      "text": "\"\"Mamoudzou La Kaz. A ferry service is provided for tourists to the island of Petite Terre. Mamoudzou Mamoudzou (; Shimaore Comorian: \"\"Momoju\"\") is the capital"
+     },
+     {
+      "title": "Mayo-Rey",
+      "text": "Central Africa. On the Cameroonian side, there has been an increase in robberies and assaults against cars along the roads. The department is divided administra"
+     },
+     {
+      "title": "Mayotte",
+      "text": "countries of the Mozambique Channel, making it a major destination for illegal immigration. Mayotte's area is and, with its 256,518 people at the 2017 census, i"
+     }
+    ],
+    "tentative_answer": "Dzaoudzi",
+    "tentative_logprob": -0.19060302156976802,
+    "budget_left": 2.155318207112336,
+    "probs": {
+     "RETRIEVE(3)": 0.213,
+     "RETRIEVE(5)": 0.191,
+     "ANSWER(S)": 0.014,
+     "ANSWER(M)": 0.331,
+     "ANSWER(L)": 0.25
+    },
+    "action": "ANSWER(M)"
+   }
+  ]
+ },
+ {
+  "kind": "hard",
+  "qid": "nq-test_1044",
+  "dataset": "nq",
+  "question": "how much is a 72 oz steak at the big texan",
+  "gold": [
+   "$72"
+  ],
+  "answer": "$72",
+  "f1": 1.0,
+  "tier": "L",
+  "cost": 3.001781129722481,
+  "oracle": {
+   "path": "",
+   "tier": "L",
+   "answer": "$72",
+   "cost": 0.33130187226545765
+  },
+  "steps": [
+   {
+    "node": "(root)",
+    "depth": 0,
+    "search_query": null,
+    "passages": [],
+    "tentative_answer": "The price of a 72 oz steak at the Big Texan is $120",
+    "tentative_logprob": -0.383900048617268,
+    "budget_left": 3.8688579523593982,
+    "probs": {
+     "RETRIEVE(3)": 0.622,
+     "RETRIEVE(5)": 0.309,
+     "ANSWER(S)": 0.005,
+     "ANSWER(M)": 0.014,
+     "ANSWER(L)": 0.051
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "3",
+    "depth": 1,
+    "search_query": "how much is a 72 oz steak at the big texan",
+    "passages": [
+     {
+      "title": "The Big Texan Steak Ranch",
+      "text": "Tornado Museum resided off in a far corner of the parking lot on the property. The Big Texan is best known for its 72 ounce (4.5 pounds or 2.04 kg) steak, nickn"
+     },
+     {
+      "title": "The Big Texan Steak Ranch",
+      "text": "The Big Texan Steak Ranch The Big Texan Steak Ranch is a steakhouse restaurant and motel located in Amarillo, Texas, United States which opened on the previous "
+     },
+     {
+      "title": "The Big Texan Steak Ranch",
+      "text": "out of about 62,000 have accomplished this feat. According to the restaurant, when featured on the TV show \"\"Man v. Food\"\", the challenge started in 1960, when "
+     }
+    ],
+    "tentative_answer": "$72",
+    "tentative_logprob": -0.13889142284097,
+    "budget_left": 3.1744320700121818,
+    "probs": {
+     "RETRIEVE(3)": 0.501,
+     "RETRIEVE(5)": 0.126,
+     "ANSWER(S)": 0.013,
+     "ANSWER(M)": 0.155,
+     "ANSWER(L)": 0.205
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "3-3",
+    "depth": 2,
+    "search_query": "What is the cost of a 72 oz steak at The Big Texan Steak Ranch?",
+    "passages": [
+     {
+      "title": "The Big Texan Steak Ranch",
+      "text": "part and fails. The Big Texan Steak Ranch is known for its Cadillac white stretch limos with longhorn hood ornaments, one of which appears in the 2006 animated "
+     },
+     {
+      "title": "Amarillo, Texas",
+      "text": "1860s and 1870s. The on Bull Road holds a free-to-the-public cattle auction on Tuesdays. Now located on Interstate 40, The Big Texan Steak Ranch is famous by of"
+     },
+     {
+      "title": "The Big Texan Steak Ranch",
+      "text": "Bock Lager, FNW Limelite, Raspberry Wheat, and Whisky Barrel Stout. In 2013, viewers of Bob Phillips's \"\"Texas Country Reporter\"\" voted the Big Texan the \"\"No. "
+     }
+    ],
+    "tentative_answer": "$72",
+    "tentative_logprob": -0.12488192543281601,
+    "budget_left": 2.1308311546450573,
+    "probs": {
+     "RETRIEVE(3)": 0.198,
+     "RETRIEVE(5)": 0.085,
+     "ANSWER(S)": 0.008,
+     "ANSWER(M)": 0.344,
+     "ANSWER(L)": 0.365
+    },
+    "action": "ANSWER(L)"
+   }
+  ]
+ },
+ {
+  "kind": "hard",
+  "qid": "triviaqa-test_1182",
+  "dataset": "triviaqa",
+  "question": "The Bledisloe Cup is contested by Australia and New Zealand in which sport?",
+  "gold": [
+   "Rugby union footballer",
+   "Rugby union tours",
+   "Rugby Union",
+   "Rugby union player",
+   "Rugby union tour",
+   "Fifteen-a-side",
+   "Rugby union",
+   "Rugby union scoring",
+   "Rugby Union Football",
+   "Rugby union football"
+  ],
+  "answer": "rugby union",
+  "f1": 1.0,
+  "tier": "L",
+  "cost": 1.8348637421902927,
+  "oracle": {
+   "path": "",
+   "tier": "L",
+   "answer": "Rugby Union",
+   "cost": 0.35081037223897
+  },
+  "steps": [
+   {
+    "node": "(root)",
+    "depth": 0,
+    "search_query": null,
+    "passages": [],
+    "tentative_answer": "The Bledisloe Cup is contested by Australia and New Zealand in rugby union",
+    "tentative_logprob": -0.06915489655213,
+    "budget_left": 3.883832578489925,
+    "probs": {
+     "RETRIEVE(3)": 0.349,
+     "RETRIEVE(5)": 0.531,
+     "ANSWER(S)": 0.004,
+     "ANSWER(M)": 0.009,
+     "ANSWER(L)": 0.107
+    },
+    "action": "RETRIEVE(5)"
+   },
+   {
+    "node": "5",
+    "depth": 1,
+    "search_query": "The Bledisloe Cup is contested by Australia and New Zealand in which sport?",
+    "passages": [
+     {
+      "title": "Bledisloe Cup",
+      "text": "Bledisloe Cup The Bledisloe Cup is a rugby union competition between the national teams of Australia and New Zealand that has been competed for since the 1930s."
+     },
+     {
+      "title": "Bledisloe Cup",
+      "text": "as part of the 2012 Rugby Championship. In Australia, the Bledisloe Cup was televised between 1992 and 1995 by Network Ten. Since 1996, Fox Sports has televised"
+     },
+     {
+      "title": "Bledisloe Cup",
+      "text": "The Australian Rugby Union (ARU) contend that the one-off 1931 match played at Eden Park was first. However, no firm evidence has been produced to support this "
+     },
+     {
+      "title": "Bledisloe Cup",
+      "text": "and Australia four times in this period including in 1949 when Australia won it for the first time on New Zealand soil. The trophy itself was apparently 'lost' "
+     },
+     {
+      "title": "Rugby union in New Zealand",
+      "text": "and South Africa, first as part of the Tri Nations and now in The Rugby Championship. The Bledisloe Cup reflects the rivalry between Australia and New Zealand a"
+     }
+    ],
+    "tentative_answer": "rugby union",
+    "tentative_logprob": -0.038293190362310006,
+    "budget_left": 3.11968267204158,
+    "probs": {
+     "RETRIEVE(3)": 0.167,
+     "RETRIEVE(5)": 0.255,
+     "ANSWER(S)": 0.004,
+     "ANSWER(M)": 0.027,
+     "ANSWER(L)": 0.547
+    },
+    "action": "ANSWER(L)"
+   }
+  ]
+ },
+ {
+  "kind": "hard",
+  "qid": "2wikimultihopqa-dev_4147",
+  "dataset": "2wikimultihopqa",
+  "question": "Are Assigned To Danger and The Ghost That Never Returns both from the same country?",
+  "gold": [
+   "no"
+  ],
+  "answer": "No",
+  "f1": 1.0,
+  "tier": "L",
+  "cost": 3.5046519476505686,
+  "oracle": {
+   "path": "",
+   "tier": "L",
+   "answer": "No",
+   "cost": 0.19447025736350113
+  },
+  "steps": [
+   {
+    "node": "(root)",
+    "depth": 0,
+    "search_query": null,
+    "passages": [],
+    "tentative_answer": "No",
+    "tentative_logprob": -0.24017962309460403,
+    "budget_left": 3.9415100319924083,
+    "probs": {
+     "RETRIEVE(3)": 0.396,
+     "RETRIEVE(5)": 0.503,
+     "ANSWER(S)": 0.009,
+     "ANSWER(M)": 0.028,
+     "ANSWER(L)": 0.064
+    },
+    "action": "RETRIEVE(5)"
+   },
+   {
+    "node": "5",
+    "depth": 1,
+    "search_query": "Are Assigned To Danger and The Ghost That Never Returns both from the same country?",
+    "passages": [
+     {
+      "title": "The Ghost Walks",
+      "text": "The Ghost Walks The Ghost Walks is a 1934 American horror film directed by Frank R. Strayer starring John Miljan and June Collyer. On a stormy night, a theatric"
+     },
+     {
+      "title": "Assigned to Danger",
+      "text": "Assigned to Danger Assigned to Danger is a 1948 American crime film noir directed by Budd Boetticher. The drama features Gene Raymond, Noreen Nash and Robert Bi"
+     },
+     {
+      "title": "Assigned to Danger",
+      "text": "for several years..Director Boetticher is at his best in the closing reels, slowly and methodically building tension upon tension as Sullivan seeks an avenue of"
+     },
+     {
+      "title": "Where Danger Lives",
+      "text": "screwball edge. The main credit for which presumably belongs not to director Farrow (father of Mia), but to veteran scriptwriter Charles Bennett - whose screenp"
+     },
+     {
+      "title": "Where Danger Lives",
+      "text": "Where Danger Lives Where Danger Lives is a 1950 film noir thriller directed by John Farrow and starring Robert Mitchum, Faith Domergue and Claude Rains. At the "
+     }
+    ],
+    "tentative_answer": "No",
+    "tentative_logprob": -0.19184581927635203,
+    "budget_left": 3.1749958917727312,
+    "probs": {
+     "RETRIEVE(3)": 0.389,
+     "RETRIEVE(5)": 0.442,
+     "ANSWER(S)": 0.006,
+     "ANSWER(M)": 0.019,
+     "ANSWER(L)": 0.144
+    },
+    "action": "RETRIEVE(5)"
+   },
+   {
+    "node": "5-5",
+    "depth": 2,
+    "search_query": "Are Assigned To Danger and The Ghost Walks both from the same country?",
+    "passages": [
+     {
+      "title": "The Ghost Walks",
+      "text": "more competently staged than scripted. The Ghost Walks The Ghost Walks is a 1934 American horror film directed by Frank R. Strayer starring John Miljan and June"
+     },
+     {
+      "title": "I Live on Danger",
+      "text": "I Live on Danger I Live on Danger is a 1942 film noir thriller film directed by Sam White and starring Chester Morris and Jean Parker. Jeff Morrell is an ambiti"
+     },
+     {
+      "title": "Holidays in the Danger Zone",
+      "text": "Holidays in the Danger Zone Holidays in the Danger Zone is a series of documentaries, produced by the BBC This World and originally broadcast on BBC Four in the"
+     },
+     {
+      "title": "Holidays in the Danger Zone",
+      "text": "Holidays in the Danger Zone Holidays in the Danger Zone is a series of documentaries, produced by the BBC This World and originally broadcast on BBC Four in the"
+     },
+     {
+      "title": "Dangerous Passage",
+      "text": "Dangerous Passage Dangerous Passage is a 1944 American film noir drama film directed by William Berke, starring Robert Lowery and Phyllis Brooks. Oil company em"
+     }
+    ],
+    "tentative_answer": "No",
+    "tentative_logprob": -0.587405428290367,
+    "budget_left": 1.9965000127454495,
+    "probs": {
+     "RETRIEVE(3)": 0.092,
+     "RETRIEVE(5)": 0.146,
+     "ANSWER(S)": 0.001,
+     "ANSWER(M)": 0.138,
+     "ANSWER(L)": 0.623
+    },
+    "action": "ANSWER(L)"
+   }
+  ]
+ },
+ {
+  "kind": "failed",
+  "qid": "2wikimultihopqa-dev_10881",
+  "dataset": "2wikimultihopqa",
+  "question": "Where was the place of burial of Auguste Tessier's father?",
+  "gold": [
+   "Cimetiere Notre-Dame-de-Belmont",
+   "Notre Dame de Belmont Cemetery",
+   "Belmont Cemetery",
+   "Cimeti\u00e8re Belmont",
+   "Cimeti\u00e8re Notre-Dame-de-Belmont",
+   "Cimetiere Notre Dame de Belmont"
+  ],
+  "answer": "Quebec City",
+  "f1": 0.0,
+  "tier": "M",
+  "cost": 3.21078505587253,
+  "oracle": {
+   "path": "3-3",
+   "tier": "M",
+   "answer": "Cimeti\u00e8re Notre-Dame-de-Belmont",
+   "cost": 2.515140449925738
+  },
+  "steps": [
+   {
+    "node": "(root)",
+    "depth": 0,
+    "search_query": null,
+    "passages": [],
+    "tentative_answer": "Paris",
+    "tentative_logprob": -0.38747076270166303,
+    "budget_left": 3.941971780496389,
+    "probs": {
+     "RETRIEVE(3)": 0.318,
+     "RETRIEVE(5)": 0.602,
+     "ANSWER(S)": 0.014,
+     "ANSWER(M)": 0.043,
+     "ANSWER(L)": 0.023
+    },
+    "action": "RETRIEVE(5)"
+   },
+   {
+    "node": "5",
+    "depth": 1,
+    "search_query": "Where was the place of burial of Auguste Tessier's father?",
+    "passages": [
+     {
+      "title": "Auguste Tessier",
+      "text": "Auguste Tessier Auguste Tessier (November 20, 1853 \u2013 February 10, 1938) was a lawyer, judge and political figure in Quebec. He represented Rimouski in the Legis"
+     },
+     {
+      "title": "Auguste-Maurice Tessier",
+      "text": "Auguste-Maurice Tessier Auguste-Maurice Tessier (July 20, 1879 \u2013 May 26, 1932) was a lawyer, judge and political figure in Quebec. He represented Rimouski in th"
+     },
+     {
+      "title": "Auguste-Maurice Tessier",
+      "text": "was crown attorney at Rimouski from 1909 to 1912. In 1912, he was named King's Counsel. Tessier was also president of the agricultural society for Rimouski Coun"
+     },
+     {
+      "title": "Ulric-Joseph Tessier",
+      "text": "was speaker for the Legislative Council from 1863 until Confederation, when he was appointed to the Senate. He was named Queen's Counsel in 1863. In 1869, his w"
+     },
+     {
+      "title": "Jules Tessier",
+      "text": "Jules Tessier Jules Tessier (April 16, 1852 \u2013 January 6, 1934) was a Canadian lawyer and politician. He was born in Quebec City, Quebec, the son of Ulric-Joseph"
+     }
+    ],
+    "tentative_answer": "The place of burial of Auguste Tessier's father was in Quebec City",
+    "tentative_logprob": -0.08238848409369201,
+    "budget_left": 3.0762228214159406,
+    "probs": {
+     "RETRIEVE(3)": 0.343,
+     "RETRIEVE(5)": 0.402,
+     "ANSWER(S)": 0.054,
+     "ANSWER(M)": 0.087,
+     "ANSWER(L)": 0.114
+    },
+    "action": "RETRIEVE(5)"
+   },
+   {
+    "node": "5-5",
+    "depth": 2,
+    "search_query": "Where was the place of burial of Ulric-Joseph Tessier, Auguste Tessier's father?",
+    "passages": [
+     {
+      "title": "Ulric-Joseph Tessier",
+      "text": "the Cimeti\u00e8re Notre-Dame-de-Belmont. One son, Auguste, later served in the Quebec assembly and as a judge; another, Jules, served in the Quebec assembly and the"
+     },
+     {
+      "title": "Ulric-Joseph Tessier",
+      "text": "Ulric-Joseph Tessier Ulric-Joseph Tessier (May 3, 1817 \u2013 April 7, 1892) was a Quebec lawyer, judge, seigneur and political figure. He was a member of the Senate"
+     },
+     {
+      "title": "Jules Tessier",
+      "text": "1890, 1892, 1897, and acclaimed in 1900. From 1897 to 1901, he was Speaker of the Legislative Assembly. He resigned in 1903, when he was appointed to the Senate"
+     },
+     {
+      "title": "Franc\u0327ois-Xavier Tessier",
+      "text": "Fran\u00e7ois-Xavier Tessier Fran\u00e7ois-Xavier Tessier (September 15, 1799 \u2013 December 24, 1835) was a doctor, publisher and political figure in Lower Canada. He was bo"
+     },
+     {
+      "title": "Albert Tessier",
+      "text": "area of origin. He coined the word \"\"Mauricie\"\" in 1933 to designate his native area. Before then, the expression \u00abSaint-Maurice Valley\u00bb had been used. Many of "
+     }
+    ],
+    "tentative_answer": "The place of burial of Auguste Tessier's father was in Cimeti\u00e8re Notre-Dame-de-Belmont",
+    "tentative_logprob": -0.08450522300713101,
+    "budget_left": 1.5965271717776315,
+    "probs": {
+     "ANSWER(S)": 0.026,
+     "ANSWER(M)": 0.974
+    },
+    "action": "ANSWER(M)"
+   }
+  ]
+ },
+ {
+  "kind": "failed",
+  "qid": "bamboogle-test_22",
+  "dataset": "bamboogle",
+  "question": "When was the person who shared the Nobel Prize in Physics in 1954 with Max Born born?",
+  "gold": [
+   "January 8, 1891"
+  ],
+  "answer": "Walther Wilhelm Georg Bothe",
+  "f1": 0.0,
+  "tier": "M",
+  "cost": 3.016554341216864,
+  "oracle": {
+   "path": "3",
+   "tier": "M",
+   "answer": "8 January 1891",
+   "cost": 1.0881592213345128
+  },
+  "steps": [
+   {
+    "node": "(root)",
+    "depth": 0,
+    "search_query": null,
+    "passages": [],
+    "tentative_answer": "1887",
+    "tentative_logprob": -0.13556831806733902,
+    "budget_left": 3.924457537593967,
+    "probs": {
+     "RETRIEVE(3)": 0.377,
+     "RETRIEVE(5)": 0.556,
+     "ANSWER(S)": 0.001,
+     "ANSWER(M)": 0.012,
+     "ANSWER(L)": 0.054
+    },
+    "action": "RETRIEVE(5)"
+   },
+   {
+    "node": "5",
+    "depth": 1,
+    "search_query": "When was the person who shared the Nobel Prize in Physics in 1954 with Max Born born?",
+    "passages": [
+     {
+      "title": "Max Born",
+      "text": "Max Born Max Born (; 11 December 1882 \u2013 5 January 1970) was a German physicist and mathematician who was instrumental in the development of quantum mechanics. H"
+     },
+     {
+      "title": "Walther Bothe",
+      "text": "were confiscated under the Allied Operation Alsos and sent to the United States Atomic Energy Commission for evaluation. In 1971, the reports were declassified "
+     },
+     {
+      "title": "Walther Bothe",
+      "text": "Walther Bothe Walther Wilhelm Georg Bothe (8 January 1891 \u2013 8 February 1957) was a German nuclear physicist, who shared the Nobel Prize in Physics in 1954 with "
+     },
+     {
+      "title": "Max Born",
+      "text": "sound ranging due to his specialist knowledge. In 1921, Born returned to G\u00f6ttingen, arranging another chair for his long-time friend and colleague James Franck."
+     },
+     {
+      "title": "Max Born",
+      "text": "fellow physicists had never stopped nominating him. Franck and Fermi had nominated him in 1947 and 1948 for his work on crystal lattices, and over the years, he"
+     }
+    ],
+    "tentative_answer": "1891",
+    "tentative_logprob": -0.07562373478301601,
+    "budget_left": 3.1243556483328163,
+    "probs": {
+     "RETRIEVE(3)": 0.217,
+     "RETRIEVE(5)": 0.493,
+     "ANSWER(S)": 0.005,
+     "ANSWER(M)": 0.101,
+     "ANSWER(L)": 0.183
+    },
+    "action": "RETRIEVE(5)"
+   },
+   {
+    "node": "5-5",
+    "depth": 2,
+    "search_query": "When was Walther Bothe born?",
+    "passages": [
+     {
+      "title": "Walther Bothe",
+      "text": "of a new institute under the Max Planck Society and it then became the Max Planck Institute for Nuclear Physics. Its main building was later named Bothe laborat"
+     },
+     {
+      "title": "Botho zu Eulenburg",
+      "text": "September 1834 in Brandenburg/Havel \u2013 5 September 1919 in Neustadt), by whom he had an only son, Botho (15 February 1879 in Berlin \u2013 30 May 1881 in Berlin). Bot"
+     },
+     {
+      "title": "Walther Bothe",
+      "text": "for Radioactivity there in 1912. At the PTR, Bothe was an assistant to Geiger from 1913 to 1920, a scientific member of Geiger's staff from 1920 to 1927, and fr"
+     },
+     {
+      "title": "Walther Bothe",
+      "text": "methods to the study of nuclear reactions, the Compton effect, cosmic rays, and the wave\u2013particle duality of radiation, for which he would receive the Nobel Pri"
+     },
+     {
+      "title": "Walther Bothe",
+      "text": "the Gestapo. As a result of his incarceration in Russia during World War I as a prisoner of war, he met Barbara Below, whom he married in 1920. They had two chi"
+     }
+    ],
+    "tentative_answer": "The person who shared the Nobel Prize in Physics in 1954 with Max Born was Walther Bothe. Walther Bothe was born on January",
+    "tentative_logprob": -0.08877625467692701,
+    "budget_left": 1.7481704458402445,
+    "probs": {
+     "ANSWER(S)": 0.038,
+     "ANSWER(M)": 0.962
+    },
+    "action": "ANSWER(M)"
+   }
+  ]
+ },
+ {
+  "kind": "failed",
+  "qid": "nq-test_1067",
+  "dataset": "nq",
+  "question": "what is the scientific name for the calf muscle",
+  "gold": [
+   "gastrocnemius",
+   "soleus",
+   "gastrocnemius muscle"
+  ],
+  "answer": "sura",
+  "f1": 0.0,
+  "tier": "M",
+  "cost": 2.143819547997752,
+  "oracle": {
+   "path": "",
+   "tier": "M",
+   "answer": "Gastrocnemius",
+   "cost": 0.14029284176036502
+  },
+  "steps": [
+   {
+    "node": "(root)",
+    "depth": 0,
+    "search_query": null,
+    "passages": [],
+    "tentative_answer": "Bos taurus",
+    "tentative_logprob": -0.212144578007104,
+    "budget_left": 3.9326813191653427,
+    "probs": {
+     "RETRIEVE(3)": 0.561,
+     "RETRIEVE(5)": 0.334,
+     "ANSWER(S)": 0.003,
+     "ANSWER(M)": 0.06,
+     "ANSWER(L)": 0.041
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "3",
+    "depth": 1,
+    "search_query": "what is the scientific name for the calf muscle",
+    "passages": [
+     {
+      "title": "Calf (leg)",
+      "text": "Calf (leg) The calf (Latin: sura) is the back portion of the lower leg in human anatomy. The muscles within the calf correspond to the posterior compartment of "
+     },
+     {
+      "title": "Calf (leg)",
+      "text": "and 1425. Historically, the \"\"absence of calf\"\", meaning a lower leg without a prominent calf muscle, was regarded by some authors as a sign of inferiority: \"\"i"
+     },
+     {
+      "title": "Soleus muscle",
+      "text": "Soleus muscle In humans and some other mammals, the soleus is a powerful muscle in the back part of the lower leg (the calf). It runs from just below the knee t"
+     }
+    ],
+    "tentative_answer": "<triceps surae",
+    "tentative_logprob": -0.309315120536484,
+    "budget_left": 3.2478089726500183,
+    "probs": {
+     "RETRIEVE(3)": 0.602,
+     "RETRIEVE(5)": 0.23,
+     "ANSWER(S)": 0.004,
+     "ANSWER(M)": 0.128,
+     "ANSWER(L)": 0.036
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "3-3",
+    "depth": 2,
+    "search_query": "What is the scientific name for the calf muscle in human anatomy?",
+    "passages": [
+     {
+      "title": "Triceps surae muscle",
+      "text": "to baseline prior to injury. Stretches such as alternating calf raises can improve flexibility as well as mobilize legs before running. Calf muscles are also ve"
+     },
+     {
+      "title": "Calf (leg)",
+      "text": "a study of 22,000 persons 65 or older found that a smaller calf circumference was associated with a higher risk of undernutrition. In France, a study of 6265 pe"
+     },
+     {
+      "title": "Soleus muscle",
+      "text": "regular movement (i.e., walking) the soleus is the primary muscle utilized for plantarflexion due to the slowtwitch fibers resisting fatigue. Due to the thick f"
+     }
+    ],
+    "tentative_answer": "<triceps surae muscle",
+    "tentative_logprob": -0.265784837635389,
+    "budget_left": 2.2608832315234175,
+    "probs": {
+     "RETRIEVE(3)": 0.3,
+     "RETRIEVE(5)": 0.188,
+     "ANSWER(S)": 0.005,
+     "ANSWER(M)": 0.397,
+     "ANSWER(L)": 0.109
+    },
+    "action": "ANSWER(M)"
+   }
+  ]
+ },
+ {
+  "kind": "failed",
+  "qid": "2wikimultihopqa-dev_10435",
+  "dataset": "2wikimultihopqa",
+  "question": "Which film has the director born later, In The Belly Of The Dragon or Where Trails End?",
+  "gold": [
+   "In The Belly Of The Dragon",
+   "In the Belly of the Dragon"
+  ],
+  "answer": "Trail Pictures",
+  "f1": 0.0,
+  "tier": "L",
+  "cost": 1.4598604057935767,
+  "oracle": {
+   "path": "3",
+   "tier": "S",
+   "answer": "In The Belly Of The Dragon",
+   "cost": 0.8616349362048634
+  },
+  "steps": [
+   {
+    "node": "(root)",
+    "depth": 0,
+    "search_query": null,
+    "passages": [],
+    "tentative_answer": "Where Trails End",
+    "tentative_logprob": -0.037361438555636006,
+    "budget_left": 3.930372576645438,
+    "probs": {
+     "RETRIEVE(3)": 0.4,
+     "RETRIEVE(5)": 0.397,
+     "ANSWER(S)": 0.03,
+     "ANSWER(M)": 0.01,
+     "ANSWER(L)": 0.163
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "3",
+    "depth": 1,
+    "search_query": "Which film has the director born later, In The Belly Of The Dragon or Where Trails End?",
+    "passages": [
+     {
+      "title": "Traces of a Dragon",
+      "text": "ourselves tracing the story of modern China, the land of the dragon.. Traces of a Dragon Traces of a Dragon (; aka \"\"Traces of a Dragon: Jackie Chan and his Los"
+     },
+     {
+      "title": "Trail Pictures",
+      "text": "Trail Pictures Trail Pictures Ltd is a uk production company based in London.<br> Established in 2009 by Director Patrick Odur, Trail Pictures specialise in pro"
+     },
+     {
+      "title": "Under the Dragon's Tail",
+      "text": "Under the Dragon's Tail Under the Dragon's Tail is a 2005 made-for-TV film starring Peter Outerbridge, Matthew MacFadzean, H\u00e9l\u00e8ne Joy, and Flora Montgomery. It "
+     }
+    ],
+    "tentative_answer": "Where Trails End",
+    "tentative_logprob": -0.16967652367657102,
+    "budget_left": 3.2026775110090187,
+    "probs": {
+     "RETRIEVE(3)": 0.302,
+     "RETRIEVE(5)": 0.318,
+     "ANSWER(S)": 0.014,
+     "ANSWER(M)": 0.01,
+     "ANSWER(L)": 0.355
+    },
+    "action": "ANSWER(L)"
+   }
+  ]
+ },
+ {
+  "kind": "failed",
+  "qid": "nq-test_1109",
+  "dataset": "nq",
+  "question": "who is the longest serving member of the house in history",
+  "gold": [
+   "John Dingell"
+  ],
+  "answer": "The longest-serving member of the House of Representatives in history is Dennis Hastert, who served from 1999 to 2007",
+  "f1": 0.0,
+  "tier": "S",
+  "cost": 3.673604326045853,
+  "oracle": {
+   "path": "",
+   "tier": "M",
+   "answer": "John Dingell",
+   "cost": 0.1210584882699359
+  },
+  "steps": [
+   {
+    "node": "(root)",
+    "depth": 0,
+    "search_query": null,
+    "passages": [],
+    "tentative_answer": "Thomas Jefferson",
+    "tentative_logprob": -0.48951308847566105,
+    "budget_left": 3.937441986956861,
+    "probs": {
+     "RETRIEVE(3)": 0.469,
+     "RETRIEVE(5)": 0.484,
+     "ANSWER(S)": 0.006,
+     "ANSWER(M)": 0.017,
+     "ANSWER(L)": 0.023
+    },
+    "action": "RETRIEVE(5)"
+   },
+   {
+    "node": "5",
+    "depth": 1,
+    "search_query": "who is the longest serving member of the house in history",
+    "passages": [
+     {
+      "title": "Michael Madigan",
+      "text": "on his daughter's campaign. A federal investigation into one of Lisa Madigan's political endorsements ensued after Madigan allegedly contacted a union boss in C"
+     },
+     {
+      "title": "Dennis Hastert",
+      "text": "Dennis Hastert John Dennis Hastert (; born January 2, 1942) is a convicted child molester and a former American politician who served as the 51st Speaker of the"
+     },
+     {
+      "title": "William Natcher",
+      "text": "William Natcher William Huston Natcher (September 11, 1909 \u2013 March 29, 1994) was a Democratic congressman, serving in the United States House of Representatives"
+     },
+     {
+      "title": "Sidney R. Yates",
+      "text": "In his closing months of service, he surpassed Robert L. Doughton as the oldest person ever to serve in the House (Yates was surpassed in this record by Ralph H"
+     },
+     {
+      "title": "Dennis Hastert",
+      "text": "as chief deputy whip). Dennis Hastert John Dennis Hastert (; born January 2, 1942) is a convicted child molester and a former American politician who served as "
+     }
+    ],
+    "tentative_answer": "William Natcher",
+    "tentative_logprob": -0.167345417313072,
+    "budget_left": 3.169136343972687,
+    "probs": {
+     "RETRIEVE(3)": 0.485,
+     "RETRIEVE(5)": 0.43,
+     "ANSWER(S)": 0.017,
+     "ANSWER(M)": 0.018,
+     "ANSWER(L)": 0.05
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "5-3",
+    "depth": 2,
+    "search_query": "Who is the longest-serving member of the United States House of Representatives in history?",
+    "passages": [
+     {
+      "title": "Dean of the United States House of Representatives",
+      "text": "of the House on March 4, 1789. In the eighteenth and nineteenth centuries some state delegations to the House were often not elected until after the term had be"
+     },
+     {
+      "title": "Dean of the United States House of Representatives",
+      "text": "Dean of the United States House of Representatives The Dean of the United States House of Representatives is the longest continuously serving member of the Hous"
+     },
+     {
+      "title": "Don Young",
+      "text": "members of the Episcopal Church. Lula died on August 1, 2009, at the age of 67. On August 17, 2014, Young announced his engagement to Anne Garland Walton, a fli"
+     }
+    ],
+    "tentative_answer": "Don Young",
+    "tentative_logprob": -0.17172753973378901,
+    "budget_left": 2.012518027633075,
+    "probs": {
+     "RETRIEVE(3)": 0.342,
+     "RETRIEVE(5)": 0.47,
+     "ANSWER(S)": 0.012,
+     "ANSWER(M)": 0.077,
+     "ANSWER(L)": 0.099
+    },
+    "action": "RETRIEVE(5)"
+   },
+   {
+    "node": "5-3-5",
+    "depth": 3,
+    "search_query": "Who is the longest-serving member of the United States House of Representatives in history?",
+    "passages": [
+     {
+      "title": "Jamie Whitten",
+      "text": "Jamie Whitten Jamie Lloyd Whitten (April 18, 1910September 9, 1995) was an American politician and member of the Democratic Party who represented Mississippi in"
+     },
+     {
+      "title": "Robert Crosser",
+      "text": "Robert Crosser Robert Crosser (June 7, 1874 \u2013 June 3, 1957) was a U.S. Representative from Ohio. He is the longest-serving member ever of the United States Hous"
+     },
+     {
+      "title": "John Dingell",
+      "text": "John Dingell John David Dingell Jr. (born July 8, 1926) is an American politician who served as a member of the United States House of Representatives from Dece"
+     },
+     {
+      "title": "Charles E. Bennett (politician)",
+      "text": "Charles E. Bennett (politician) Charles Edward Bennett (December 2, 1910 \u2013 September 6, 2003) was a member of the United States House of Representatives from Fl"
+     },
+     {
+      "title": "Don Young",
+      "text": "Don Young Donald Edwin Young (born June 9, 1933) is an American politician serving as the U.S. Representative for since 1973. A member of the Republican Party, "
+     }
+    ],
+    "tentative_answer": "Don Young",
+    "tentative_logprob": -0.058689720705539,
+    "budget_left": 0.5737713753610829,
+    "probs": {
+     "ANSWER(S)": 1.0
+    },
+    "action": "ANSWER(S)"
+   }
+  ]
+ },
+ {
+  "kind": "failed",
+  "qid": "triviaqa-test_10066",
+  "dataset": "triviaqa",
+  "question": "\"Who is supposed to have said as he was dying\"\" I am dying as I have lived, beyond my means\"",
+  "gold": [
+   "Oscar Wild",
+   "Flahertie",
+   "C. 3. 3. 3",
+   "Oscar Wilde",
+   "O'Flahertie",
+   "C. 3. 3. 3.",
+   "O Wilde",
+   "Oscar O'Flahertie Wills Wilde",
+   "Oscar O'flaherty Wilde",
+   "Oscar wilde",
+   "Sebastian Melmoth",
+   "Oscar Fingal O'Flaherty Wills Wilde",
+   "Theocritus: a villanelle",
+   "Oscar Wilde/Biblio",
+   "Oscar Fingal O'Flahertie Wills Wilde",
+   "Cyril Wilde"
+  ],
+  "answer": "Vernellia Randall",
+  "f1": 0.0,
+  "tier": "S",
+  "cost": 3.2299648812732937,
+  "oracle": {
+   "path": "5-5",
+   "tier": "S",
+   "answer": "Oscar Wilde",
+   "cost": 2.3023629172903157
+  },
+  "steps": [
+   {
+    "node": "(root)",
+    "depth": 0,
+    "search_query": null,
+    "passages": [],
+    "tentative_answer": "John Milton",
+    "tentative_logprob": -0.518920727863019,
+    "budget_left": 3.9344406216809844,
+    "probs": {
+     "RETRIEVE(3)": 0.559,
+     "RETRIEVE(5)": 0.419,
+     "ANSWER(S)": 0.003,
+     "ANSWER(M)": 0.003,
+     "ANSWER(L)": 0.016
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "3",
+    "depth": 1,
+    "search_query": "\"Who is supposed to have said as he was dying\"\" I am dying as I have lived, beyond my means\"",
+    "passages": [
+     {
+      "title": "Live Like You Were Dying (song)",
+      "text": "\"\"really spiritual thing, because it came strong. Me and Tim's instincts and intuitions just kept leading us.\"\" The song was demoed within a few days of its wri"
+     },
+     {
+      "title": "The Living Wake",
+      "text": "never abandoned him, and had simply died without leaving any trace. He tells K. Roth that there is no \"\"equation for life\"\", and therefore no monologue, and tha"
+     },
+     {
+      "title": "Bob Monkhouse",
+      "text": "seen in a graveyard next to his own grave (though in reality he was cremated) talking about the disease seriously, interspersed with humorous asides to another "
+     }
+    ],
+    "tentative_answer": "Bob Monkhouse",
+    "tentative_logprob": -0.21891044739605703,
+    "budget_left": 3.2249846219518146,
+    "probs": {
+     "RETRIEVE(3)": 0.532,
+     "RETRIEVE(5)": 0.376,
+     "ANSWER(S)": 0.002,
+     "ANSWER(M)": 0.004,
+     "ANSWER(L)": 0.086
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "3-3",
+    "depth": 2,
+    "search_query": "Who is the speaker of the quote \"I am dying as I have lived, beyond my means\" in the context of the given documents?",
+    "passages": [
+     {
+      "title": "Dying While Black",
+      "text": "Dying While Black Dying While Black by Vernellia Randall, J.D. is a book about the disparities between the health care administered to minorities, particularly,"
+     },
+     {
+      "title": "Verbal autopsy",
+      "text": "Verbal autopsy A verbal autopsy (VA) is a method of gathering health information about a deceased individual to determine his or her cause of death. Health info"
+     },
+     {
+      "title": "Being Mortal",
+      "text": "Being Mortal Quotes by Atul Gawande. (n.d.). Retrieved from <nowiki>https://www.goodreads.com/work/quotes/40015533-being-mortal-medicine-and-what-matters-in-the"
+     }
+    ],
+    "tentative_answer": "Bob Monkhouse",
+    "tentative_logprob": -0.241751568101386,
+    "budget_left": 2.1429010162462734,
+    "probs": {
+     "RETRIEVE(3)": 0.378,
+     "RETRIEVE(5)": 0.358,
+     "ANSWER(S)": 0.004,
+     "ANSWER(M)": 0.017,
+     "ANSWER(L)": 0.243
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "3-3-3",
+    "depth": 3,
+    "search_query": "Who is the author of the quote \"I am dying as I have lived, beyond my means\"?",
+    "passages": [
+     {
+      "title": "James Harden-Hickey",
+      "text": "gave the managing editor and a reporter for the \"\"Times\"\" the Order of Trinidad for their understanding of his passion. James Harden-Hickey had once written a b"
+     },
+     {
+      "title": "Mortality (book)",
+      "text": "New Statesman\"\". George Eaton wrote that Hitchens' final work had \"\"a timeless, aphoristic quality\"\". Mortality (book) Mortality is a 2012, posthumously publish"
+     },
+     {
+      "title": "Being Mortal",
+      "text": "Being Mortal Being Mortal: Medicine and What Matters in the End is a non-fiction book by American surgeon Atul Gawande. The book addresses hospice care and the "
+     }
+    ],
+    "tentative_answer": "James Harden-Hickey",
+    "tentative_logprob": -0.295295265324307,
+    "budget_left": 0.8944358571095856,
+    "probs": {
+     "ANSWER(S)": 1.0
+    },
+    "action": "ANSWER(S)"
+   }
+  ]
+ },
+ {
+  "kind": "failed",
+  "qid": "hotpotqa-dev_1142",
+  "dataset": "hotpotqa",
+  "question": "Faces is a mixtape that features guest appearances from an American rapper who released one album with Souf Folk called what?",
+  "gold": [
+   "Country Thuggin"
+  ],
+  "answer": "Travis Scott",
+  "f1": 0.0,
+  "tier": "M",
+  "cost": 3.0755706727485395,
+  "oracle": {
+   "path": "3-5",
+   "tier": "M",
+   "answer": "Country Thuggin",
+   "cost": 2.644792897855659
+  },
+  "steps": [
+   {
+    "node": "(root)",
+    "depth": 0,
+    "search_query": null,
+    "passages": [],
+    "tentative_answer": "The Love Below",
+    "tentative_logprob": -0.759378847185706,
+    "budget_left": 3.9187733727944867,
+    "probs": {
+     "RETRIEVE(3)": 0.286,
+     "RETRIEVE(5)": 0.598,
+     "ANSWER(S)": 0.007,
+     "ANSWER(M)": 0.065,
+     "ANSWER(L)": 0.045
+    },
+    "action": "RETRIEVE(5)"
+   },
+   {
+    "node": "5",
+    "depth": 1,
+    "search_query": "Faces is a mixtape that features guest appearances from an American rapper who released one album with Souf Folk called what?",
+    "passages": [
+     {
+      "title": "Face (rap artist)",
+      "text": "many-sidedness and constant metamorphosis in his work. He released his debut EP \"\"\u041f\u0440\u043e\u043a\u043b\u044f\u0442\u0430\u044f \u043f\u0435\u0447\u0430\u0442\u044c\"\" (en. \"\"Cursed Seal\"\") on Soundcloud on October 30, 2015. A "
+     },
+     {
+      "title": "Faces (mixtape)",
+      "text": "underground, including Earl Sweatshirt, Vince Staples, ScHoolboy Q, and Ab-Soul, all who are featured on \"\"Faces.\"\" Between 2013-2014, the five of them collabor"
+     },
+     {
+      "title": "Faces (mixtape)",
+      "text": "Faces (mixtape) Faces is the eleventh mixtape by American hip hop recording artist Mac Miller, and the last mixtape to ever be released under the name Mac Mille"
+     },
+     {
+      "title": "Faces (mixtape)",
+      "text": "themes. Yet, its jazziness is not a departure from Miller's previous work, acknowledging the project he released under the alias, Larry Lovestein titled \"\"You\"\""
+     },
+     {
+      "title": "Owl Pharaoh",
+      "text": "Owl Pharaoh Owl Pharaoh is the debut solo mixtape by American rapper Travis Scott. It was released on May 21, 2013, for free by Grand Hustle Records and Epic Re"
+     }
+    ],
+    "tentative_answer": "Watching Movies with the Sound Off",
+    "tentative_logprob": -0.146079719435836,
+    "budget_left": 3.079829117947507,
+    "probs": {
+     "RETRIEVE(3)": 0.242,
+     "RETRIEVE(5)": 0.414,
+     "ANSWER(S)": 0.02,
+     "ANSWER(M)": 0.075,
+     "ANSWER(L)": 0.249
+    },
+    "action": "RETRIEVE(5)"
+   },
+   {
+    "node": "5-5",
+    "depth": 2,
+    "search_query": "Faces (mixtape) featuring guest appearances from American rapper Travis Scott, who released one album with Souf Folk called \"Owl Pharaoh\"?",
+    "passages": [
+     {
+      "title": "Owl Pharaoh",
+      "text": "twisted, but certainly not a fantasy.\"\" \"\"XXL\"\" named it the fifth best mixtape of 2013. They elaborated saying, \"\"Above all things, the 2013 XXL Freshman\u2019s pro"
+     },
+     {
+      "title": "Travis Scott",
+      "text": "Travis Scott Jacques Berman Webster II (born April 30, 1992), known professionally as Travis Scott (formerly stylized as Travi$ Scott), is an American rapper, s"
+     },
+     {
+      "title": "Travis Scott discography",
+      "text": "Travis Scott discography American rapper Travis Scott has released three studio albums, three mixtapes, one collaborative album, four extended plays (EP) and 29"
+     },
+     {
+      "title": "Owl Pharaoh",
+      "text": "he might also release it for free prior to that date. Travis Scott has credited Kanye West, T.I. and Bon Iver frontman Justin Vernon for helping him shape the p"
+     },
+     {
+      "title": "Owl Pharaoh",
+      "text": "problematic. Perhaps Owl Pharaoh\u2019s sole drawback is that it still doesn\u2019t quite seem to answer the question 'Who exactly is Travi$ Scott?' Luckily for him, this"
+     }
+    ],
+    "tentative_answer": "Theophilus London",
+    "tentative_logprob": -0.451826143391917,
+    "budget_left": 1.6918049281057093,
+    "probs": {
+     "ANSWER(S)": 0.017,
+     "ANSWER(M)": 0.983
+    },
+    "action": "ANSWER(M)"
+   }
+  ]
+ },
+ {
+  "kind": "failed",
+  "qid": "triviaqa-test_10075",
+  "dataset": "triviaqa",
+  "question": "What is the only bird that can wink like a human",
+  "gold": [
+   "OWL",
+   "The owl",
+   "Owl (disambiguation)",
+   "The Owl",
+   "Owls (disambiguation)"
+  ],
+  "answer": "American dipper",
+  "f1": 0.0,
+  "tier": "L",
+  "cost": 2.950213545383578,
+  "oracle": {
+   "path": "",
+   "tier": "M",
+   "answer": "Owl",
+   "cost": 0.1604240258120154
+  },
+  "steps": [
+   {
+    "node": "(root)",
+    "depth": 0,
+    "search_query": null,
+    "passages": [],
+    "tentative_answer": "The only bird that can wink like a human is the African grey parrot",
+    "tentative_logprob": -0.26997873388860605,
+    "budget_left": 3.8904402402973672,
+    "probs": {
+     "RETRIEVE(3)": 0.536,
+     "RETRIEVE(5)": 0.407,
+     "ANSWER(S)": 0.005,
+     "ANSWER(M)": 0.018,
+     "ANSWER(L)": 0.034
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "3",
+    "depth": 1,
+    "search_query": "What is the only bird that can wink like a human",
+    "passages": [
+     {
+      "title": "Talking bird",
+      "text": "mimic due to differences in anatomical structures, such as their lacking lips. However, it has been suggested that mimicry amongst birds is almost ubiquitous an"
+     },
+     {
+      "title": "American dipper",
+      "text": "to feed the young. It is usually a permanent resident, moving slightly south or to lower elevations if necessary to find food or unfrozen water. The presence of"
+     },
+     {
+      "title": "Talking bird",
+      "text": "Talking bird Talking birds are birds that can mimic the speech of humans. There is debate within the scientific community over whether some talking parrots also"
+     }
+    ],
+    "tentative_answer": "The only bird that can wink like a human is the American dipper",
+    "tentative_logprob": -0.173188914859323,
+    "budget_left": 3.1508918055554354,
+    "probs": {
+     "RETRIEVE(3)": 0.57,
+     "RETRIEVE(5)": 0.296,
+     "ANSWER(S)": 0.008,
+     "ANSWER(M)": 0.015,
+     "ANSWER(L)": 0.111
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "3-3",
+    "depth": 2,
+    "search_query": "What is the only bird that can mimic human speech and wink like a human?",
+    "passages": [
+     {
+      "title": "Talking bird",
+      "text": "(\"\"Psittacula derbianais\"\") is an excellent talker. The clarity of their speech has been compared to that of amazon parrots although they may not learn extensiv"
+     },
+     {
+      "title": "Talking bird",
+      "text": "at zoos and wildlife centers. A blue jay named \"\"Bindie Sue\"\" learned to mimick sounds such as the barking of a dog and to say her own name. Another example is "
+     },
+     {
+      "title": "Talking bird",
+      "text": "great mimics of many sounds, including the human voice. Lyrebirds have three syringeal muscles whereas most other songbirds have four. This could make the syrin"
+     }
+    ],
+    "tentative_answer": "The only bird that can wink like a human is the American dipper",
+    "tentative_logprob": -0.13273765632104,
+    "budget_left": 2.0981525208552583,
+    "probs": {
+     "RETRIEVE(3)": 0.231,
+     "RETRIEVE(5)": 0.25,
+     "ANSWER(S)": 0.005,
+     "ANSWER(M)": 0.04,
+     "ANSWER(L)": 0.474
+    },
+    "action": "ANSWER(L)"
+   }
+  ]
+ },
+ {
+  "kind": "failed",
+  "qid": "hotpotqa-dev_1985",
+  "dataset": "hotpotqa",
+  "question": "In which year did this American rapper and actor, from Cleveland, Ohio, who guest-featured in the album \"Excuse My French\" first release a mixtape?",
+  "gold": [
+   "2006"
+  ],
+  "answer": "2007",
+  "f1": 0.0,
+  "tier": "L",
+  "cost": 1.9949786368572802,
+  "oracle": {
+   "path": "",
+   "tier": "S",
+   "answer": "2006",
+   "cost": 0.09844266822208367
+  },
+  "steps": [
+   {
+    "node": "(root)",
+    "depth": 0,
+    "search_query": null,
+    "passages": [],
+    "tentative_answer": "2004",
+    "tentative_logprob": -0.304969809708632,
+    "budget_left": 3.921687046570081,
+    "probs": {
+     "RETRIEVE(3)": 0.342,
+     "RETRIEVE(5)": 0.494,
+     "ANSWER(S)": 0.007,
+     "ANSWER(M)": 0.052,
+     "ANSWER(L)": 0.106
+    },
+    "action": "RETRIEVE(5)"
+   },
+   {
+    "node": "5",
+    "depth": 1,
+    "search_query": "In which year did this American rapper and actor, from Cleveland, Ohio, who guest-featured in the album \"Excuse My French\" first release a mixtape?",
+    "passages": [
+     {
+      "title": "Excuse My French (album)",
+      "text": "Excuse My French (album) Excuse My French is the debut studio album by American rapper French Montana. It was released on May 21, 2013, by Coke Boys Records, Ba"
+     },
+     {
+      "title": "Excuse My French (album)",
+      "text": "chart, with first-week sales of 56,000 copies in the United States. In its second week the album sold 18,000 more copies. In its third week the album sold 11,00"
+     },
+     {
+      "title": "Excuse My French (album)",
+      "text": "until May 21, 2013. On November 19, 2012, Montana released a new mixtape, entitled \"\"Mac & Cheese 3\"\". The mixtape included appearances from Diddy, MGK, Fat Joe"
+     },
+     {
+      "title": "French Montana",
+      "text": "French Montana Karim Kharbouch (born November 9, 1984), better known by his stage name French Montana, is a Moroccan-American rapper, singer and songwriter. Bor"
+     },
+     {
+      "title": "GoldLink",
+      "text": "GoldLink D'Anthony Carlos (born May 17, 1993) better known by his stage name GoldLink, is an American rapper. In 2014, he released his debut mixtape, \"\"The God "
+     }
+    ],
+    "tentative_answer": "2007",
+    "tentative_logprob": -0.033640951904726005,
+    "budget_left": 3.121377574059511,
+    "probs": {
+     "RETRIEVE(3)": 0.169,
+     "RETRIEVE(5)": 0.165,
+     "ANSWER(S)": 0.006,
+     "ANSWER(M)": 0.022,
+     "ANSWER(L)": 0.638
+    },
+    "action": "ANSWER(L)"
+   }
+  ]
+ },
+ {
+  "kind": "failed",
+  "qid": "bamboogle-test_104",
+  "dataset": "bamboogle",
+  "question": "For which club did the winner of the 2007 Ballon d'Or play for in 2012?",
+  "gold": [
+   "Real Madrid"
+  ],
+  "answer": "Milan",
+  "f1": 0.0,
+  "tier": "L",
+  "cost": 3.5525942349031765,
+  "oracle": {
+   "path": "",
+   "tier": "M",
+   "answer": "Real Madrid",
+   "cost": 0.13877401009025414
+  },
+  "steps": [
+   {
+    "node": "(root)",
+    "depth": 0,
+    "search_query": null,
+    "passages": [],
+    "tentative_answer": "Paris Saint-Germain",
+    "tentative_logprob": -0.15454008348605,
+    "budget_left": 3.918080750038515,
+    "probs": {
+     "RETRIEVE(3)": 0.413,
+     "RETRIEVE(5)": 0.547,
+     "ANSWER(S)": 0.002,
+     "ANSWER(M)": 0.015,
+     "ANSWER(L)": 0.024
+    },
+    "action": "RETRIEVE(5)"
+   },
+   {
+    "node": "5",
+    "depth": 1,
+    "search_query": "For which club did the winner of the 2007 Ballon d'Or play for in 2012?",
+    "passages": [
+     {
+      "title": "2007 Ballon d'Or",
+      "text": "2007 Ballon d'Or The 2007 Ballon d'Or, given to the best football player in the world as judged by an international panel of sports journalists, was awarded to "
+     },
+     {
+      "title": "2011 FIFA Ballon d'Or",
+      "text": "2011 FIFA Ballon d'Or The 2011 FIFA Ballon d'Or Gala was the second year for FIFA's awards for the top football players and coaches of the year. The awards were"
+     },
+     {
+      "title": "2007 Ballon d'Or",
+      "text": "(1987), Marco van Basten (1988, 1989, 1992), George Weah (1995), and Andriy Shevchenko (2004). He was the last person to win the Ballon D'or outside of Lionel M"
+     },
+     {
+      "title": "2012 FIFA Ballon d'Or",
+      "text": "2012 FIFA Ballon d'Or The 2012 FIFA Ballon d'Or Gala was the third year for FIFA's awards for the top football players and coaches of the year. The awards were "
+     },
+     {
+      "title": "2011 FIFA Ballon d'Or",
+      "text": "of the Year award. According to the list of votes published by FIFA, captain Sandra Vilanova had awarded five points to Hope Solo, three to Louisa N\u00e9cib and one"
+     }
+    ],
+    "tentative_answer": "Real Madrid",
+    "tentative_logprob": -0.06238214076680901,
+    "budget_left": 3.1446081820102685,
+    "probs": {
+     "RETRIEVE(3)": 0.533,
+     "RETRIEVE(5)": 0.308,
+     "ANSWER(S)": 0.019,
+     "ANSWER(M)": 0.032,
+     "ANSWER(L)": 0.107
+    },
+    "action": "RETRIEVE(3)"
+   },
+   {
+    "node": "5-3",
+    "depth": 2,
+    "search_query": "Which club did the winner of the 2007 Ballon d'Or, Kak\u00e1, play for in 2012?",
+    "passages": [
+     {
+      "title": "Kaka\u0301",
+      "text": "half. He played his 200th career match with Milan in a 1\u20131 home draw with Catania on 30 September, scoring from a penalty, and on 5 October, he was named the 20"
+     },
+     {
+      "title": "Kaka\u0301",
+      "text": "Kak\u00e1 Ricardo Izecson dos Santos Leite (; born 22 April 1982), commonly known as Kak\u00e1 () or Ricardo Kak\u00e1, is a Brazilian retired professional footballer who play"
+     },
+     {
+      "title": "Kaka\u0301",
+      "text": "Kak\u00e1 won the FIFA Club World Cup against Boca Juniors, scoring Milan's third goal of the match in a 4\u20132 victory which allowed them to be crowned World Champions"
+     }
+    ],
+    "tentative_answer": "Milan",
+    "tentative_logprob": -0.025931954757349003,
+    "budget_left": 1.8834771392629595,
+    "probs": {
+     "RETRIEVE(3)": 0.119,
+     "ANSWER(S)": 0.008,
+     "ANSWER(M)": 0.095,
+     "ANSWER(L)": 0.778
+    },
+    "action": "ANSWER(L)"
+   }
+  ]
+ }
+]

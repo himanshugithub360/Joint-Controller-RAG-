@@ -1,0 +1,16 @@
+Method,"In-domain (NQ, HotpotQA)",Unseen (5 sets),Gap,"Share of oracle, unseen"
+Oracle,0.602,0.538,-0.064,1.00
+Ours (Stage 12 final),0.376,0.336,-0.040,0.62
+B1 no retrieval (chosen per budget),0.271,0.256,-0.015,0.48
+B2 single-step (chosen per budget),0.393,0.342,-0.051,0.64
+B3 fixed 3-step (chosen per budget),0.382,0.336,-0.045,0.63
+B4 Adaptive-RAG classifier depth (chosen per budget),0.396,0.343,-0.053,0.64
+B5 confidence stop (chosen per budget),0.396,0.344,-0.052,0.64
+B6 RouteLLM mf tier router (chosen per budget),0.393,0.338,-0.055,0.63
+B7 FrugalGPT cascade (chosen per budget),0.383,0.329,-0.054,0.61
+B8 classifier depth + RouteLLM tier (chosen per budget),0.396,0.343,-0.053,0.64
+"B9 ours, tier fixed to L",0.399,0.353,-0.046,0.66
+"B9 ours, tier fixed to M",0.353,0.305,-0.049,0.57
+"B9 ours, tier fixed to S",0.220,0.220,0.000,0.41
+"B10 ours, depth fixed to 1 with K = 5",0.393,0.338,-0.055,0.63
+B11 random at matched cost,0.297,0.278,-0.019,0.52

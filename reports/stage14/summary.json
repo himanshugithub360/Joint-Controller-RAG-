@@ -1,0 +1,161 @@
+{
+ "datasets": [
+  "nq",
+  "hotpotqa",
+  "triviaqa",
+  "popqa",
+  "2wikimultihopqa",
+  "musique",
+  "bamboogle"
+ ],
+ "test_budgets": [
+  0.5,
+  1.0,
+  2.0,
+  4.0,
+  8.0,
+  12.0
+ ],
+ "e1": {
+  "Oracle": {
+   "auc": 0.5561363658886811,
+   "auc_std": null,
+   "auc_hard": 0.5561363658886811,
+   "over": 0.0
+  },
+  "Ours (Stage 12 final)": {
+   "auc": 0.3471350416167896,
+   "auc_std": 0.0028418562482424633,
+   "auc_hard": 0.34674701598381774,
+   "over": 0.0029428571428571433
+  },
+  "B1 no retrieval (chosen per budget)": {
+   "auc": 0.2601344527283334,
+   "auc_std": null,
+   "auc_hard": 0.25981321271444824,
+   "over": 0.002904761904761905
+  },
+  "B2 single-step (chosen per budget)": {
+   "auc": 0.3567760267867078,
+   "auc_std": null,
+   "auc_hard": 0.3563684352767395,
+   "over": 0.0033333333333333335
+  },
+  "B3 fixed 3-step (chosen per budget)": {
+   "auc": 0.3493102668710118,
+   "auc_std": null,
+   "auc_hard": 0.348447878641253,
+   "over": 0.004333333333333334
+  },
+  "B4 Adaptive-RAG classifier depth (chosen per budget)": {
+   "auc": 0.3579046230889138,
+   "auc_std": null,
+   "auc_hard": 0.3573399645284051,
+   "over": 0.003904761904761905
+  },
+  "B5 confidence stop (chosen per budget)": {
+   "auc": 0.3588153075076511,
+   "auc_std": null,
+   "auc_hard": 0.3583177047014428,
+   "over": 0.003619047619047619
+  },
+  "B6 RouteLLM mf tier router (chosen per budget)": {
+   "auc": 0.35398106912607724,
+   "auc_std": null,
+   "auc_hard": 0.3535485514114035,
+   "over": 0.003476190476190476
+  },
+  "B7 FrugalGPT cascade (chosen per budget)": {
+   "auc": 0.3444918306592531,
+   "auc_std": null,
+   "auc_hard": 0.34431055860521464,
+   "over": 0.0006666666666666668
+  },
+  "B8 classifier depth + RouteLLM tier (chosen per budget)": {
+   "auc": 0.3579046230889138,
+   "auc_std": null,
+   "auc_hard": 0.3573399645284051,
+   "over": 0.003904761904761905
+  },
+  "B9 ours, tier fixed to L": {
+   "auc": 0.3662247158444532,
+   "auc_std": 0.0019993937050690083,
+   "auc_hard": 0.3586845454733823,
+   "over": 0.019590476190476193
+  },
+  "B9 ours, tier fixed to M": {
+   "auc": 0.31862692213236443,
+   "auc_std": 0.0016841681544805024,
+   "auc_hard": 0.30789172838994505,
+   "over": 0.03201904761904762
+  },
+  "B9 ours, tier fixed to S": {
+   "auc": 0.22044468348153806,
+   "auc_std": 0.0011383126179489145,
+   "auc_hard": 0.22044260629774298,
+   "over": 6.666666666666667e-05
+  },
+  "B10 ours, depth fixed to 1 with K = 5": {
+   "auc": 0.35401536296240255,
+   "auc_std": 7.66833492326623e-05,
+   "auc_hard": 0.35358284524772887,
+   "over": 0.0034761904761904756
+  },
+  "B11 random at matched cost": {
+   "auc": 0.28332109430484836,
+   "auc_std": 0.003417849876010166,
+   "auc_hard": 0.283165855062821,
+   "over": 0.0013619047619047619
+  }
+ },
+ "b12_datasets": [
+  "nq",
+  "hotpotqa"
+ ],
+ "e4": {
+  "E4 PPO-Lagrangian, Stage 11 (no Stage 12)": {
+   "auc": 0.3462240509324996,
+   "auc_hard": 0.3457917987863152
+  },
+  "E4 behaviour cloning only (no Stage 11-12)": {
+   "auc": 0.3449713867673191,
+   "auc_hard": 0.34459915312646194
+  },
+  "E4 no budget": {
+   "auc": 0.33500945369325175,
+   "auc_hard": 0.3346301419020807
+  },
+  "E4 no complexity": {
+   "auc": 0.3434204791348227,
+   "auc_hard": 0.3430053532037066
+  },
+  "E4 no confidence": {
+   "auc": 0.3442395802920305,
+   "auc_hard": 0.3438734974678296
+  },
+  "E4 no evidence": {
+   "auc": 0.3441583138992326,
+   "auc_hard": 0.34380646630737755
+  },
+  "E4 no mask": {
+   "auc": 0.35270558383595957,
+   "auc_hard": 0.3480138440511821
+  },
+  "E4 no progress": {
+   "auc": 0.34344174313382203,
+   "auc_hard": 0.34303377485720343
+  },
+  "E4 no query": {
+   "auc": 0.3643632790577712,
+   "auc_hard": 0.3639403432720389
+  },
+  "E4 separate trunk": {
+   "auc": 0.3443576548813544,
+   "auc_hard": 0.34401651386068643
+  },
+  "Ours (Stage 12 final)": {
+   "auc": 0.3471350416167896,
+   "auc_hard": 0.34674701598381774
+  }
+ }
+}

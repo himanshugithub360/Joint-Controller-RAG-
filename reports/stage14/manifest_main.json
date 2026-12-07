@@ -1,0 +1,83 @@
+{
+ "group": "main",
+ "frozen": {
+  "time": "2026-12-07 22:10:20",
+  "code": {
+   "files": 81,
+   "sha256": "1e7d74cc2d258381de3e66c0997ce7f0c46722223b51714a77da86b1c9f27172"
+  },
+  "git": {
+   "commit": "b40e180011a829a6f68d27708ea3ea6ee79b1674",
+   "dirty": []
+  }
+ },
+ "code_now": {
+  "files": 81,
+  "sha256": "1e7d74cc2d258381de3e66c0997ce7f0c46722223b51714a77da86b1c9f27172"
+ },
+ "checkpoints": {
+  "reports\\stage12\\final_seed0.pt": "eef4d61490683e700b16bebcba4c3165f87548903a92482f233d301a297efcc0",
+  "reports\\stage12\\final_seed1.pt": "436131cede056211a5ec50b2e8746c5047a0c50d0e9a71d50236796975f339bd",
+  "reports\\stage12\\final_seed2.pt": "0fc60215511062b045c5412b588cfe0cf1c9b5806b34049188cfbc967dd86d75",
+  "reports\\stage12\\final_seed3.pt": "815d7b358b8268ace834dbf183455e529a67c76a1e0f2b09a840c7c6e885cfda",
+  "reports\\stage12\\final_seed4.pt": "133e077e65809ba1db1819b631d4dd56c5d8a1ffc93a3f00c96617164b77c6af",
+  "reports\\stage13\\tier_S_seed0.pt": "77178e2f793e4f17e1f842a3abeec61e339c60485c4214bbaefe91612af63c9b",
+  "reports\\stage13\\tier_S_seed1.pt": "c8ab3058e330edbff500e02d038fe2f5fab6a72470fd7ca97bfe8df3c287d4cb",
+  "reports\\stage13\\tier_S_seed2.pt": "f199154610a57432b677f403764120d72b4b90830f1e0e391644c29c30fa2709",
+  "reports\\stage13\\tier_S_seed3.pt": "2553c78ef01560dcc5fb0867c77d9b049e3e27faa89ccfc17aec20c66bf06f9e",
+  "reports\\stage13\\tier_S_seed4.pt": "7ca01dff2cd39629a9e7ee5ab7b24bf58217d65357d6b6275d8788676f8a6e1b",
+  "reports\\stage13\\tier_M_seed0.pt": "8fd021f254734b3ec6fd5232cc8c187775614dfde7e66ca2f82484d670a7fe20",
+  "reports\\stage13\\tier_M_seed1.pt": "1ca99979462a11348a4c93ce67d8373d6a3e0835cad1554e9059747b7099f6f3",
+  "reports\\stage13\\tier_M_seed2.pt": "935093770b90575cde73fbdfd91b0ebabaa70f781581b77307a688c2bae7d1a7",
+  "reports\\stage13\\tier_M_seed3.pt": "a6b62de0315768d4c0d18da85a08498cb210365e083306f261c0e723a5cca794",
+  "reports\\stage13\\tier_M_seed4.pt": "4e5263357575ee19ac88802b6f3384990aa9521d0a73c0fbfab2de080f111c95",
+  "reports\\stage13\\tier_L_seed0.pt": "2eedfcd86f5579ddefd3fe2d9cd5fb451b1b91151ca8d66e432140e9f3b02579",
+  "reports\\stage13\\tier_L_seed1.pt": "800ffee091243636207edefe2920412c378ac3d45bd97cba60b7be953508ed9d",
+  "reports\\stage13\\tier_L_seed2.pt": "4220e57e536c9639f671a78bfdd87591497273190d068258964114416eb6d13e",
+  "reports\\stage13\\tier_L_seed3.pt": "4bbaf52bf81a23e45d6c7b45e250f6f31c2953c134eba6bcc0c2c5d0bb033ce8",
+  "reports\\stage13\\tier_L_seed4.pt": "b0e6e3e6cdde50c007a50ba804fd058a129e122355bdb54a28da44cbb9c3335a",
+  "reports\\stage13\\depth_seed0.pt": "e842bc66a75c3c343ef5034b355d51ae1e29010a20e7e9a3f902f20297879f5a",
+  "reports\\stage13\\depth_seed1.pt": "594b1e209d45bce84fd01a00ebfc4baf0207b790019e9d495bdfee76ee52553e",
+  "reports\\stage13\\depth_seed2.pt": "9f933f44d0a522ff0c78472a926519d4b560834d6c586a25246746365a7ebff0",
+  "reports\\stage13\\depth_seed3.pt": "9b1ca74eb52f47f34547bbefd6dabbf239f6182a898252f1b871539051459f46",
+  "reports\\stage13\\depth_seed4.pt": "90deac7fc54256f0b7a3851c2abcec004fcd1fba688a9390f9b4ca4a48c1f6c4"
+ },
+ "rows": 1124000,
+ "methods": [
+  "1-step K=3 L",
+  "1-step K=3 M",
+  "1-step K=3 S",
+  "1-step K=5 L",
+  "1-step K=5 M",
+  "1-step K=5 S",
+  "3-step K=3 L",
+  "3-step K=3 M",
+  "3-step K=3 S",
+  "3-step K=5 L",
+  "3-step K=5 M",
+  "3-step K=5 S",
+  "B1 no retrieval (chosen per budget)",
+  "B10 ours, depth fixed to 1 with K = 5",
+  "B11 random at matched cost",
+  "B12 Search-R1 3B GRPO",
+  "B12 Search-R1 3B PPO",
+  "B12 Search-R1 7B GRPO",
+  "B12 Search-R1 7B PPO",
+  "B2 single-step (chosen per budget)",
+  "B3 fixed 3-step (chosen per budget)",
+  "B4 Adaptive-RAG classifier depth (chosen per budget)",
+  "B5 confidence stop (chosen per budget)",
+  "B6 RouteLLM mf tier router (chosen per budget)",
+  "B7 FrugalGPT cascade (chosen per budget)",
+  "B8 classifier depth + RouteLLM tier (chosen per budget)",
+  "B9 ours, tier fixed to L",
+  "B9 ours, tier fixed to M",
+  "B9 ours, tier fixed to S",
+  "Oracle",
+  "Ours (Stage 12 final)",
+  "no retrieval L",
+  "no retrieval M",
+  "no retrieval S"
+ ],
+ "seconds": 243.0
+}
