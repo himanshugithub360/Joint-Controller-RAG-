@@ -1,0 +1,7 @@
+{
+  "strategy": "1-step K=5 L",
+  "path": "5",
+  "depth": 1,
+  "k": 5,
+  "train_auc": 0.43544760984877184
+}
