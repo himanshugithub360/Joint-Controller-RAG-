@@ -1,0 +1,634 @@
+% =====================================================================================
+%  M.Tech End-Term Presentation (29 slides)
+%  A Budget-Constrained POMDP Framework for Joint Adaptive Retrieval and LLM Routing
+%  in Agentic RAG Systems  --  Himanshu Kumar (2522224), NIT Silchar
+%
+%  Build: pdflatex endterm.tex (twice) or upload to Overleaf together with nit_logo.png.
+%  Every diagram is TikZ; only the logo is an image file.
+% =====================================================================================
+\documentclass[aspectratio=169,10pt,xcolor=table]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}   % Latin Modern Sans for titles and diagrams (as in the mid-term)
+\usepackage{tgtermes}  % TeX Gyre Termes (Times) for body text (as in the mid-term)
+\usepackage{graphicx}
+\usepackage{tabularx,booktabs,multirow,array}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,backgrounds,calc,shadows}
+\definecolor{navy}{rgb}{0.05,0.15,0.35}
+\definecolor{hdr}{HTML}{DCE6F2}
+\definecolor{sub}{HTML}{EDEDED}
+\definecolor{cgreen}{HTML}{E5F4E4}\definecolor{dgreen}{HTML}{3B7A3A}
+\definecolor{corange}{HTML}{F9ECE7}\definecolor{dorange}{HTML}{B5532B}
+\definecolor{cpurple}{HTML}{EFEDFF}\definecolor{dpurple}{HTML}{5B4BB7}
+\definecolor{cblue}{HTML}{E7F1FB}\definecolor{dblue}{HTML}{2F6DB0}
+\definecolor{cgray}{HTML}{F0EFEC}\definecolor{dgray}{HTML}{6E6B66}
+\definecolor{cyellow}{HTML}{FCEFD2}\definecolor{dyellow}{HTML}{C9940F}
+\definecolor{band1}{HTML}{EEF2FA}\definecolor{band2}{HTML}{EFFAF0}\definecolor{band3}{HTML}{FDF6E6}
+\usefonttheme{serif}
+\setbeamerfont{frametitle}{family=\sffamily,size=\large}
+\setbeamerfont{title}{family=\sffamily,size=\Large}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{frametitle}{fg=white,bg=navy}
+\setbeamercolor{title}{fg=white,bg=navy}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{enumerate items}[default]
+\setbeamertemplate{blocks}[rounded][shadow=true]
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=6.3mm,dp=3.4mm,leftskip=3mm]{frametitle}
+    \usebeamerfont{frametitle}\insertframetitle
+  \end{beamercolorbox}\vspace{1mm}}
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox to \paperwidth{%
+    \hspace{3mm}\hyperlink{overview}{\sffamily\tiny\color{navy!55}Overview}%
+    \hfill{\sffamily\tiny\color{navy}\insertframenumber\,/\,\inserttotalframenumber}\hspace{3mm}}%
+  \vspace{1.6mm}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\cref}{c_{\mathrm{ref}}}
+\tikzset{
+  box/.style={draw=#1!80!black,fill=#1!12,rounded corners=2pt,align=center,font=\sffamily\scriptsize,
+              inner sep=3pt,minimum height=6mm},
+  sbox/.style={draw=#1!80!black,fill=#1!12,rounded corners=2pt,align=center,font=\sffamily\tiny,
+               inner sep=2pt,minimum height=5mm},
+  arr/.style={-{Stealth[length=2mm]},thick,draw=dgray},
+  lbl/.style={font=\sffamily\tiny,text=dgray},
+  pb/.style={draw=navy,line width=0.9pt,fill=white,rounded corners=1.5pt,align=center,font=\sffamily\tiny,
+             minimum width=#1,minimum height=1.05cm,inner sep=1pt},
+  pb/.default=1.8cm,
+  pd/.style={pb=#1,fill=navy,text=white},
+  pd/.default=1.8cm,
+  parr/.style={-{Stealth[length=1.6mm]},line width=0.8pt,draw=dgray},
+}
+\newcommand{\pt}[2]{\textbf{#1}\\\textcolor{dgray}{#2}}
+\newcommand{\ptt}[3]{\textbf{#1}\\\textcolor{dgray}{#2}\\\textcolor{dgray}{#3}}
+\title{A Budget-Constrained POMDP Framework for Joint Adaptive Retrieval and LLM Routing in Agentic RAG Systems}
+\author{Himanshu Kumar}
+\hypersetup{pdftitle={A Budget-Constrained POMDP Framework for Joint Adaptive Retrieval and LLM Routing in Agentic RAG Systems},
+            pdfauthor={Himanshu Kumar}}
+\begin{document}
+
+% ---------------------------------------------------------------- 1. title (as the mid-term)
+\begin{frame}[plain]
+  \vspace*{-1mm}
+  \begin{beamercolorbox}[wd=\textwidth,sep=4mm,rounded=true,shadow=true,center]{title}
+    \usebeamerfont{title}\Large A Budget-Constrained POMDP Framework for Joint\\
+    Adaptive Retrieval and LLM Routing in Agentic RAG\\ Systems
+  \end{beamercolorbox}
+  \vspace{2.5mm}
+  \begin{center}\sffamily
+    {\normalsize\bfseries Himanshu Kumar}\\[-0.5mm]
+    {\footnotesize Scholar ID: 2522224}\\[-0.5mm]
+    {\normalsize\bfseries M.Tech Presentation}\\[2mm]
+    {\tiny\bfseries Under the supervision of}\\[-0.5mm]
+    {\normalsize\bfseries Dr.\ Badal Soni}\\[-0.8mm]
+    {\scriptsize Dept.\ of CSE, NIT Silchar}\\[1.5mm]
+    \IfFileExists{nit_logo.png}{\includegraphics[height=1.25cm]{nit_logo.png}}%
+      {\tikz\node[minimum size=1.25cm,inner sep=0]{\textcolor{white}{\tiny NITLOGOSLOT}};}\\[1.5mm]
+    {\scriptsize Department of Computer Science and Engineering}\\[-0.5mm]
+    {\small National Institute of Technology Silchar}
+  \end{center}
+\end{frame}
+
+% ---------------------------------------------------------------- 2. overview (links)
+\begin{frame}[label=overview]{Overview}
+  \sffamily\small
+  \vspace{1mm}
+  \begin{enumerate}\setlength{\itemsep}{0.6mm}
+    \item \hyperlink{intro}{Introduction}
+    \item \hyperlink{litsurvey}{Literature Survey}
+    \item \hyperlink{gap}{Research Gap}
+    \item \hyperlink{problem}{Problem Statement}
+    \item \hyperlink{objectives}{Objectives}
+    \item \hyperlink{method}{Proposed Methodology}
+    \item \hyperlink{impl}{Implementation (Stages 0--6)}
+    \item \hyperlink{conclusion}{Conclusion}
+    \item \hyperlink{future}{Future Work}
+    \item \hyperlink{refs}{References}
+  \end{enumerate}
+\end{frame}
+
+% ---------------------------------------------------------------- 3. introduction
+\section{Introduction}
+\begin{frame}[label=intro]{Introduction}
+  \vfill
+  \begin{itemize}\setlength{\itemsep}{2mm}
+    \item \textbf{RAG grounds generation in evidence} --- retrieving external documents before generation reduces hallucination.
+    \item \textbf{Early RAG was rigid} --- every query got the same fixed retrieval depth, regardless of difficulty.
+    \item \textbf{Query-complexity classifiers introduced adaptivity} --- Adaptive-RAG routed easy queries away from retrieval and hard queries into multi-step loops.
+    \item \textbf{RL-trained agentic systems learned to control depth dynamically} --- AutoSearch and A2RAG use reinforcement learning to decide hop by hop, during an agentic search loop.
+    \item \textbf{Generation became cost-aware in parallel, but separately} --- FrugalGPT and RouteLLM learned to route between cheap and expensive models, independent of retrieval-depth adaptivity.
+  \end{itemize}
+  \vfill
+\end{frame}
+
+% ---------------------------------------------------------------- 4-7. literature survey
+\section{Literature Survey}
+\begin{frame}[label=litsurvey]{Literature Survey -- I}
+  \footnotesize\renewcommand{\arraystretch}{1.05}
+  \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{2.0cm}|Y|Y|Y|Y|}
+    \hline\rowcolor{hdr}
+    \textbf{Paper/Venue} & \textbf{Core Contribution} & \textbf{Evaluation Method} & \textbf{Key Reported Result} & \textbf{Limitation / Gap}\\\hline
+    \cellcolor{sub}\textbf{Adaptive-RAG} & \multicolumn{4}{l|}{}\\
+    NAACL 2024 & Dynamically selects between no-retrieval, single-step, and multi-step RAG strategies according to query complexity.
+      & Evaluated on multiple open-domain QA datasets using answer quality and retrieval efficiency.
+      & Improves the accuracy--efficiency trade-off by adapting retrieval strategy to query complexity.
+      & Does not jointly optimize retrieval depth and LLM model selection under an explicit budget.\\\hline
+    \cellcolor{sub}\textbf{Self-RAG} & \multicolumn{4}{l|}{}\\
+    ICLR 2024 & Enables the model to retrieve evidence on demand and use reflection mechanisms to critique retrieved evidence and generated answers.
+      & Evaluated using QA, factuality, reasoning, and citation-quality benchmarks.
+      & Improves factuality and generation quality through adaptive retrieval and self-reflection.
+      & Does not jointly optimize retrieval effort and model-tier selection under a cost constraint.\\\hline
+  \end{tabularx}
+\end{frame}
+
+\begin{frame}{Literature Survey -- II}
+  \footnotesize\renewcommand{\arraystretch}{1.05}
+  \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{2.0cm}|Y|Y|Y|Y|}
+    \hline\rowcolor{hdr}
+    \textbf{Paper} & \textbf{Core Contribution} & \textbf{Evaluation Method} & \textbf{Key Reported Result} & \textbf{Limitation / Gap}\\\hline
+    \cellcolor{sub}\textbf{FrugalGPT} & \multicolumn{4}{l|}{}\\
+    TMLR 2024 & Uses model cascading, prompt adaptation, and model approximation to dynamically select LLMs based on quality and cost.
+      & Evaluated using model quality versus inference cost and cascade performance.
+      & Achieves substantial inference-cost reduction while maintaining strong answer quality.
+      & Focuses on LLM routing; retrieval depth and agentic search effort are not controlled.\\\hline
+    \cellcolor{sub}\textbf{RouteLLM} & \multicolumn{4}{l|}{}\\
+    ICLR 2025 & Learns a router from preference data to select between stronger and weaker LLMs according to the quality--cost trade-off.
+      & Evaluated using quality--cost trade-offs, routing accuracy, and generalization.
+      & Reduces inference cost while maintaining response quality across different models and tasks.
+      & Controls model selection but not retrieval depth, search effort, or evidence sufficiency.\\\hline
+  \end{tabularx}
+\end{frame}
+
+\begin{frame}{Literature Survey -- III}
+  \footnotesize\renewcommand{\arraystretch}{1.05}
+  \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{2.0cm}|Y|Y|Y|Y|}
+    \hline\rowcolor{hdr}
+    \textbf{Paper} & \textbf{Core Contribution} & \textbf{Evaluation Method} & \textbf{Key Reported Result} & \textbf{Limitation / Gap}\\\hline
+    \cellcolor{sub}\textbf{AutoSearch} & \multicolumn{4}{l|}{}\\
+    Findings ACL 2026 & Uses reinforcement learning to learn the minimal sufficient search depth for agentic RAG.
+      & Evaluated using answer quality, search depth, token consumption, and retrieval efficiency.
+      & Reduces redundant search while maintaining answer quality and improving the accuracy--efficiency trade-off.
+      & Optimizes search depth but does not jointly select the LLM/model tier under the same policy.\\\hline
+    \cellcolor{sub}\textbf{A2RAG} & \multicolumn{4}{l|}{}\\
+    ICDEW 2026 & Uses adaptive evidence verification and progressively increases retrieval effort when the available evidence is insufficient.
+      & Evaluated using Recall, token consumption, and end-to-end latency.
+      & Improves retrieval recall while reducing token consumption and latency compared with iterative baselines.
+      & Retrieval is cost-aware, but joint budget-conditioned retrieval and LLM routing remain open.\\\hline
+  \end{tabularx}
+\end{frame}
+
+\begin{frame}{Literature Survey -- IV}
+  \scriptsize\renewcommand{\arraystretch}{1.1}
+  \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{1.9cm}|Y|Y|Y|Y|}
+    \hline\rowcolor{hdr}
+    \textbf{Paper} & \textbf{Core Contribution} & \textbf{Evaluation} & \textbf{Key Result} & \textbf{Limitation / Gap}\\\hline
+    \textbf{RAGRouter}\newline 2025 & RAG-aware LLM routing using retrieved-document information. & QA tasks with different retrieval and routing settings. & Improves the quality--efficiency trade-off. & Focuses on model routing; retrieval depth is not jointly optimized.\\\hline
+    \textbf{X-Router}\newline Findings ACL 2026 & Dual-axis routing for retrieval and deeper reasoning under cost--quality trade-offs. & Six QA benchmarks; quality, tokens, latency. & Reduces token usage and latency while maintaining answer quality. & Does not jointly learn retrieval depth and LLM-tier selection.\\\hline
+    \textbf{RouteRAG}\newline Findings ACL 2026 & RL-based adaptive retrieval for text and graph evidence. & Five QA benchmarks; quality and efficiency. & Improves performance while reducing unnecessary retrieval. & Does not explicitly perform budget-conditioned LLM-tier routing.\\\hline
+    \textbf{SPARKLE}\newline ACL 2026 & RL-based agentic retrieval policy controlling retrieval effort. & In-domain and out-of-domain QA tasks. & Improves adaptive RAG performance while reducing retrieval overhead. & Does not jointly optimize retrieval and LLM selection under an explicit budget.\\\hline
+  \end{tabularx}
+\end{frame}
+
+% ---------------------------------------------------------------- 8-9. research gap
+\section{Research Gap}
+\begin{frame}[label=gap]{Research Gap}
+  \vfill
+  \begin{itemize}\setlength{\itemsep}{2mm}
+    \item \textbf{Adaptive retrieval depth is solved alone} --- AutoSearch, A2RAG control search depth but ignore model choice.
+    \item \textbf{Cost-aware model routing is solved alone} --- FrugalGPT, RouteLLM pick models but ignore retrieval depth.
+    \item \textbf{No system jointly trains both decisions under one policy.}
+    \item \textbf{A2RAG comes closest, but is one-sided} --- depth adaptivity without model-tier selection.
+    \item \textbf{The gap is independently confirmed:} the 2026 Systematization-of-Knowledge (SoK) survey on Agentic RAG formalizes retrieval as a POMDP and explicitly names ``cost-aware orchestration'' as an open, doctoral-scale research direction.
+  \end{itemize}
+  \vfill
+\end{frame}
+
+\begin{frame}{Research Gap}
+  \centering\vspace{1mm}
+  \begin{tikzpicture}
+    \fill[fill=dpurple!85!black,draw=dpurple!50!black,thick] (-1.65,0) circle (2.35);
+    \fill[fill=dpurple!65,fill opacity=0.85,draw=dpurple,thick] (1.65,0) circle (2.35);
+    \node[font=\sffamily\bfseries\footnotesize,text=white,align=center] at (-2.75,0) {Adaptive\\Retrieval\\Depth};
+    \node[font=\sffamily\bfseries\footnotesize,text=white,align=center] at (2.75,0) {Cost-Aware\\Model\\Routing};
+    \node[draw=yellow!70!orange,line width=1pt,fill=black!80!dpurple,rounded corners=2pt,minimum width=3.1cm,
+          minimum height=2.3cm,align=center,font=\sffamily\bfseries\scriptsize,text=yellow!80!orange]
+      at (0,0) {UNEXPLORED\\[3mm]Joint control\\under one\\explicit budget};
+  \end{tikzpicture}
+\end{frame}
+
+% ---------------------------------------------------------------- 10-11. problem, objectives
+\section{Problem Statement}
+\begin{frame}[label=problem]{Problem Statement}
+  \vfill
+  Agentic RAG systems improve answer quality through iterative retrieval but can significantly increase token usage,
+  latency, and monetary cost. Existing approaches generally optimize retrieval and LLM routing separately, creating a
+  need for a unified controller that jointly selects retrieval effort and LLM model tier based on query complexity and
+  available budget. This work formulates the joint decision-making problem as a \textbf{budget-constrained POMDP} to
+  maximize answer quality while controlling computational cost.
+  \vfill
+\end{frame}
+
+\section{Objectives}
+\begin{frame}[label=objectives]{Objectives}
+  \vfill
+  \begin{description}\setlength{\itemsep}{2mm}
+    \item[Obj. 1:] Design a joint controller that outputs both a retrieval-depth/Top-K decision and a model-tier decision per query from one shared policy.
+    \item[Obj. 2:] Train it under an explicit budget using RL, with the budget as a conditioning input so one policy operates across multiple cost levels.
+    \item[Obj. 3:] Evaluate the accuracy--cost Pareto frontier against depth-only and routing-only baselines at matched cost.
+    \item[Obj. 4:] Analyze cost allocation against query complexity to test whether the policy spends more budget on harder, multi-hop queries.
+  \end{description}
+  \vfill
+\end{frame}
+
+% ---------------------------------------------------------------- 12-16. proposed methodology (5)
+\section{Proposed Methodology}
+\begin{frame}[label=method]{Proposed Methodology -- Overview}
+  \centering\vspace*{-1mm}
+  \resizebox{!}{0.86\textheight}{%
+  \begin{tikzpicture}
+    % bands
+    \fill[band1,rounded corners=4pt] (-1.15,0.98) rectangle (12.75,-0.72);
+    \fill[band2,rounded corners=4pt] (-1.15,-1.55) rectangle (12.75,-5.12);
+    \fill[band3,rounded corners=4pt] (-1.15,-5.62) rectangle (12.75,-7.05);
+    \node[anchor=west,font=\sffamily\bfseries\scriptsize,text=navy] at (-1.0,0.76) {PHASE 1 \ $\cdot$ \ Preparation and training (offline, once)};
+    \node[anchor=west,font=\sffamily\bfseries\scriptsize,text=navy] at (-1.0,-1.77) {PHASE 2 \ $\cdot$ \ Runtime loop};
+    \node[anchor=west,font=\sffamily\bfseries\scriptsize,text=navy] at (-1.0,-5.84) {PHASE 3 \ $\cdot$ \ Evaluation};
+    % phase 1
+    \node[pb] (a1) at (0,0)    {\pt{Questions +}{Wikipedia corpus}};
+    \node[pb] (a2) at (2.3,0)  {\ptt{Run every path}{retrieval $\times$}{3 LLMs}};
+    \node[pb] (a3) at (4.6,0)  {\ptt{Outcome cache}{F1 + cost}{per path}};
+    \node[pb] (a4) at (6.9,0)  {\ptt{Oracle}{best answer,}{least cost}};
+    \node[pb] (a5) at (9.2,0)  {\ptt{Train controller}{BC $\to$ PPO-}{Lag $\to$ live}};
+    \node[pd] (a6) at (11.5,0) {\textbf{Trained}\\\textbf{controller}};
+    \foreach \x/\y in {a1/a2,a2/a3,a3/a4,a4/a5,a5/a6} \draw[parr] (\x) -- (\y);
+    % phase 2
+    \node[pb] (b1) at (0,-2.6)    {\pt{Question}{+ budget $B_0$}};
+    \node[pb] (b2) at (2.3,-2.6)  {\ptt{Observe}{features +}{budget left $B_t$}};
+    \node[pd] (b3) at (4.6,-2.6)  {\textbf{Joint controller}\\\textbf{scores 5 actions}};
+    \node[pb] (b4) at (6.9,-2.6)  {\ptt{Action mask}{removes unaf-}{fordable actions}};
+    \node[pb,draw=dyellow,fill=cyellow,line width=1.1pt] (b5) at (9.2,-2.6)
+         {\textbf{Pick Retrieve($K$)}\\\textbf{or Answer($m$)}};
+    \node[pb,line width=1.4pt] (b6) at (11.5,-2.6)
+         {\textbf{Answer($m$)}\\\textcolor{dgray}{small / medium}\\\textcolor{dgray}{/ large LLM}\\\textcolor{dgray}{$\to$ final answer}};
+    \foreach \x/\y in {b1/b2,b2/b3,b3/b4,b4/b5,b5/b6} \draw[parr] (\x) -- (\y);
+    \node[pb=4.3cm,minimum height=1.25cm] (r) at (5.75,-4.35)
+         {\textbf{Retrieve($K$), $K\in\{3,5\}$}\\\textcolor{dgray}{1.5B helper writes sub-query (1st: the question)}\\
+          \textcolor{dgray}{$\to$ E5 top-10 $\to$ $K$ new passages $\to$ 1.5B}\\
+          \textcolor{dgray}{tentative answer; cost $B_{t+1}=B_t-c_t$}};
+    \draw[parr] (b5.south) |- node[pos=0.25,right,font=\sffamily\itshape\tiny,text=dgray]{retrieve} (r.east);
+    \draw[parr] (r.west) -| (b2.south);
+    \node[font=\sffamily\itshape\tiny,text=dgray,align=center] at (0,-4.35) {at most 3 retrievals,\\then answer};
+    \draw[-{Stealth[length=1.8mm]},line width=1.1pt,draw=navy] (a6.south) -- ++(0,-0.62) -| (b3.north);
+    % phase 3
+    \node[pb=1.85cm] (c1) at (0,-6.45)    {\ptt{Test sets}{7 datasets,}{6 budgets}};
+    \node[pb=2.6cm]  (c2) at (3.2,-6.45)  {\pt{Proposed method}{+ baselines}};
+    \node[pb=2.9cm]  (c3) at (6.55,-6.45) {\pt{Metrics}{F1, cost, latency, violations}};
+    \node[pd=2.6cm]  (c4) at (9.9,-6.45)  {\textbf{F1--cost curves,}\\\textbf{findings}};
+    \foreach \x/\y in {c1/c2,c2/c3,c3/c4} \draw[parr] (\x) -- (\y);
+    \draw[-{Stealth[length=1.8mm]},line width=1.1pt,draw=navy] (b6.south) -- (11.5,-5.37) -| (c2.north);
+  \end{tikzpicture}}
+\end{frame}
+
+\begin{frame}{Proposed Methodology -- Problem Formulation (Budget-Constrained POMDP)}
+  \small
+  For a query $q$ and a budget $B_0$, one \textbf{episode} is a short sequence of decisions:
+  \begin{itemize}\setlength{\itemsep}{1mm}
+    \item \textbf{State} $s_t=(q,E_t,d_t,\hat a_t,B_t,B_0)$: evidence so far, depth $d_t\le3$, tentative answer, remaining and initial budget.
+          The gold answer is hidden, so the controller sees an \textbf{observation} $o_t=\phi(s_t)\in\mathbb{R}^{84}$ (partially observable).
+    \item \textbf{Actions} (stop or continue, top-$K$ and LLM tier in one choice):
+          \[\mathcal{A}=\{\underbrace{\textsc{Retrieve}(K{=}3),\ \textsc{Retrieve}(K{=}5)}_{\text{continue, choose }K},\
+            \underbrace{\textsc{Answer}(S),\ \textsc{Answer}(M),\ \textsc{Answer}(L)}_{\text{stop, choose the LLM tier}}\}\]
+    \item \textbf{Reward} $=\mathrm{F1}$ of the final answer (0 before it); every step costs $c_t$ and $B_{t+1}=B_t-c_t$.
+    \item \textbf{Cost is a constraint, not a reward penalty}: no hand-tuned weights; the Lagrange multiplier $\lambda$ is learned. Latency is measured, not optimised.
+  \end{itemize}
+  \vspace{1mm}
+  \[\max_{\theta}\ \mathbb{E}\big[\mathrm{F1}\big]\quad\text{s.t.}\quad
+    \underbrace{\textstyle\sum_t c_t\le B_0}_{\text{hard: action mask}}\quad\text{and}\quad
+    \underbrace{\mathbb{E}\big[\textstyle\sum_t c_t/B_0\big]\le\beta}_{\text{soft: Lagrangian}}\]
+\end{frame}
+
+\begin{frame}{Proposed Methodology -- Search Space and Outcome Cache}
+  \begin{columns}[c]
+    \begin{column}{0.58\textwidth}
+      \centering
+      \begin{tikzpicture}[
+          level distance=1.2cm,
+          level 1/.style={sibling distance=4.0cm},
+          level 2/.style={sibling distance=2.0cm},
+          level 3/.style={sibling distance=1.0cm},
+          every node/.style={circle,draw=dblue,fill=cblue,minimum size=4.6mm,inner sep=0,font=\sffamily\tiny},
+          edge from parent/.style={draw=dgray,thick}]
+        \node[fill=cyellow,draw=dyellow] {$q$}
+          child {node {3}
+            child {node {3-3} child {node{}} child {node{}}}
+            child {node {3-5} child {node{}} child {node{}}}
+            edge from parent node[left,draw=none,fill=none,font=\sffamily\tiny,text=dgray,xshift=-1mm] {$K{=}3$}}
+          child {node {5}
+            child {node {5-3} child {node{}} child {node{}}}
+            child {node {5-5} child {node{}} child {node{}}}
+            edge from parent node[right,draw=none,fill=none,font=\sffamily\tiny,text=dgray,xshift=1mm] {$K{=}5$}};
+        \foreach \d/\y in {0/0,1/-1.2,2/-2.4,3/-3.6}
+          \node[draw=none,fill=none,font=\sffamily\tiny,text=dgray,anchor=east] at (-4.2,\y) {depth \d};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.40\textwidth}\small
+      \begin{itemize}\setlength{\itemsep}{1.5mm}
+        \item Each node = the evidence after a sequence of $K$ choices: $1+2+4+8=\mathbf{15}$ nodes.
+        \item Each tier can answer at each node: $\mathbf{45}$ outcomes per question.
+        \item Greedy decoding makes outcomes repeatable (99.5--100\%), so the whole tree is computed \textbf{once} and stored.
+        \item RL then replays this \textbf{outcome cache} instead of calling the LLMs millions of times.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Proposed Methodology -- Cost Model and Hard Budget}
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}\small
+      \textbf{Cost} (FrugalGPT's linear form)
+      \[c(m)=p^{\mathrm{in}}_m n_{\mathrm{in}}+p^{\mathrm{out}}_m n_{\mathrm{out}},\qquad c_{\mathrm{ret}}\text{ per search}\]
+      \begin{itemize}\setlength{\itemsep}{1mm}
+        \item \textsc{Retrieve} pays sub-query (none at the first step) + search + tentative answer; \textsc{Answer}$(m)$ pays one call of tier $m$; the root's tentative answer is paid once at the start.
+        \item Unit $\cref$ = one top-3 retrieval + one answer by the middle tier.
+        \item Budgets: training $B_0\sim\mathcal{U}[0.5,12]\,\cref$ (one policy for all budgets); test $\{0.5,1,2,4,8,12\}\,\cref$.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}\small
+      \textbf{Action mask} (keeps spending within $B_0$)
+      \[\textsc{Retrieve}(K):\ \hat c_{\mathrm{ret}}(K,d)+\hat c_{\mathrm{ans}}(S,d{+}1)\le B_t\]
+      \[\textsc{Answer}(m):\ \hat c_{\mathrm{ans}}(m,d)\le B_t\]
+      \begin{itemize}\setlength{\itemsep}{1mm}
+        \item $\hat c$ = 95th-percentile cost of the action at depth $d$; \textsc{Retrieve} also needs $d<3$.
+        \item Masked actions get probability exactly 0; \textsc{Answer}$(S)$ is the fallback.
+        \item $\hat c$ is an estimate, so a rare episode can still overspend.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Proposed Methodology -- Joint Controller Network}
+  \centering
+  \begin{tikzpicture}[node distance=3mm and 4mm]
+    \node[box=dyellow,minimum height=2.4cm,minimum width=1.0cm] (in) {$o_t$\\84};
+    \node[box=dpurple,minimum height=2.4cm,minimum width=2.3cm,right=of in] (tr)
+      {\textbf{Shared trunk}\\[1mm]Linear 84$\to$256\\LayerNorm, ReLU\\[1mm]Linear 256$\to$256\\LayerNorm, ReLU};
+    \node[sbox=dblue,minimum width=2.4cm,right=8mm of tr,yshift=12mm] (h1) {Stop head: retrieve / answer};
+    \node[sbox=dblue,minimum width=2.4cm,below=1.5mm of h1] (h2) {Top-$K$ head: 3 / 5};
+    \node[sbox=dblue,minimum width=2.4cm,below=1.5mm of h2] (h3) {Tier head: S / M / L};
+    \node[sbox=dgray,minimum width=2.4cm,below=3mm of h3] (h4) {Reward value $V_r$};
+    \node[sbox=dgray,minimum width=2.4cm,below=1.5mm of h4] (h5) {Cost value $V_c$};
+    \node[box=dorange,right=6mm of h2,minimum width=1.8cm] (cb) {Combine\\5 log-probs};
+    \node[box=dorange,right=of cb,minimum width=1.6cm] (mk) {Mask\\($-\infty$ if\\not allowed)};
+    \node[box=dgreen,right=of mk,minimum width=1.5cm] (out) {$\pi_\theta(a\mid o_t)$\\5 actions};
+    \draw[arr] (in) -- (tr);
+    \foreach \h in {h1,h2,h3,h4,h5} \draw[arr] (tr.east) -- (\h.west);
+    \foreach \h in {h1,h2,h3} \draw[arr] (\h.east) -- (cb.west);
+    \draw[arr] (cb) -- (mk); \draw[arr] (mk) -- (out);
+    \node[lbl,right=2mm of h5,align=left] {critics for PPO-Lagrangian};
+  \end{tikzpicture}
+  \vspace{1mm}
+  \small
+  \begin{itemize}\setlength{\itemsep}{0.8mm}
+    \item \textbf{Input} $o_t$: query embedding (64) + complexity (4) + evidence quality (6) + answer confidence (3) + progress (5) + budget (2).
+    \item $\log\pi(\textsc{Retrieve}(K))=\log P(\text{retrieve})+\log P(K)$; \ $\log\pi(\textsc{Answer}(m))=\log P(\text{answer})+\log P(m)$; then mask and renormalise.
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------- 17-23. implementation (7)
+\section{Implementation}
+\begin{frame}[label=impl]{Implementation -- Roadmap}
+  \small The work is organised in 17 stages, each with its own code, tests, report and a ``done-when'' check.\par\vspace{2mm}
+  \centering
+  \begin{tikzpicture}[st/.style={rounded corners=2pt,minimum width=1.38cm,minimum height=1.0cm,align=center,
+                       font=\sffamily\tiny,inner sep=1pt}]
+    \foreach \i/\t [count=\k from 0] in {0/Environment,1/Data \&\\splits,2/Retrieval\\cache,3/Serving \&\\scoring,4/Pilot \&\\tier gate,
+                                         5/Cost model\\\& budgets,6/Outcome\\cache}{
+      \node[st,draw=dgreen,fill=cgreen,very thick] (s\i) at (\k*1.55,0) {\textbf{Stage \i}\\\t};}
+    \foreach \i/\t [count=\k from 0] in {7/Simulator\\\& oracle,8/Features,9/Controller\\network,10/Behaviour\\cloning,
+                                         11/PPO-\\Lagrangian,12/Live fine-\\tuning,13/Baselines,14/Evaluation\\runs,15/Statistics\\\& figures,16/Release \&\\thesis}{
+      \node[st,draw=dgray,fill=cgray] (s\i) at (\k*1.45-2.0,-1.65) {\textbf{Stage \i}\\\t};}
+    \foreach \a/\b in {0/1,1/2,2/3,3/4,4/5,5/6,7/8,8/9,9/10,10/11,11/12,12/13,13/14,14/15,15/16} \draw[arr] (s\a) -- (s\b);
+    \draw[arr] (s6.south) -- ++(0,-0.25) -| (s7.north);
+    \node[st,draw=dgreen,fill=cgreen,very thick,minimum width=1.0cm,minimum height=0.45cm] at (2.0,-2.85) {};
+    \node[font=\sffamily\scriptsize,anchor=west] at (2.6,-2.85) {completed (this presentation)};
+    \node[st,draw=dgray,fill=cgray,minimum width=1.0cm,minimum height=0.45cm] at (7.0,-2.85) {};
+    \node[font=\sffamily\scriptsize,anchor=west] at (7.6,-2.85) {\hyperlink{future}{future work}};
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Implementation -- Stage 0: Experimental Setup}
+  \small
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\linewidth}{|p{2.0cm}|Y|Y|}
+    \hline\rowcolor{hdr} & \textbf{Workstation} & \textbf{Kaggle}\\\hline
+    Hardware & Quadro P4000 8 GB, 64 GB RAM & 2 $\times$ Tesla T4 16 GB (30 h / week quota)\\\hline
+    Role & data, E5 retrieval, cost model, scoring & every LLM call (vLLM, float16, greedy)\\\hline
+  \end{tabularx}
+  \vspace{3mm}
+  \begin{itemize}\setlength{\itemsep}{1.5mm}
+    \item \textbf{Model tiers} (Qwen2.5-Instruct, sized for two T4s): S = 0.5B, M = 3B, L = 7B, plus a 1.5B helper for sub-queries and tentative answers.
+    \item \textbf{Workflow}: the workstation writes job files, Kaggle runs them and returns outputs; multi-step work runs in rounds, one per retrieval depth.
+    \item Reused code pinned at fixed commits: Search-R1, FlashRAG, Adaptive-RAG, RouteLLM, AutoSearch.
+    \item Smoke test passed: 1.5B, 3B and 7B each answer ``What is the capital of France?'' correctly and identically twice.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Implementation -- Stages 1--2: Data and Retrieval}
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \textbf{Stage 1 -- Frozen splits} (FlashRAG, seed 42)\par\vspace{1.5mm}
+      \small\renewcommand{\arraystretch}{1.12}
+      \begin{tabularx}{\linewidth}{|Y|r|}
+        \hline\rowcolor{hdr}\textbf{Split} & \textbf{Questions}\\\hline
+        Training pool (NQ + HotpotQA) & 5,000\\\hline
+        Validation / live fine-tuning & 500 / 500\\\hline
+        Test: 7 datasets (500 each, Bamboogle 125) & 3,125\\\hline
+        \textbf{Total} & \textbf{9,125}\\\hline
+      \end{tabularx}\par\vspace{1mm}
+      {\footnotesize Disjoint, frozen in git; 5 test sets are unseen domains.}
+    \end{column}
+    \begin{column}{0.50\textwidth}\small
+      \textbf{Stage 2 -- Retrieval}
+      \begin{itemize}\setlength{\itemsep}{1.2mm}
+        \item Same retriever as Search-R1: \textbf{E5-base-v2} over Wikipedia 2018 (21M passages).
+        \item Exact search on CPU (index streamed from disk), results memoised.
+        \item Answer found in top-3 passages: NQ 71.8\%, HotpotQA 38.0\%, MuSiQue 14.6\%.
+        \item One search is not enough for multi-hop questions $\Rightarrow$ adaptive multi-step retrieval matters.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Implementation -- Stages 3--4: Models, Pilot and Tier Gate}
+  \begin{columns}[c]
+    \begin{column}{0.54\textwidth}
+      \centering\footnotesize\renewcommand{\arraystretch}{1.12}
+      Pilot on 500 validation questions, F1 (\%)\par\vspace{1mm}
+      \begin{tabular}{|l|r|r|r|}
+        \hline\rowcolor{hdr}\textbf{Model} & \textbf{no retrieval} & \textbf{1 step} & \textbf{3 steps}\\\hline
+        0.5B (S) & 10.0 & 35.8 & 33.2\\
+        1.5B     & 18.7 & 45.0 & 48.1\\
+        3B (M)   & 23.0 & 47.2 & 50.8\\
+        7B (L)   & 28.7 & 50.6 & 54.4\\\hline
+      \end{tabular}\par\vspace{2mm}
+      \begin{tabular}{|l|r|r|c|}
+        \hline\rowcolor{hdr}\textbf{Tier gate} & $\mathbf{M-S}$ & $\mathbf{L-M}$ & \textbf{Result}\\\hline
+        S = 1.5B & +2.1 & +3.5 & \textcolor{dorange}{\textbf{fail}}\\
+        S = 0.5B & +11.4 & +3.5 & \textcolor{dgreen}{\textbf{pass}}\\\hline
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.44\textwidth}\small
+      \begin{itemize}\setlength{\itemsep}{1.3mm}
+        \item \textbf{Stage 3}: four prompts (answer, closed-book, tentative, sub-query), token counts logged, EM/F1 reused; 99.5--100\% deterministic.
+        \item \textbf{Stage 4 gate}: tiers must differ by $\ge$3 F1 points, else routing is pointless $\Rightarrow$ final S = 0.5B.
+        \item Extra steps help 3B/7B but not 0.5B: \textbf{depth and tier interact}.
+        \item Projected cache: 48.1 GPU-h = 29.2 h of Kaggle time on two T4s --- fits the 30 h weekly quota.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Implementation -- Stage 5: Cost Model}
+  \small No provider lists all three Qwen2.5 sizes, so prices are \textbf{measured}: GPU-seconds per token on a T4, priced at \$0.35 per GPU-hour.\par\vspace{2mm}
+  \centering\footnotesize\renewcommand{\arraystretch}{1.12}
+  \begin{tabular}{|l|r|r|}
+    \hline\rowcolor{hdr}\textbf{Model} & \textbf{USD / 1M input tokens} & \textbf{USD / 1M output tokens}\\\hline
+    Qwen2.5-0.5B (S)      & 0.0036 & 0.1181\\
+    Qwen2.5-1.5B (helper) & 0.0105 & 0.2386\\
+    Qwen2.5-3B (M)        & 0.0182 & 0.3488\\
+    Qwen2.5-7B (L)        & 0.0437 & 1.4878\\\hline
+  \end{tabular}\par\vspace{2.5mm}
+  \raggedright\small
+  \begin{itemize}\setlength{\itemsep}{1.2mm}
+    \item One E5 search = 24.69 $\mu$USD; one top-3 \textsc{Retrieve} step from the root = 35.23 $\mu$USD; \ $\cref$ = \textbf{45.68 $\mu$USD}.
+    \item Budget grid checked: $0.5\,\cref$ allows no retrieval at all, $12\,\cref$ covers the most expensive path (5.8 $\cref$ on average).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Implementation -- Stage 6: Outcome Cache}
+  \begin{columns}[c]
+    \begin{column}{0.53\textwidth}
+      \centering\footnotesize\renewcommand{\arraystretch}{1.12}
+      Validation, mean F1 (\%) by retrieval depth\par\vspace{1mm}
+      \begin{tabular}{|l|r|r|r|r|r|}
+        \hline\rowcolor{hdr}\textbf{Tier} & $\mathbf{d{=}0}$ & $\mathbf{d{=}1}$ & $\mathbf{d{=}2}$ & $\mathbf{d{=}3}$ & \textbf{Best}\\\hline
+        S (0.5B) & 10.0 & 36.0 & 31.8 & 30.6 & 50.5\\
+        M (3B)   & 23.0 & 47.6 & 49.4 & 49.9 & 63.4\\
+        L (7B)   & 28.7 & 51.2 & 53.4 & 55.8 & 66.8\\\hline
+        \multicolumn{5}{|l|}{\textbf{Best node and tier per question (oracle)}} & \textbf{74.8}\\\hline
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.45\textwidth}\small
+      \begin{itemize}\setlength{\itemsep}{1.3mm}
+        \item \textbf{388,125 rows} (8,625 questions $\times$ 15 nodes $\times$ 3 tiers), built in 3 Kaggle rounds, 40.9 GPU-h.
+        \item Complete for every question; matches the pilot (11 of 12 cells within noise).
+        \item Best fixed path (3-3-5 with L): 57.1 F1; choosing per question: 74.8 $\Rightarrow$ \textbf{large headroom} for the controller.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Implementation -- Summary of Stages 0--6}
+  \small\renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\linewidth}{|c|p{3.2cm}|Y|c|}
+    \hline\rowcolor{hdr}\textbf{Stage} & \textbf{Task} & \textbf{Key output} & \textbf{Status}\\\hline
+    0 & Environment setup & Workstation + Kaggle environments, pinned repos, smoke tests & \textcolor{dgreen}{\textbf{done}}\\\hline
+    1 & Data and splits & 9,125 questions, 10 frozen disjoint splits & \textcolor{dgreen}{\textbf{done}}\\\hline
+    2 & Retrieval & Exact E5 search over 21M passages, memoised & \textcolor{dgreen}{\textbf{done}}\\\hline
+    3 & Serving and scoring & 4 prompts, logged calls, reused EM/F1 & \textcolor{dgreen}{\textbf{done}}\\\hline
+    4 & Pilot and tier gate & Tiers 0.5B / 3B / 7B; 48.1 GPU-h projection & \textcolor{dgreen}{\textbf{done}}\\\hline
+    5 & Cost model & Measured T4 prices, $\cref=45.68\ \mu$USD, budget grid & \textcolor{dgreen}{\textbf{done}}\\\hline
+    6 & Outcome cache & 388,125 rows; oracle 74.8 vs best fixed 57.1 F1 & \textcolor{dgreen}{\textbf{done}}\\\hline
+  \end{tabularx}
+\end{frame}
+
+% ---------------------------------------------------------------- 24-25. conclusion, future work
+\section{Conclusion}
+\begin{frame}[label=conclusion]{Conclusion}
+  \vfill
+  \begin{itemize}\setlength{\itemsep}{2mm}
+    \item Formulated joint retrieval and LLM routing as a \textbf{budget-constrained POMDP}: five actions, a hard budget through action masking and a soft spend limit through a Lagrangian.
+    \item Designed a \textbf{single controller} that decides when to stop, how much to retrieve and which model answers, conditioned on the budget.
+    \item Built the complete data side on modest hardware: frozen splits, exact E5 retrieval, three model tiers, a measured cost model and an
+          \textbf{outcome cache of 388,125 real outcomes}.
+    \item The results so far confirm the premise: the tiers differ, depth and tier interact, and choosing per question could raise validation F1 from 57.1 to 74.8 ---
+          room that only a \textbf{joint} controller can use.
+  \end{itemize}
+  \vfill
+\end{frame}
+
+\section{Future Work}
+\begin{frame}[label=future]{Future Work}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{itemize}\setlength{\itemsep}{1.2mm}
+        \item \textbf{Stage 7 -- Simulator and oracle}, with a faithfulness check against live runs.
+        \item \textbf{Stage 8 -- Features}: the 84-number observation.
+        \item \textbf{Stage 9 -- Controller network} with action masking.
+        \item \textbf{Stage 10 -- Behaviour cloning} warm start.
+        \item \textbf{Stage 11 -- PPO-Lagrangian} training.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{itemize}\setlength{\itemsep}{1.2mm}
+        \item \textbf{Stage 12 -- Live fine-tuning} on held-out questions.
+        \item \textbf{Stage 13 -- Baselines} B1--B14.
+        \item \textbf{Stage 14 -- Evaluation} on 7 test sets, 6 budgets, 5 seeds.
+        \item \textbf{Stage 15 -- Statistics}, F1--cost curves.
+        \item \textbf{Stage 16 -- Release} and thesis writing.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 26-28. references
+\section{References}
+\newcommand{\refitem}[5]{\item[{[#1]}] #2, \textit{#3}, #4.\\ {\ttfamily #5}\vspace{1.4mm}}
+\begin{frame}[label=refs]{References -- I}
+  \scriptsize
+  \begin{itemize}\setlength{\itemsep}{0pt}
+    \refitem{1}{S. Jeong, J. Baek, S. Cho, S. J. Hwang, and J. C. Park}{Adaptive-RAG: Learning to Adapt Retrieval-Augmented Large Language Models through Question Complexity}{NAACL 2024, pp.\ 7036--7050}{https://aclanthology.org/2024.naacl-long.389/}
+    \refitem{2}{A. Asai, Z. Wu, Y. Wang, A. Sil, and H. Hajishirzi}{Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection}{ICLR 2024}{https://arxiv.org/abs/2310.11511}
+    \refitem{3}{L. Chen, M. Zaharia, and J. Zou}{FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance}{TMLR 2024}{https://arxiv.org/abs/2305.05176}
+    \refitem{4}{I. Ong, A. Almahairi, V. Wu, W.-L. Chiang, T. Wu, J. E. Gonzalez, M. W. Kadous, and I. Stoica}{RouteLLM: Learning to Route LLMs with Preference Data}{ICLR 2025}{https://arxiv.org/abs/2406.18665}
+    \refitem{5}{J. Sun, W. Chong, S. Tu, Q. Zhang, Y. Zhang, J. Chai, X. Wang, W. Lin, G. Yin, and D. Zhao}{AutoSearch: Adaptive Search Depth for Efficient Agentic RAG via Reinforcement Learning}{Findings of ACL 2026, pp.\ 28059--28079}{https://aclanthology.org/2026.findings-acl.1399/}
+    \refitem{6}{J. Liu, Z. Chen, S. Qiao, M. Ju, D. Zhang, B. Han, S. Yu, X. Shu, J. Wu, D. Wen, X. Cao, G. Liu, and Z. Yang}{A2RAG: Adaptive Agentic Graph Retrieval for Cost-Aware and Reliable Reasoning}{IEEE ICDE Workshops 2026, pp.\ 187--196}{https://doi.org/10.1109/ICDEW71238.2026.00024}
+    \refitem{7}{Y. Guo, M. Su, S. Guan, Z. Sun, X. Jin, J. Guo, and X. Cheng}{RouteRAG: Efficient Retrieval-Augmented Generation from Text and Graph via Reinforcement Learning}{Findings of ACL 2026, pp.\ 30042--30059}{https://aclanthology.org/2026.findings-acl.1502/}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{References -- II}
+  \scriptsize
+  \begin{itemize}\setlength{\itemsep}{0pt}
+    \refitem{8}{J. Fang, Z. Meng, and C. Macdonald}{SPARKLE: A Structured and Plug-and-play Agentic Retrieval Policy for Adaptive RAG Models}{ACL 2026, pp.\ 38699--38719}{https://aclanthology.org/2026.acl-long.1793/}
+    \refitem{9}{A. Singh, A. Ehtesham, S. Kumar, T. T. Khoei, and A. V. Vasilakos}{Agentic Retrieval-Augmented Generation: A Survey on Agentic RAG}{arXiv, 2025--2026}{https://arxiv.org/abs/2501.09136}
+    \refitem{10}{P. Lewis, E. Perez, A. Piktus, F. Petroni, V. Karpukhin, N. Goyal, H. K\"uttler, M. Lewis, W.-t. Yih, T. Rockt\"aschel, S. Riedel, and D. Kiela}{Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks}{NeurIPS 2020}{https://arxiv.org/abs/2005.11401}
+    \refitem{11}{B. Jin, H. Zeng, Z. Yue, J. Yoon, S. Arik, D. Wang, H. Zamani, and J. Han}{Search-R1: Training LLMs to Reason and Leverage Search Engines with Reinforcement Learning}{arXiv, 2025}{https://arxiv.org/abs/2503.09516}
+    \refitem{12}{J. Jin, Y. Zhu, X. Yang, C. Zhang, and Z. Dou}{FlashRAG: A Modular Toolkit for Efficient Retrieval-Augmented Generation Research}{arXiv, 2024}{https://arxiv.org/abs/2405.13576}
+    \refitem{13}{L. Wang, N. Yang, X. Huang, B. Jiao, L. Yang, D. Jiang, R. Majumder, and F. Wei}{Text Embeddings by Weakly-Supervised Contrastive Pre-training (E5)}{arXiv, 2022}{https://arxiv.org/abs/2212.03533}
+    \refitem{14}{Qwen Team}{Qwen2.5 Technical Report}{arXiv, 2024}{https://arxiv.org/abs/2412.15115}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{References -- III}
+  \scriptsize
+  \begin{itemize}\setlength{\itemsep}{0pt}
+    \refitem{15}{W. Kwon, Z. Li, S. Zhuang, Y. Sheng, L. Zheng, C. H. Yu, J. E. Gonzalez, H. Zhang, and I. Stoica}{Efficient Memory Management for Large Language Model Serving with PagedAttention (vLLM)}{SOSP 2023}{https://arxiv.org/abs/2309.06180}
+    \refitem{16}{J. Ji, J. Zhou, B. Zhang, J. Dai, X. Pan, R. Sun, W. Huang, Y. Geng, M. Liu, and Y. Yang}{OmniSafe: An Infrastructure for Accelerating Safe Reinforcement Learning Research}{JMLR 2024}{https://arxiv.org/abs/2305.09304}
+    \refitem{17}{J. Schulman, F. Wolski, P. Dhariwal, A. Radford, and O. Klimov}{Proximal Policy Optimization Algorithms}{arXiv, 2017}{https://arxiv.org/abs/1707.06347}
+    \refitem{18}{A. Ray, J. Achiam, and D. Amodei}{Benchmarking Safe Exploration in Deep Reinforcement Learning}{OpenAI technical report, 2019}{https://cdn.openai.com/safexp-short.pdf}
+    \refitem{19}{T. Kwiatkowski, J. Palomaki, O. Redfield, M. Collins, A. Parikh, et al.}{Natural Questions: A Benchmark for Question Answering Research}{TACL 2019}{https://aclanthology.org/Q19-1026/}
+    \refitem{20}{Z. Yang, P. Qi, S. Zhang, Y. Bengio, W. W. Cohen, R. Salakhutdinov, and C. D. Manning}{HotpotQA: A Dataset for Diverse, Explainable Multi-hop Question Answering}{EMNLP 2018}{https://aclanthology.org/D18-1259/}
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------- 29. thank you
+\begin{frame}[c]
+  \centering
+  {\Huge\bfseries Thank You!}\par\vspace{4mm}
+  {\large Questions?}
+\end{frame}
+
+\end{document}
