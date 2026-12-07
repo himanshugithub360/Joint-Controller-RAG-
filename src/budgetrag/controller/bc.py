@@ -219,13 +219,15 @@ def action_accuracy(net: ControllerNet, data: BCData, device="cpu", batch: int =
 
 def train(train: BCData, seed: int, *, lr: float = 3e-4, batch: int = 1024, epochs: int = 20, clip: float = 1.0,
           weight_decay: float = 0.0, dropout: float = 0.0, set_loss: str = "any", patience: int | None = None, validate=None, device="cpu", log=print,
-          obs_dim: int | None = None) -> tuple[ControllerNet, list[dict], int]:
+          obs_dim: int | None = None, net_fn=None) -> tuple[ControllerNet, list[dict], int]:
     """validate(net) -> dict with "auc" (and anything else to log), run after every epoch; training stops
     early after `patience` epochs without a better validation AUC (None = run every epoch).
+    net_fn(obs_dim, dropout) builds another network with ControllerNet's interface (Stage 14 variants).
     Returns (net with the best-AUC epoch's weights, per-epoch history, best epoch)."""
     torch.manual_seed(seed)
     np.random.seed(seed)
-    net = ControllerNet(obs_dim=obs_dim or train.obs.shape[1], dropout=dropout).to(device)
+    make = net_fn or (lambda d, p: ControllerNet(obs_dim=d, dropout=p))
+    net = make(obs_dim or train.obs.shape[1], dropout).to(device)
     opt = torch.optim.AdamW(net.parameters(), lr=lr, weight_decay=weight_decay)
     X = torch.as_tensor(train.obs, device=device)
     M = torch.as_tensor(train.mask, device=device)
