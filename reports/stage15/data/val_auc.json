@@ -1,0 +1,14 @@
+{
+ "E4 no budget": 0.4174531369115629,
+ "E4 no query": 0.4480006006338762,
+ "E4 no complexity": 0.4344822511382537,
+ "E4 no evidence": 0.4367279576792882,
+ "E4 no confidence": 0.4336430580115288,
+ "E4 no progress": 0.43359505003474286,
+ "E4 separate trunk": 0.43614677792148626,
+ "E4 no mask": 0.4590848795743508,
+ "E4 behaviour cloning only (no Stage 11-12)": 0.43565474706186286,
+ "E4 PPO-Lagrangian, Stage 11 (no Stage 12)": 0.4342636921208551,
+ "E4 fixed penalty": 0.4329895640429157,
+ "E4 scratch": 0.4267318756212884
+}

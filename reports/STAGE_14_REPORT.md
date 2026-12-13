@@ -10,7 +10,7 @@ Freeze: code, configs and prompts hashed at 2026-12-07 22:10:20 (git b40e180, sh
 - **E5, generalisation:** ours drops 0.040 AUC from the two training datasets to the five unseen ones, B5 confidence stop drops 0.052; ours trails it by 0.020 in-domain and 0.008 on unseen sets, so the gap is not specific to new domains.
 - **E2, one policy for all budgets:** against six policies each trained at one budget, the single budget-conditioned policy is -0.015 F1 on average (-0.030 to -0.005 across budgets); outside the training range it keeps working (F1 0.202 at 0.35 and 0.415 at 16 x c_ref, against 0.244 and 0.417 at the range ends).
 - **E3, spend by difficulty: not supported.** At 4 x c_ref our controller searches 2.00, 2.01, 2.00 times on 2-, 3- and 4-hop MuSiQue questions and 1.95, 2.00, 1.98 times on Adaptive-RAG classes A, B, C: its depth follows the budget, not the question.
-- **E4, ablations:** the largest loss is with no budget input (-0.012 AUC); the largest gain with no query embedding (+0.017, mean AUC 0.364 against 0.359 for B5 confidence stop). 7 of 10 variants are within 0.005 of the full controller.
+- **E4, ablations:** the largest loss is with no budget input (-0.012 AUC); the largest gain with no query embedding (+0.017, mean AUC 0.364 against 0.359 for B5 confidence stop). 9 of 12 variants are within 0.005 of the full controller.
 - **Efficiency:** per question our controller uses 3,115 input tokens, 4.2 calls and 0.96 s (P95 2.26 s) for F1 0.365; B5 confidence stop uses 3,770, 4.1 and 1.06 s for 0.376. Ours over-searches on 17% of questions (oracle 1%).
 
 ## E1: does joint control win at matched cost?
@@ -57,17 +57,17 @@ F1 at each test budget, mean of the seven test sets (mean cost in c_ref in brack
 | B10 ours, depth fixed to 1 with K = 5 | 0.249 (0.28) | 0.261 (0.30) | 0.373 (1.42) | 0.415 (1.89) | 0.415 (1.89) | 0.415 (1.89) |
 | B11 random at matched cost | 0.186 (0.18) | 0.199 (0.34) | 0.328 (1.14) | 0.288 (2.85) | 0.360 (4.29) | 0.362 (4.43) |
 
-B12 Search-R1 (released checkpoints, no budget input) was run on NQ, HotpotQA test (Stage 13); the comparison on those sets:
+B12 Search-R1 (released checkpoints, no budget input; Stage 13 for NQ and HotpotQA, five Kaggle rounds in this stage for the other sets) on 7 test sets. "As run" keeps every answer whatever it cost; "hard budget" scores an answer over the budget 0:
 
 | Method | AUC (as run) | AUC (hard budget) | F1 unconstrained | Cost (c_ref) | Searches |
 |---|---|---|---|---|---|
-| B12 Search-R1 3B GRPO | 0.414 | 0.268 | 0.414 | 1.99 | 0.99 |
-| B12 Search-R1 3B PPO | 0.394 | 0.270 | 0.394 | 1.34 | 0.92 |
-| B12 Search-R1 7B GRPO | 0.516 | 0.087 | 0.516 | 8.96 | 1.54 |
-| B12 Search-R1 7B PPO | 0.554 | 0.084 | 0.554 | 10.26 | 2.40 |
-| B5 confidence stop (chosen per budget) | 0.396 | 0.395 | - | - | - |
-| Oracle | 0.602 | 0.602 | - | - | - |
-| Ours (Stage 12 final) | 0.376 | 0.376 | - | - | - |
+| B12 Search-R1 3B GRPO | 0.361 | 0.234 | 0.377 | 2.12 | 1.00 |
+| B12 Search-R1 3B PPO | 0.358 | 0.247 | 0.380 | 1.35 | 0.93 |
+| B12 Search-R1 7B GRPO | 0.498 | 0.081 | 0.493 | 9.84 | 1.69 |
+| B12 Search-R1 7B PPO | 0.506 | 0.082 | 0.499 | 10.88 | 2.53 |
+| B5 confidence stop (chosen per budget) | 0.359 | 0.358 | - | - | - |
+| Oracle | 0.556 | 0.556 | - | - | - |
+| Ours (Stage 12 final) | 0.347 | 0.347 | - | - | - |
 
 ## E5: does it generalise beyond the training datasets?
 
@@ -162,8 +162,8 @@ Each variant is retrained with the Stage 10 recipe (five seeds, chosen on valida
 | no action mask (budget learned from the inputs only) | 0.353 ± 0.002 | +0.006 | 0.348 | 1.9% |
 | no PPO and no live fine-tuning (Stage 10 BC) | 0.345 ± 0.003 | -0.002 | 0.345 | 0.3% |
 | no live fine-tuning (Stage 11) | 0.346 ± 0.003 | -0.001 | 0.346 | 0.3% |
-| PPO with a fixed cost penalty (lambda held at 0.1) instead of the Lagrangian | not run | - | - | - |
-| PPO-Lagrangian from a random network (no behaviour-cloning warm start) | not run | - | - | - |
+| PPO with a fixed cost penalty (lambda held at 0.1) instead of the Lagrangian | 0.347 ± 0.002 | -0.000 | 0.347 | 0.3% |
+| PPO-Lagrangian from a random network (no behaviour-cloning warm start) | 0.347 ± 0.003 | +0.000 | 0.347 | 0.2% |
 
 ## E6: is it robust to the price table?
 
@@ -208,7 +208,7 @@ Per question, averaged over the six test budgets, the seven test sets and the se
 
 ## Routing: PGR, APGR and CPT
 
-Weak and strong reference: our controller with the tier fixed to S and to L (B9). PGR per budget, APGR = mean, CPT = L share at the smallest budget reaching 50% / 80% of the gap. B12 is left out: it was run on two of the seven test sets and takes no budget.
+Weak and strong reference: our controller with the tier fixed to S and to L (B9). PGR per budget, APGR = mean, CPT = L share at the smallest budget reaching 50% / 80% of the gap. B12 is left out: it takes no budget, so its tier share does not change with the budget.
 
 | method | APGR | PGR@0.5 | PGR@1 | PGR@2 | PGR@4 | PGR@8 | PGR@12 | CPT(50%) | CPT(80%) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -234,10 +234,10 @@ Weak and strong reference: our controller with the tier fixed to S and to L (B9)
 
 ## Done-when check
 
-- E1 all methods on all test sets and budgets: **yes, except B12 Search-R1 (2 of 7 test sets)**
+- E1 all methods on all test sets and budgets: **yes**
 - E2 per-budget policies and out-of-range budgets: **yes**
 - E3 depth and tier by difficulty: **yes**
-- E4 ablations: **partly (PPO variants pending)**
+- E4 ablations: **yes**
 - E5 in-domain vs unseen: **yes**
 - E6 robustness: **prices yes; BM25 and 72B not run (lite profile)**
 - E7 traces: **yes**

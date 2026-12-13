@@ -110,7 +110,12 @@
  },
  "b12_datasets": [
   "nq",
-  "hotpotqa"
+  "hotpotqa",
+  "triviaqa",
+  "popqa",
+  "2wikimultihopqa",
+  "musique",
+  "bamboogle"
  ],
  "e4": {
   "E4 PPO-Lagrangian, Stage 11 (no Stage 12)": {
@@ -120,6 +125,10 @@
   "E4 behaviour cloning only (no Stage 11-12)": {
    "auc": 0.3449713867673191,
    "auc_hard": 0.34459915312646194
+  },
+  "E4 fixed penalty": {
+   "auc": 0.34698373746723643,
+   "auc_hard": 0.34656786113164806
   },
   "E4 no budget": {
    "auc": 0.33500945369325175,
@@ -148,6 +157,10 @@
   "E4 no query": {
    "auc": 0.3643632790577712,
    "auc_hard": 0.3639403432720389
+  },
+  "E4 scratch": {
+   "auc": 0.3474003370567287,
+   "auc_hard": 0.34710282528486214
   },
   "E4 separate trunk": {
    "auc": 0.3443576548813544,

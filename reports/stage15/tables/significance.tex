@@ -1,0 +1,16 @@
+\begin{table*}[t]
+\centering
+\caption{Paired bootstrap over questions (10,000 resamples): difference in per-question test AUC. $^{*}$Holm-adjusted $p<0.05$ across the seven test sets.}
+\label{tab:significance}
+\small
+\begin{tabular}{lccccccc}
+\toprule
+Comparison & NQ & HotpotQA & TriviaQA & PopQA & 2Wiki & MuSiQue & Bamboogle \\
+\midrule
+Ours vs B8 B4 depth + B6 tier & -0.025$^{*}$ & -0.015$^{*}$ & -0.011 & +0.015$^{*}$ & -0.023 & +0.002 & -0.018 \\
+Ours vs B9 ours, tier L & -0.027$^{*}$ & -0.020$^{*}$ & -0.025$^{*}$ & +0.000 & -0.019$^{*}$ & -0.010$^{*}$ & -0.033$^{*}$ \\
+Ours vs B5 confidence stop & -0.020$^{*}$ & -0.020$^{*}$ & -0.007 & -0.003 & -0.020$^{*}$ & +0.006 & -0.019 \\
+Ours w/o query emb. vs B5 confidence stop & -0.002 & -0.002 & +0.012$^{*}$ & +0.005 & -0.001 & +0.016$^{*}$ & +0.012 \\
+\bottomrule
+\end{tabular}
+\end{table*}

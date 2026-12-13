@@ -1,0 +1,407 @@
+{
+ "best_baseline": "B5 confidence stop (chosen per budget)",
+ "main": {
+  "Oracle": {
+   "mean": 0.5561363658886811,
+   "ci": 0.0
+  },
+  "Ours (Stage 12 final)": {
+   "mean": 0.3471350416167896,
+   "ci": 0.003528630591513063
+  },
+  "E4 no query": {
+   "mean": 0.36436327905777116,
+   "ci": 0.0007303298535965078
+  },
+  "B1 no retrieval (chosen per budget)": {
+   "mean": 0.2601344527283334,
+   "ci": 0.0
+  },
+  "B2 single-step (chosen per budget)": {
+   "mean": 0.35677602678670767,
+   "ci": 0.0
+  },
+  "B3 fixed 3-step (chosen per budget)": {
+   "mean": 0.3493102668710118,
+   "ci": 0.0
+  },
+  "B4 Adaptive-RAG classifier depth (chosen per budget)": {
+   "mean": 0.35790462308891374,
+   "ci": 0.0
+  },
+  "B5 confidence stop (chosen per budget)": {
+   "mean": 0.3588153075076511,
+   "ci": 0.0
+  },
+  "B6 RouteLLM mf tier router (chosen per budget)": {
+   "mean": 0.35398106912607724,
+   "ci": 0.0
+  },
+  "B7 FrugalGPT cascade (chosen per budget)": {
+   "mean": 0.34449183065925304,
+   "ci": 0.0
+  },
+  "B8 classifier depth + RouteLLM tier (chosen per budget)": {
+   "mean": 0.35790462308891374,
+   "ci": 0.0
+  },
+  "B9 ours, tier fixed to S": {
+   "mean": 0.22044468348153806,
+   "ci": 0.0014134017964082437
+  },
+  "B9 ours, tier fixed to M": {
+   "mean": 0.31862692213236443,
+   "ci": 0.002091170964339711
+  },
+  "B9 ours, tier fixed to L": {
+   "mean": 0.36622471584445315,
+   "ci": 0.0024825751818193646
+  },
+  "B10 ours, depth fixed to 1 with K = 5": {
+   "mean": 0.35401536296240255,
+   "ci": 9.521495400387934e-05
+  },
+  "B11 random at matched cost": {
+   "mean": 0.2833210943048483,
+   "ci": 0.0042438211423070585
+  }
+ },
+ "significance_auc": [
+  {
+   "a": "Ours (Stage 12 final)",
+   "b": "B8 classifier depth + RouteLLM tier (chosen per budget)",
+   "metric": "AUC",
+   "dataset": "nq",
+   "diff": -0.025205291071082388,
+   "lo": -0.03917886941673959,
+   "hi": -0.011485290381144611,
+   "p": 0.0004,
+   "n": 500,
+   "p_holm": 0.0028
+  },
+  {
+   "a": "Ours (Stage 12 final)",
+   "b": "B8 classifier depth + RouteLLM tier (chosen per budget)",
+   "metric": "AUC",
+   "dataset": "hotpotqa",
+   "diff": -0.014883687843675717,
+   "lo": -0.025913291051830527,
+   "hi": -0.0038995880680340418,
+   "p": 0.0094,
+   "n": 500,
+   "p_holm": 0.047
+  },
+  {
+   "a": "Ours (Stage 12 final)",
+   "b": "B8 classifier depth + RouteLLM tier (chosen per budget)",
+   "metric": "AUC",
+   "dataset": "triviaqa",
+   "diff": -0.010813085196826012,
+   "lo": -0.02339553955020277,
+   "hi": 0.002076699955969738,
+   "p": 0.094,
+   "n": 500,
+   "p_holm": 0.28200000000000003
+  },
+  {
+   "a": "Ours (Stage 12 final)",
+   "b": "B8 classifier depth + RouteLLM tier (chosen per budget)",
+   "metric": "AUC",
+   "dataset": "popqa",
+   "diff": 0.014542599114031765,
+   "lo": 0.004427877561927717,
+   "hi": 0.02479997365687047,
+   "p": 0.0054,
+   "n": 500,
+   "p_holm": 0.0324
+  },
+  {
+   "a": "Ours (Stage 12 final)",
+   "b": "B8 classifier depth + RouteLLM tier (chosen per budget)",
+   "metric": "AUC",
+   "dataset": "2wikimultihopqa",
+   "diff": -0.0233696956339398,
+   "lo": -0.042529945503540896,
+   "hi": -0.003512263355084601,
+   "p": 0.0182,
+   "n": 500,
+   "p_holm": 0.0728
+  },
+  {
+   "a": "Ours (Stage 12 final)",
+   "b": "B8 classifier depth + RouteLLM tier (chosen per budget)",
+   "metric": "AUC",
+   "dataset": "musique",
+   "diff": 0.0024680205612846937,
+   "lo": -0.00486592593905887,
+   "hi": 0.009608814626163609,
+   "p": 0.5056,
+   "n": 500,
+   "p_holm": 0.5056
+  },
+  {
+   "a": "Ours (Stage 12 final)",
+   "b": "B8 classifier depth + RouteLLM tier (chosen per budget)",
+   "metric": "AUC",
+   "dataset": "bamboogle",
+   "diff": -0.01812593023466164,
+   "lo": -0.04107873751689254,
+   "hi": 0.0037471289350522433,
+   "p": 0.1106,
+   "n": 125,
+   "p_holm": 0.28200000000000003
+  },
+  {
+   "a": "Ours (Stage 12 final)",
+   "b": "B9 ours, tier fixed to L",
+   "metric": "AUC",
+   "dataset": "nq",
+   "diff": -0.02669319374570668,
+   "lo": -0.039455726553694025,
+   "hi": -0.014464051673821128,
+   "p": 0.0,
+   "n": 500,
+   "p_holm": 0.0
+  },
+  {
+   "a": "Ours (Stage 12 final)",
+   "b": "B9 ours, tier fixed to L",
+   "metric": "AUC",
+   "dataset": "hotpotqa",
+   "diff": -0.019927084888549825,
+   "lo": -0.030001342179651405,
+   "hi": -0.01024367496885128,
+   "p": 0.0,
+   "n": 500,
+   "p_holm": 0.0
+  },
+  {
+   "a": "Ours (Stage 12 final)",
+   "b": "B9 ours, tier fixed to L",
+   "metric": "AUC",
+   "dataset": "triviaqa",
+   "diff": -0.025123060173242815,
+   "lo": -0.03543176374497562,
+   "hi": -0.015328269507641733,
+   "p": 0.0,
+   "n": 500,
+   "p_holm": 0.0
+  },
+  {
+   "a": "Ours (Stage 12 final)",
+   "b": "B9 ours, tier fixed to L",
+   "metric": "AUC",
+   "dataset": "popqa",
+   "diff": 0.0001672497252148002,
+   "lo": -0.01004104997888485,
+   "hi": 0.010236818106158514,
+   "p": 0.9846,
+   "n": 500,
+   "p_holm": 0.9846
+  },
+  {
+   "a": "Ours (Stage 12 final)",
+   "b": "B9 ours, tier fixed to L",
+   "metric": "AUC",
+   "dataset": "2wikimultihopqa",
+   "diff": -0.018871696088868364,
+   "lo": -0.029500162980090124,
+   "hi": -0.00824676544123031,
+   "p": 0.0002,
+   "n": 500,
+   "p_holm": 0.0008
+  },
+  {
+   "a": "Ours (Stage 12 final)",
+   "b": "B9 ours, tier fixed to L",
+   "metric": "AUC",
+   "dataset": "musique",
+   "diff": -0.009815474713942347,
+   "lo": -0.017836379501118146,
+   "hi": -0.0021054558232313147,
+   "p": 0.014,
+   "n": 500,
+   "p_holm": 0.028
+  },
+  {
+   "a": "Ours (Stage 12 final)",
+   "b": "B9 ours, tier fixed to L",
+   "metric": "AUC",
+   "dataset": "bamboogle",
+   "diff": -0.033364459708549864,
+   "lo": -0.05984987299541342,
+   "hi": -0.009048979548687395,
+   "p": 0.0058,
+   "n": 125,
+   "p_holm": 0.0174
+  },
+  {
+   "a": "Ours (Stage 12 final)",
+   "b": "B5 confidence stop (chosen per budget)",
+   "metric": "AUC",
+   "dataset": "nq",
+   "diff": -0.020161482562708662,
+   "lo": -0.03191761852608891,
+   "hi": -0.00892245286328904,
+   "p": 0.0006,
+   "n": 500,
+   "p_holm": 0.0029999999999999996
+  },
+  {
+   "a": "Ours (Stage 12 final)",
+   "b": "B5 confidence stop (chosen per budget)",
+   "metric": "AUC",
+   "dataset": "hotpotqa",
+   "diff": -0.019578661638552246,
+   "lo": -0.030649928961452858,
+   "hi": -0.008740830043592784,
+   "p": 0.0004,
+   "n": 500,
+   "p_holm": 0.0028
+  },
+  {
+   "a": "Ours (Stage 12 final)",
+   "b": "B5 confidence stop (chosen per budget)",
+   "metric": "AUC",
+   "dataset": "triviaqa",
+   "diff": -0.0067468535932146394,
+   "lo": -0.015987805839004544,
+   "hi": 0.0026233029613122374,
+   "p": 0.1538,
+   "n": 500,
+   "p_holm": 0.3076
+  },
+  {
+   "a": "Ours (Stage 12 final)",
+   "b": "B5 confidence stop (chosen per budget)",
+   "metric": "AUC",
+   "dataset": "popqa",
+   "diff": -0.002697693625514457,
+   "lo": -0.011101686072911189,
+   "hi": 0.005641062705575684,
+   "p": 0.5296,
+   "n": 500,
+   "p_holm": 0.5296
+  },
+  {
+   "a": "Ours (Stage 12 final)",
+   "b": "B5 confidence stop (chosen per budget)",
+   "metric": "AUC",
+   "dataset": "2wikimultihopqa",
+   "diff": -0.020264772352785017,
+   "lo": -0.031887354531819324,
+   "hi": -0.0086541651255515,
+   "p": 0.0004,
+   "n": 500,
+   "p_holm": 0.0028
+  },
+  {
+   "a": "Ours (Stage 12 final)",
+   "b": "B5 confidence stop (chosen per budget)",
+   "metric": "AUC",
+   "dataset": "musique",
+   "diff": 0.006281530111291709,
+   "lo": -0.0007014205515359862,
+   "hi": 0.013390759095486348,
+   "p": 0.0794,
+   "n": 500,
+   "p_holm": 0.2382
+  },
+  {
+   "a": "Ours (Stage 12 final)",
+   "b": "B5 confidence stop (chosen per budget)",
+   "metric": "AUC",
+   "dataset": "bamboogle",
+   "diff": -0.018593927574547024,
+   "lo": -0.03815425362143222,
+   "hi": -0.001753481347760692,
+   "p": 0.0296,
+   "n": 125,
+   "p_holm": 0.1184
+  },
+  {
+   "a": "E4 no query",
+   "b": "B5 confidence stop (chosen per budget)",
+   "metric": "AUC",
+   "dataset": "nq",
+   "diff": -0.0019139566143239687,
+   "lo": -0.011267090074147999,
+   "hi": 0.007234391281440941,
+   "p": 0.6858,
+   "n": 500,
+   "p_holm": 1.0
+  },
+  {
+   "a": "E4 no query",
+   "b": "B5 confidence stop (chosen per budget)",
+   "metric": "AUC",
+   "dataset": "hotpotqa",
+   "diff": -0.002220576166246721,
+   "lo": -0.012199810751098238,
+   "hi": 0.00781737988393567,
+   "p": 0.6688,
+   "n": 500,
+   "p_holm": 1.0
+  },
+  {
+   "a": "E4 no query",
+   "b": "B5 confidence stop (chosen per budget)",
+   "metric": "AUC",
+   "dataset": "triviaqa",
+   "diff": 0.011506116682441355,
+   "lo": 0.003872645785333006,
+   "hi": 0.019246413134143683,
+   "p": 0.0044,
+   "n": 500,
+   "p_holm": 0.0264
+  },
+  {
+   "a": "E4 no query",
+   "b": "B5 confidence stop (chosen per budget)",
+   "metric": "AUC",
+   "dataset": "popqa",
+   "diff": 0.004934420399164036,
+   "lo": -0.004527279178500639,
+   "hi": 0.014482196289805448,
+   "p": 0.3072,
+   "n": 500,
+   "p_holm": 1.0
+  },
+  {
+   "a": "E4 no query",
+   "b": "B5 confidence stop (chosen per budget)",
+   "metric": "AUC",
+   "dataset": "2wikimultihopqa",
+   "diff": -0.0007289173056696391,
+   "lo": -0.01068586979759701,
+   "hi": 0.00942878448741292,
+   "p": 0.8686,
+   "n": 500,
+   "p_holm": 1.0
+  },
+  {
+   "a": "E4 no query",
+   "b": "B5 confidence stop (chosen per budget)",
+   "metric": "AUC",
+   "dataset": "musique",
+   "diff": 0.015738263624462977,
+   "lo": 0.00808735170046234,
+   "hi": 0.02374810614601383,
+   "p": 0.0,
+   "n": 500,
+   "p_holm": 0.0
+  },
+  {
+   "a": "E4 no query",
+   "b": "B5 confidence stop (chosen per budget)",
+   "metric": "AUC",
+   "dataset": "bamboogle",
+   "diff": 0.011520450231012657,
+   "lo": -0.007033836531778156,
+   "hi": 0.03005858724889775,
+   "p": 0.2178,
+   "n": 125,
+   "p_holm": 1.0
+  }
+ ]
+}

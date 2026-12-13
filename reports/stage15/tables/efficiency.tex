@@ -1,0 +1,32 @@
+\begin{table}[t]
+\centering
+\caption{Efficiency per question (test, six budgets, mean of the seven sets). Latency is estimated from logged generation time plus 0.254\,s per search.}
+\label{tab:efficiency}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+Method & Tokens in & Tokens out & Calls & Latency (s) & P95 (s) & Over (\%) \\
+\midrule
+Oracle & 730 & 23 & 2.44 & 0.21 & 0.97 & 0.0 \\
+Ours & 3,123 & 48 & 4.21 & 0.97 & 2.18 & 0.3 \\
+Ours w/o query emb. & 3,096 & 50 & 4.34 & 1.00 & 2.18 & 0.4 \\
+B1 no retrieval & 169 & 16 & 2.00 & 0.04 & 0.05 & 0.3 \\
+B2 single-step & 1,192 & 24 & 2.67 & 0.45 & 0.75 & 0.3 \\
+B3 fixed 3-step & 4,342 & 52 & 4.41 & 1.20 & 2.67 & 0.4 \\
+B4 Adaptive-RAG depth & 2,542 & 37 & 3.39 & 0.76 & 2.60 & 0.4 \\
+B5 confidence stop & 3,765 & 47 & 4.08 & 1.06 & 2.66 & 0.4 \\
+B6 RouteLLM tier & 1,298 & 24 & 2.67 & 0.47 & 0.75 & 0.3 \\
+B7 FrugalGPT cascade & 2,330 & 34 & 4.29 & 0.62 & 1.07 & 0.1 \\
+B8 B4 depth + B6 tier & 2,542 & 37 & 3.39 & 0.76 & 2.60 & 0.4 \\
+B9 ours, tier S & 2,348 & 43 & 3.69 & 0.57 & 1.49 & 0.0 \\
+B9 ours, tier M & 2,551 & 45 & 3.97 & 0.83 & 1.97 & 3.2 \\
+B9 ours, tier L & 2,512 & 43 & 3.81 & 0.82 & 2.18 & 2.0 \\
+B10 ours, depth 1 & 1,298 & 24 & 2.67 & 0.47 & 0.75 & 0.3 \\
+B11 random & 3,888 & 54 & 4.46 & 1.01 & 2.21 & 0.1 \\
+B12 Search-R1 3B PPO & 1,087 & 52 & 2.38 & 0.60 & 1.13 & 32.6 \\
+B12 Search-R1 3B GRPO & 1,262 & 141 & 2.54 & 0.84 & 2.21 & 38.9 \\
+B12 Search-R1 7B PPO & 3,198 & 196 & 3.54 & 2.20 & 4.26 & 82.2 \\
+B12 Search-R1 7B GRPO & 1,906 & 215 & 2.78 & 1.46 & 3.12 & 77.3 \\
+\bottomrule
+\end{tabular}
+\end{table}

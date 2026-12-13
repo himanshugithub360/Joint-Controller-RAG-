@@ -1,0 +1,32 @@
+\begin{table}[t]
+\centering
+\caption{Search behaviour (test, six budgets): searches per question (SD), F1 per step (SE $=$ F1$/(1+$SD$)$) and over-search rate (OSR, AutoSearch).}
+\label{tab:search}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Method & F1 & SD & SE & OSR (\%) & Large tier (\%) \\
+\midrule
+Oracle & 0.552 & 0.36 & 0.405 & 1.1 & 17 \\
+Ours & 0.349 & 1.45 & 0.143 & 15.5 & 67 \\
+Ours w/o query emb. & 0.365 & 1.51 & 0.146 & 15.9 & 88 \\
+B1 no retrieval & 0.259 & 0.00 & 0.259 & 0.0 & 98 \\
+B2 single-step & 0.357 & 0.67 & 0.214 & 8.0 & 93 \\
+B3 fixed 3-step & 0.354 & 1.54 & 0.140 & 16.2 & 78 \\
+B4 Adaptive-RAG depth & 0.360 & 1.00 & 0.180 & 8.0 & 87 \\
+B5 confidence stop & 0.361 & 1.36 & 0.153 & 12.7 & 87 \\
+B6 RouteLLM tier & 0.354 & 0.67 & 0.213 & 8.0 & 85 \\
+B7 FrugalGPT cascade & 0.343 & 0.67 & 0.206 & 8.0 & 64 \\
+B8 B4 depth + B6 tier & 0.360 & 1.00 & 0.180 & 8.0 & 87 \\
+B9 ours, tier S & 0.218 & 1.19 & 0.100 & 13.4 & 0 \\
+B9 ours, tier M & 0.318 & 1.33 & 0.136 & 14.8 & 0 \\
+B9 ours, tier L & 0.368 & 1.22 & 0.165 & 12.9 & 100 \\
+B10 ours, depth 1 & 0.355 & 0.67 & 0.213 & 8.0 & 85 \\
+B11 random & 0.287 & 1.57 & 0.112 & 16.1 & 25 \\
+B12 Search-R1 3B PPO & 0.358 & 0.93 & 0.186 & -- & 0 \\
+B12 Search-R1 3B GRPO & 0.361 & 1.00 & 0.181 & -- & 0 \\
+B12 Search-R1 7B PPO & 0.506 & 2.54 & 0.143 & -- & 100 \\
+B12 Search-R1 7B GRPO & 0.498 & 1.71 & 0.183 & -- & 100 \\
+\bottomrule
+\end{tabular}
+\end{table}

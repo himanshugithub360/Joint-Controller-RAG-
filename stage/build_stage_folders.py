@@ -174,6 +174,20 @@ FILES: dict[int, list[tuple[str, str]]] = {
         ("scripts/s13_report.py", "Merges every method into results.csv and writes STAGE_13_REPORT.md."),
         ("tests/test_baselines.py", "Fallback rule, fixed plans, confidence stop, cascade, restricted masks, RouteLLM wiring."),
     ],
+    14: [
+        ("src/budgetrag/eval/run.py", "Per-question rows in the plan's format: tokens, calls and estimated latency from the logged calls."),
+        ("src/budgetrag/controller/variants.py", "E4 variants: separate trunks, dropped input groups, no action mask."),
+        ("scripts/s14_eval.py", "Trains the E2/E4 variants, freezes the code, runs every method on the 7 test sets."),
+        ("scripts/s14_report.py", "STAGE_14_REPORT.md: E1-E7 tables, summary findings and the 30 decision traces."),
+        ("tests/test_eval_run.py", "Variant networks, the no-mask table and the row format."),
+    ],
+    15: [
+        ("src/budgetrag/eval/stats.py", "Seed confidence intervals, paired bootstrap over questions, Holm correction, per-question AUC weights."),
+        ("src/budgetrag/eval/plots.py", "The thesis figures: F1-cost curves, depth/tier by hops, ablation bars, PPO training."),
+        ("scripts/s15_stats.py", "Builds the compact data, every LaTeX table and figure, and the hypothesis paragraphs."),
+        ("Makefile", "make data / tables / figures / report / all."),
+        ("tests/test_stats.py", "AUC weights, t-intervals, bootstrap and Holm."),
+    ],
 }
 
 NO_HEADER = {".md", ".ipynb", ".json"}          # a comment would change what these files are

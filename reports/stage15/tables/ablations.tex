@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering
+\caption{Ablations: mean test AUC over the seven sets and the change from the full controller.}
+\label{tab:ablations}
+\small
+\begin{tabular}{lccc}
+\toprule
+Variant & Val AUC & Test AUC (95\% CI) & $\Delta$ (95\% CI) \\
+\midrule
+Full controller & -- & 0.347 $\pm$ 0.004 & -- \\
+no budget input & 0.417 & 0.335 $\pm$ 0.005 & -0.012 $\pm$ 0.005 \\
+no query embedding & 0.448 & 0.364 $\pm$ 0.001 & +0.017 $\pm$ 0.003 \\
+no complexity features & 0.434 & 0.343 $\pm$ 0.002 & -0.004 $\pm$ 0.003 \\
+no evidence features & 0.437 & 0.344 $\pm$ 0.002 & -0.003 $\pm$ 0.003 \\
+no confidence features & 0.434 & 0.344 $\pm$ 0.004 & -0.003 $\pm$ 0.005 \\
+no progress features & 0.434 & 0.343 $\pm$ 0.002 & -0.004 $\pm$ 0.004 \\
+no shared trunk & 0.436 & 0.344 $\pm$ 0.002 & -0.003 $\pm$ 0.004 \\
+no action mask (hard F1) & 0.459 & 0.348 $\pm$ 0.001 & +0.001 $\pm$ 0.003 \\
+BC only (no PPO, no live) & 0.436 & 0.345 $\pm$ 0.004 & -0.002 $\pm$ 0.004 \\
+no live fine-tuning & 0.434 & 0.346 $\pm$ 0.003 & -0.001 $\pm$ 0.004 \\
+PPO, fixed penalty for Lagrangian & 0.433 & 0.347 $\pm$ 0.003 & -0.000 $\pm$ 0.004 \\
+PPO from scratch (no BC) & 0.427 & 0.347 $\pm$ 0.004 & +0.000 $\pm$ 0.004 \\
+\bottomrule
+\end{tabular}
+\end{table}

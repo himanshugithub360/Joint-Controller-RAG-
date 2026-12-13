@@ -239,8 +239,9 @@ def report(cfg) -> None:
                           "Searches": fmt(raw.loc[m, "searches"], d=2)})
             rows.append(r)
         t12 = pd.DataFrame(rows).fillna("-")
-        L += [f"B12 Search-R1 (released checkpoints, no budget input) was run on {', '.join(DS_NAME[x] for x in ag_ds)} "
-              "test (Stage 13); the comparison on those sets:", "", md_table(t12), ""]
+        L += [f"B12 Search-R1 (released checkpoints, no budget input; Stage 13 for NQ and HotpotQA, five Kaggle rounds "
+              f"in this stage for the other sets) on {len(ag_ds)} test sets. \"As run\" keeps every answer whatever it "
+              "cost; \"hard budget\" scores an answer over the budget 0:", "", md_table(t12), ""]
         summ["b12_datasets"] = ag_ds
 
     # ---- E5: generalisation --------------------------------------------------------------------------
@@ -421,8 +422,8 @@ def report(cfg) -> None:
           "SD, OSR, SE as defined in scripts/s14_report.py.", "", md_table(te), "",
           "## Routing: PGR, APGR and CPT", "",
           "Weak and strong reference: our controller with the tier fixed to S and to L (B9). PGR per budget, APGR = "
-          "mean, CPT = L share at the smallest budget reaching 50% / 80% of the gap. B12 is left out: it was run on two "
-          "of the seven test sets and takes no budget.", "", md_table(tp), ""]
+          "mean, CPT = L share at the smallest budget reaching 50% / 80% of the gap. B12 is left out: it takes no budget, "
+          "so its tier share does not change with the budget.", "", md_table(tp), ""]
 
     # ---- E7 ------------------------------------------------------------------------------------------------
     tr_f = ro / "traces.md"

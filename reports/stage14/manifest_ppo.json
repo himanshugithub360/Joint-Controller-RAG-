@@ -1,0 +1,36 @@
+{
+ "group": "ppo",
+ "frozen": {
+  "time": "2026-12-07 22:10:20",
+  "code": {
+   "files": 81,
+   "sha256": "1e7d74cc2d258381de3e66c0997ce7f0c46722223b51714a77da86b1c9f27172"
+  },
+  "git": {
+   "commit": "b40e180011a829a6f68d27708ea3ea6ee79b1674",
+   "dirty": []
+  }
+ },
+ "code_now": {
+  "files": 81,
+  "sha256": "1e7d74cc2d258381de3e66c0997ce7f0c46722223b51714a77da86b1c9f27172"
+ },
+ "checkpoints": {
+  "data\\stage14\\ppo\\fixed_penalty\\ppo_seed0.pt": "6537de5d41d26b88ed2307a382b2e352fbd35a5317145c18f29dcade8ddd2d7e",
+  "data\\stage14\\ppo\\fixed_penalty\\ppo_seed1.pt": "0ea6833cbee6fe6df51d8dd9b532c29d9b1c619b6f529a901cf49ec7c9e79a5d",
+  "data\\stage14\\ppo\\fixed_penalty\\ppo_seed2.pt": "0b6ee444b8a8321a99a2ae94d29021dcf3d71afed5090279ec10a5603cced75f",
+  "data\\stage14\\ppo\\fixed_penalty\\ppo_seed3.pt": "36b6dd3e9f9a975d0807d3735eaef2e69072944a408a9729825a3a8a9b86812f",
+  "data\\stage14\\ppo\\fixed_penalty\\ppo_seed4.pt": "209493164643e3ae9380ca3dd8a413f9fd9436a09b66aa555bd9a260e9152765",
+  "data\\stage14\\ppo\\scratch\\ppo_seed0.pt": "a37448ac94626bf1d05dc414cc336076c7656caf942d1a0e9fbec5924ad07ba0",
+  "data\\stage14\\ppo\\scratch\\ppo_seed1.pt": "93062b65a4a4ebee7d93af1a00fcc031838d160fecc87b6b89f2a0ba14254cfe",
+  "data\\stage14\\ppo\\scratch\\ppo_seed2.pt": "06e8a345724b5cffd736cd6482e9600b19068205a36deadf0ab398c3a6e4e8dc",
+  "data\\stage14\\ppo\\scratch\\ppo_seed3.pt": "9d7aa151fc5ca044d2fa97c50bec3e1f0788278b42de262a8b4a6d564bd79585",
+  "data\\stage14\\ppo\\scratch\\ppo_seed4.pt": "6155e7da2fc9b870495474e746e63a24de70c38a3993795c426c981f939f72f2"
+ },
+ "rows": 187500,
+ "methods": [
+  "E4 fixed penalty",
+  "E4 scratch"
+ ],
+ "seconds": 29.0
+}

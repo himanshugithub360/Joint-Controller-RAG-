@@ -42,7 +42,7 @@
   "reports\\stage13\\depth_seed3.pt": "9b1ca74eb52f47f34547bbefd6dabbf239f6182a898252f1b871539051459f46",
   "reports\\stage13\\depth_seed4.pt": "90deac7fc54256f0b7a3851c2abcec004fcd1fba688a9390f9b4ca4a48c1f6c4"
  },
- "rows": 1124000,
+ "rows": 1175000,
  "methods": [
   "1-step K=3 L",
   "1-step K=3 M",
@@ -79,5 +79,5 @@
   "no retrieval M",
   "no retrieval S"
  ],
- "seconds": 243.0
+ "seconds": 147.9
 }
