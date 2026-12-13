@@ -34,6 +34,7 @@ TITLES = {
     14: "Evaluation runs and experiments",
     15: "Statistics, figures and tables",
     16: "Packaging, release and thesis writing",
+    17: "Post-freeze improvement (no query embedding)",
 }
 
 # stage -> [(path in the repo, what the file does in this stage)]
@@ -191,6 +192,9 @@ FILES: dict[int, list[tuple[str, str]]] = {
     16: [
         ("scripts/s16_reproduce.py", "Final check: reruns a released checkpoint on one test set and budget and compares with the table."),
         ("THIRD_PARTY.md", "Licences of every model, dataset and reused repository, and what this repository releases."),
+    ],
+    17: [
+        ("scripts/s17_improve.py", "Retrains the controller without the question embedding (fresh seeds), tests the seed ensemble and per-budget bias on validation, freezes and runs the test sets once."),
     ],
 }
 

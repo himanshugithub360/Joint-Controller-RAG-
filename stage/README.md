@@ -33,5 +33,6 @@ and `src/budgetrag/env/sim.py`) show their current version in their first stage.
 | [14](stage%2014/README.md) | Evaluation runs | done | Test AUC 0.347 vs best baseline 0.359; no query embedding 0.364 |
 | [15](stage%2015/README.md) | Statistics, figures, tables | done | Bootstrap + Holm; H1-H5 answered; 7 tables, 5 figures |
 | [16](stage%2016/README.md) | Release and thesis | done, review pending | Fresh clone reproduces NQ 2x c_ref seed 0 exactly; thesis draft |
+| [17](stage%2017/README.md) | Post-freeze improvement | done (after freeze) | No query embedding: test AUC 0.364 > best baseline 0.359 |
 
 Full reports: `reports/STAGE_N_REPORT.md`. Plan: the project plan doc.

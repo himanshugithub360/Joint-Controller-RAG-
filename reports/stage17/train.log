@@ -1,0 +1,15 @@
+  seed 5 epoch  9: loss 0.2909 acc 0.885 | val AUC 0.4436 acc nan
+  seed 5: no better validation AUC for 5 epochs, stopping after epoch 9
+no_query seed 5: best epoch 4, val AUC 0.4472 (hard 0.4463), over 0.0040, 120 s
+  seed 6 epoch 13: loss 0.2866 acc 0.886 | val AUC 0.4464 acc nan
+  seed 6: no better validation AUC for 5 epochs, stopping after epoch 13
+no_query seed 6: best epoch 8, val AUC 0.4495 (hard 0.4486), over 0.0040, 159 s
+  seed 7 epoch  8: loss 0.2918 acc 0.885 | val AUC 0.4467 acc nan
+  seed 7: no better validation AUC for 5 epochs, stopping after epoch 8
+no_query seed 7: best epoch 3, val AUC 0.4490 (hard 0.4481), over 0.0043, 95 s
+  seed 8 epoch 15: loss 0.2843 acc 0.887 | val AUC 0.4458 acc nan
+  seed 8: no better validation AUC for 5 epochs, stopping after epoch 15
+no_query seed 8: best epoch 10, val AUC 0.4500 (hard 0.4491), over 0.0043, 191 s
+  seed 9 epoch  7: loss 0.2924 acc 0.885 | val AUC 0.4444 acc nan
+  seed 9: no better validation AUC for 5 epochs, stopping after epoch 7
+no_query seed 9: best epoch 2, val AUC 0.4487 (hard 0.4478), over 0.0043, 87 s
