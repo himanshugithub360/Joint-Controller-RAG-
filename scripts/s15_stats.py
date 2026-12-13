@@ -106,6 +106,8 @@ def cmd_data(cfg) -> None:
     s = rows.groupby(key + ["seed", "budget"], sort=False)[val].mean().reset_index()
     d = out(cfg, "data")
     q.to_parquet(d / "questions.parquet", index=False, compression="zstd")
+    qm = pd.read_parquet(repo_path(cfg.paths.questions), columns=["qid", "dataset", "hops"])
+    qm[qm.dataset == "musique"][["qid", "hops"]].to_csv(d / "musique_hops.csv", index=False)   # H3 (clean checkout)
     s.to_parquet(d / "seeds.parquet", index=False, compression="zstd")
     meta = {"rows": int(len(rows)), "questions_rows": int(len(q)), "seed_rows": int(len(s)),
             "methods": sorted(rows.method.unique()), "groups": sorted(rows.group.unique())}
@@ -495,7 +497,7 @@ def hypotheses(cfg, q, s, res) -> list[str]:
     sd = d.assign(w=d.value * d.share).groupby("hops").w.sum()
     from scipy.stats import spearmanr
     rows = q[(q.view == "primary") & (q.method == OURS) & (q.dataset == "musique") & (q.budget == 4.0)]
-    hops = pd.read_parquet(repo_path(cfg.paths.questions), columns=["qid", "hops"]).set_index("qid").hops
+    hops = pd.read_csv(out(cfg, "data") / "musique_hops.csv").set_index("qid").hops
     rho, p = spearmanr(rows.qid.map(hops).astype(int), rows.searches)
     verdict = "supported" if rho > 0 and p < 0.05 else "not supported"
     L += [f"**H3 (E3, Objective 4) - spend rises with question difficulty: {verdict}.** At 4 x c_ref our controller "
