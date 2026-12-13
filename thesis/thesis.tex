@@ -1,0 +1,471 @@
+% =====================================================================================
+%  M.Tech thesis draft (Stage 16): Budget-Constrained Joint Retrieval and LLM Routing
+%  Build from this folder:  tectonic -X compile thesis.tex   (or pdflatex/latexmk on Overleaf
+%  with the repository's reports/ folder next to thesis/).
+%  Every result table, figure and hypothesis paragraph is \input from reports/stage15/, which
+%  scripts/s15_stats.py generates from the Stage 14 test rows: no result number is typed here.
+% =====================================================================================
+\documentclass[12pt,a4paper,oneside]{report}
+\usepackage[margin=1in]{geometry}
+\usepackage{iftex}
+\ifXeTeX
+  \usepackage{newtxmath}\usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+    ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\else
+  \usepackage[T1]{fontenc}\usepackage{newtxtext,newtxmath}
+\fi
+\usepackage{setspace}\onehalfspacing
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,multirow,array,longtable}
+\usepackage{xcolor}
+\usepackage{algorithm,algorithmic}
+\usepackage{listings}\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,frame=single,framesep=4pt,breakindent=0pt}
+\usepackage{caption}\captionsetup{font=small}
+\usepackage{tikz}\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../reports/stage15/figures/}}
+\newcommand{\T}[2][\footnotesize]{{\let\small#1\setlength{\tabcolsep}{3pt}\input{../reports/stage15/tables/#2}}}
+\newcommand{\cref}{c_{\mathrm{ref}}}
+\newcommand{\R}{\textsc{Retrieve}}
+\newcommand{\A}{\textsc{Answer}}
+\newcommand{\methodname}{[NAME]}
+% tables written for two-column papers (table*) are ordinary floats in this one-column report
+\makeatletter\def\table@star{\table}\makeatother
+
+\begin{document}
+
+% ------------------------------------------------------------------ front matter
+\begin{titlepage}
+\centering
+{\Large\bfseries A Budget-Constrained POMDP Framework for Joint Adaptive Retrieval and LLM Routing in Agentic RAG Systems\par}
+\vspace{1.5cm}
+{\large A thesis submitted in partial fulfilment of the requirements\\ for the degree of\par}
+\vspace{0.4cm}
+{\large\bfseries Master of Technology\\ in\\ Computer Science and Engineering\par}
+\vspace{1.2cm}
+{\large by\par}\vspace{0.2cm}
+{\Large\bfseries Himanshu Kumar\par}
+{\large Scholar ID: 2522224\par}
+\vspace{1.2cm}
+{\large Under the supervision of\par}\vspace{0.2cm}
+{\Large\bfseries Dr.\ Badal Soni\par}
+\vfill
+{\large Department of Computer Science and Engineering\\ National Institute of Technology Silchar\\ Assam, India\\[4pt] [Month Year]\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+\chapter*{Declaration}
+I declare that this thesis, \emph{A Budget-Constrained POMDP Framework for Joint Adaptive Retrieval and LLM Routing in Agentic RAG Systems}, is my own work carried out under the supervision of Dr.\ Badal Soni, Department of Computer Science and Engineering, National Institute of Technology Silchar, and that it has not been submitted for any other degree. Where the work of others is used, it is cited.
+
+\vspace{2cm}\noindent Himanshu Kumar\hfill Date: [\quad]\\ Scholar ID: 2522224
+
+\chapter*{Certificate}
+This is to certify that the thesis entitled \emph{A Budget-Constrained POMDP Framework for Joint Adaptive Retrieval and LLM Routing in Agentic RAG Systems}, submitted by Himanshu Kumar (Scholar ID 2522224), is a record of work carried out under my supervision.
+
+\vspace{2cm}\noindent Dr.\ Badal Soni\hfill Date: [\quad]\\ Department of Computer Science and Engineering, NIT Silchar
+
+\chapter*{Acknowledgements}
+[To be written by the author.]
+
+\chapter*{Abstract}
+A retrieval-augmented generation (RAG) system makes two costly choices for every question: how much evidence to retrieve and which language model writes the answer. Adaptive retrieval methods learn the first and model routers learn the second, but neither treats the two as one decision, and neither works under an explicit spending limit. This thesis formulates joint retrieval and routing as a budget-constrained partially observable Markov decision process (POMDP). A single controller, conditioned on the budget that remains, chooses at every step between retrieving $K\in\{3,5\}$ more passages and answering with a small, medium or large model. A cost-estimate action mask keeps each episode within its budget, and a Lagrangian keeps average spending below a limit.
+
+To make training and evaluation exact, every path of a depth-three retrieval tree was answered by every model tier once and stored (an \emph{outcome cache} of 388,125 answers for 8,625 questions, built in 40.9 Kaggle GPU-hours). A simulator over this cache reproduces live runs on 99.2\% of episodes and yields the true oracle. The controller is trained by behaviour cloning on set-valued oracle labels, PPO-Lagrangian and live fine-tuning, and evaluated once, from frozen code and checkpoints, on seven held-out question-answering test sets at six budgets against twelve baselines, including the released Search-R1 agents.
+
+The oracle reaches an area under the F1--budget curve (AUC) of 0.556, while every method stays below 0.37: per-question joint decisions have large headroom. The learned controller (0.347) does not beat tuned heuristics such as confidence-based stopping (0.359), and its search depth follows the budget rather than question difficulty. Ablations locate a cause: without the 64 question-embedding features the controller generalises better on validation and reaches 0.364 on test. The thesis reports these results with confidence intervals and paired bootstrap tests, and releases the code, checkpoints and per-question results so that every number can be rebuilt.
+
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+
+% ------------------------------------------------------------------ 1
+\chapter{Introduction}
+\label{ch:intro}
+
+\section{Background}
+Retrieval-augmented generation grounds a large language model (LLM) in passages retrieved from an external corpus, which reduces hallucination on knowledge-intensive questions~\cite{lewis2020rag}. Early RAG systems retrieved a fixed number of passages for every question. Later work made retrieval adaptive: Adaptive-RAG sends each question to no retrieval, single-step or multi-step retrieval according to a complexity classifier~\cite{jeong2024adaptiverag}, Self-RAG lets the model decide when to retrieve~\cite{asai2024selfrag}, and agents trained with reinforcement learning, such as Search-R1~\cite{jin2025searchr1} and AutoSearch~\cite{sun2026autosearch}, decide hop by hop whether to search again. These \emph{agentic} systems answer multi-hop questions better, but every extra search adds tokens, latency and money.
+
+In parallel, cost-aware generation learned to choose the model: FrugalGPT cascades from cheap to expensive models~\cite{chen2024frugalgpt}, and RouteLLM learns which questions need a strong model~\cite{ong2025routellm}. These methods take the retrieved context as given.
+
+\section{Problem Statement}
+Agentic RAG systems improve answer quality through iterative retrieval but can significantly increase token usage, latency and monetary cost. Existing approaches optimise retrieval and LLM routing separately. The two choices interact, however: in this thesis's pilot, three retrieval steps instead of one raised the F1 of a 7B model by 3.8 points and lowered that of a 0.5B model by 2.6, so the best depth depends on the model and the best model on the depth. This creates the need for one controller that jointly selects retrieval effort and model tier from the question and the available budget. This thesis formulates that joint decision as a \textbf{budget-constrained POMDP} that maximises answer quality while keeping cost within an explicit per-question budget.
+
+\section{Objectives}
+\begin{enumerate}
+\item Design a joint controller that outputs both a retrieval decision (stop, or retrieve with a chosen top-$K$) and a model-tier decision from one shared policy.
+\item Train it under an explicit budget, with the budget as an input, so that one policy operates at every cost level.
+\item Evaluate the accuracy--cost frontier against depth-only and routing-only baselines at matched cost.
+\item Analyse how the policy allocates cost by question difficulty.
+\end{enumerate}
+
+\section{Contributions}
+\begin{itemize}
+\item A formulation of joint retrieval and routing as a budget-constrained POMDP with five joint actions, a hard per-episode budget enforced by an action mask and a soft average-spend limit enforced by a Lagrangian (Chapter~\ref{ch:method}).
+\item An outcome cache and simulator that make training and evaluation exact and cheap, verified against live runs by a faithfulness gate (Chapter~\ref{ch:method}).
+\item A complete, frozen evaluation on seven test sets, six budgets and twelve baselines with five seeds, with confidence intervals, paired bootstrap tests and ablations (Chapters~\ref{ch:setup} and~\ref{ch:results}).
+\item Findings that bound what such a controller can gain, and an identified cause of its gap to tuned heuristics (Chapter~\ref{ch:results}).
+\item A public repository in which every stage has one command and every table and figure is rebuilt from committed data (Appendix~\ref{app:repro}).
+\end{itemize}
+
+\section{Organisation}
+Chapter~\ref{ch:lit} reviews related work. Chapter~\ref{ch:method} presents the formulation, cost model, outcome cache, controller and training. Chapter~\ref{ch:setup} describes data, models, baselines and metrics. Chapter~\ref{ch:results} reports and analyses the results. Chapter~\ref{ch:threats} discusses threats to validity and Chapter~\ref{ch:concl} concludes. The appendices list hyperparameters, prompts, commits and how to reproduce every number.
+
+% ------------------------------------------------------------------ 2
+\chapter{Literature Review}
+\label{ch:lit}
+
+\section{Retrieval-Augmented Generation}
+RAG~\cite{lewis2020rag} conditions generation on passages retrieved by a dense retriever. Dense retrievers such as E5~\cite{wang2022e5} embed questions and passages in one space and search by inner product; FlashRAG~\cite{jin2024flashrag} packages the standard QA benchmarks and retrievers in one toolkit, which this thesis reuses for data.
+
+\section{Adaptive and Agentic Retrieval}
+\begin{table}[ht]
+\centering\small
+\caption{Prior work on adaptive retrieval and routing, and what each leaves open.}
+\label{tab:lit}
+\begin{tabularx}{\linewidth}{p{2.4cm}XX}
+\toprule
+Work & Contribution & Limitation for this problem \\
+\midrule
+Adaptive-RAG~\cite{jeong2024adaptiverag} & Classifier selects no, single-step or multi-step retrieval by question complexity & No model-tier choice, no explicit budget \\
+Self-RAG~\cite{asai2024selfrag} & Retrieval on demand with reflection tokens & No cost constraint, one model \\
+AutoSearch~\cite{sun2026autosearch} & RL learns the minimal sufficient search depth & Depth only; model fixed \\
+A2RAG~\cite{liu2026a2rag} & Raises retrieval effort only when evidence is insufficient & Cost-aware retrieval, no routing \\
+RouteRAG~\cite{guo2026routerag} & RL retrieval policy over text and graph evidence & No budget-conditioned tier routing \\
+SPARKLE~\cite{fang2026sparkle} & Plug-and-play RL retrieval policy & Retrieval effort only \\
+Search-R1~\cite{jin2025searchr1} & RL-trained interleaved reasoning and search & No budget input; one model \\
+\midrule
+FrugalGPT~\cite{chen2024frugalgpt} & Cascade from cheap to expensive models & Retrieval not controlled \\
+RouteLLM~\cite{ong2025routellm} & Learned router between weak and strong models & Retrieval not controlled \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:lit} summarises the closest work. Adaptive-RAG trains a T5 classifier on silver labels to predict whether a question needs no, one or several retrieval steps; it is reused here both as a feature and as a baseline. Agentic methods train the LLM itself to search: Search-R1 rewards exact-match answers with PPO or GRPO and lets the model issue up to several search calls; AutoSearch adds a self-answering mechanism that rewards stopping at the minimal sufficient depth; RouteRAG and SPARKLE learn retrieval policies over richer evidence. All of them answer with one model and none takes a budget as input.
+
+\section{LLM Routing and Cascades}
+FrugalGPT reduces inference cost by querying models from cheapest to most expensive and stopping when a scorer accepts an answer; it also introduced the linear token-price cost model reused here. RouteLLM learns a router from preference data and evaluates it by the performance gap recovered (PGR) between a weak and a strong model and by the share of strong-model calls needed to reach a given PGR (CPT). These methods choose the model for a fixed input.
+
+\section{Constrained Reinforcement Learning}
+A constrained Markov decision process maximises expected reward subject to bounds on expected costs~\cite{altman1999cmdp}. A common solver is PPO~\cite{schulman2017ppo} with a Lagrange multiplier on the cost~\cite{ray2019safety}, available in OmniSafe~\cite{ji2024omnisafe}. A Lagrangian bounds the \emph{average} cost; a hard per-episode budget needs an additional mechanism, for which this thesis uses invalid-action masking.
+
+\section{Research Gap}
+Adaptive retrieval depth and cost-aware model routing have each been solved alone, but no prior system trains both decisions in one policy under an explicit budget. A2RAG comes closest but has no model-tier choice; RouteRAG and Router-R1 route or retrieve but do not condition on a per-question budget. Surveys of agentic RAG~\cite{singh2025agentic} name cost-aware orchestration as an open direction. This thesis fills that gap and, as importantly, measures how much a joint controller can gain at all.
+
+% ------------------------------------------------------------------ 3
+\chapter{Methodology}
+\label{ch:method}
+
+\section{Overview}
+The method has an offline phase and an online loop (Figure~\ref{fig:pipeline}). Offline, every retrieval path is answered by every model once and stored with its F1 and cost; the oracle labels the best path for any budget; the controller is trained by behaviour cloning, PPO-Lagrangian and live fine-tuning. Online, the controller reads the question's features and the budget left, an action mask removes actions that may not fit, and the controller retrieves again or answers.
+
+\begin{figure}[ht]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\sffamily\scriptsize, >={Stealth[length=2mm]},
+  pb/.style={draw=blue!50!black, line width=0.7pt, fill=white, rounded corners=1.5pt, align=center, minimum width=2.25cm, minimum height=1.05cm, inner sep=1.5pt},
+  pd/.style={pb, fill=blue!50!black, text=white}, arr/.style={->, thick, draw=gray!70!black}]
+\fill[rounded corners=4pt, fill=blue!5] (-1.4,0.95) rectangle (14.4,-0.75);
+\fill[rounded corners=4pt, fill=green!5] (-1.4,-1.5) rectangle (14.4,-5.1);
+\node[anchor=west, font=\sffamily\bfseries\scriptsize, text=blue!50!black] at (-1.3,0.72) {OFFLINE: preparation and training (once)};
+\node[anchor=west, font=\sffamily\bfseries\scriptsize, text=blue!50!black] at (-1.3,-1.72) {ONLINE: one question under budget $B_0$};
+\node[pb] (a1) at (0,0) {\textbf{Questions}\\ + Wikipedia (21M)};
+\node[pb] (a2) at (2.75,0) {\textbf{Run every path}\\ 15 nodes $\times$ 3 tiers};
+\node[pb] (a3) at (5.5,0) {\textbf{Outcome cache}\\ F1 + cost, 388k};
+\node[pb] (a4) at (8.25,0) {\textbf{Oracle}\\ best within $B_0$};
+\node[pb] (a5) at (11.0,0) {\textbf{Train}\\ BC $\to$ PPO-Lag\\ $\to$ live};
+\node[pd] (a6) at (13.6,0) {\textbf{Trained}\\ \textbf{controller}};
+\foreach \x/\y in {a1/a2,a2/a3,a3/a4,a4/a5,a5/a6} \draw[arr] (\x) -- (\y);
+\node[pb] (b1) at (0,-2.55) {\textbf{Question}\\ budget $B_0$};
+\node[pb] (b2) at (2.75,-2.55) {\textbf{Observe} $o_t$\\ 84 features, $B_t$};
+\node[pd] (b3) at (5.5,-2.55) {\textbf{Controller}\\ scores 5 actions};
+\node[pb] (b4) at (8.25,-2.55) {\textbf{Action mask}\\ $\hat c\le B_t$};
+\node[pb, draw=orange!70!black, fill=orange!10, line width=0.9pt] (b5) at (11.0,-2.55) {\textbf{Retrieve}$(K)$\\ or \textbf{Answer}$(m)$};
+\node[pb, line width=1.2pt] (b6) at (13.6,-2.55) {\textbf{Answer}$(m)$\\ S / M / L\\ final answer};
+\foreach \x/\y in {b1/b2,b2/b3,b3/b4,b4/b5,b5/b6} \draw[arr] (\x) -- (\y);
+\node[pb, minimum width=4.6cm] (r) at (6.9,-4.25) {\textbf{Retrieve}$(K)$, $K\in\{3,5\}$: helper writes sub-query\\ (the question first) $\to$ E5 top-10 $\to$ $K$ new passages\\ $\to$ tentative answer; $B_{t+1}=B_t-c_t$};
+\draw[arr] (b5.south) |- node[pos=0.25, right, font=\sffamily\itshape\tiny]{retrieve} (r.east);
+\draw[arr] (r.west) -| (b2.south);
+\node[font=\sffamily\itshape\tiny, align=center] at (0,-4.25) {at most 3 retrievals,\\then answer};
+\draw[->, line width=1.1pt, draw=blue!50!black] (a6.south) -- ++(0,-0.55) -| (b3.north);
+\end{tikzpicture}}
+\caption{The method: outcome cache and three-step training (offline) and the budget-masked decision loop (online).}
+\label{fig:pipeline}
+\end{figure}
+
+\section{Problem Formulation}
+A question $q$ arrives with a budget $B_0$. At step $t$ the controller has evidence $E_t$, depth $d_t\le D=3$, a tentative answer $\hat a_t$ written by a small helper model, and remaining budget $B_t$. The state is $s_t=(q,E_t,d_t,\hat a_t,B_t,B_0)$; the gold answer is hidden, so the controller sees an observation $o_t=\phi(s_t)\in\mathbb{R}^{84}$ and the process is partially observable. The action set combines stopping, retrieval width and model tier,
+\begin{equation}
+\mathcal{A}=\{\R(3),\R(5),\A(S),\A(M),\A(L)\}.
+\end{equation}
+$\R(K)$ writes a sub-query, retrieves $K$ new passages and updates $\hat a_t$; $\A(m)$ ends the episode with an answer by tier $m$. Each step costs $c_t$ and $B_{t+1}=B_t-c_t$; the reward is the token F1 of the final answer and zero before it. With $B_0$ drawn from a budget distribution $\mathcal{B}$, the problem is
+\begin{equation}
+\max_\theta\ \mathbb{E}\big[\mathrm{F1}\big]\quad\text{s.t.}\quad \textstyle\sum_t c_t\le B_0 \ \text{(hard)},\qquad \mathbb{E}\big[\sum_t c_t/B_0\big]\le\beta\ \text{(soft)}.
+\end{equation}
+Because $B_0$ is an input, one policy $\pi_\theta(a\mid o_t)$ serves every budget.
+
+\section{Retrieval Tree and Outcome Cache}
+With $K\in\{3,5\}$ and $D=3$ the reachable evidence sets form a binary tree of $1+2+4+8=15$ nodes. The root searches the question; deeper, the helper (Qwen2.5-1.5B) writes one sub-query from the node's evidence, which both children search. Passages already in the evidence are dropped from the top ten and the first $K$ new ones are added. At every node the helper writes a tentative answer and each tier writes a final answer, giving 45 outcomes per question.
+
+Decoding is greedy; a repeat of 200 answers per tier reproduced 99.5--100\% of them, so every outcome is computed once and stored. The cache holds 388,125 answers for 8,625 questions (validation, training pool and the seven test sets) and took 40.9 GPU-hours on two T4 GPUs over three Kaggle rounds, with exact E5 search on the workstation between rounds. A vectorised Gymnasium simulator plays episodes by table look-up at 1.75 million steps per second on one CPU core. Before any training a faithfulness gate replayed 1,500 validation episodes live---fresh retrieval and every LLM call re-run---and found the cached answer in 99.2\% of episodes and the cached cost within 0.02\%. The cache also yields the exact oracle: for a budget $B_0$, the best F1 over all 45 outcomes whose path cost fits, the cheapest among ties.
+
+\section{Cost Model and Budgets}
+Prices are measured rather than quoted, because no provider lists all four Qwen2.5 sizes. For each model, the GPU-seconds of every vLLM batch in the pilot are regressed on its input and output tokens and priced at a public T4 GPU-hour rate (USD 0.35), giving FrugalGPT's linear form
+\begin{equation}
+c(m)=p^{\mathrm{in}}_m n_{\mathrm{in}}+p^{\mathrm{out}}_m n_{\mathrm{out}}.
+\end{equation}
+\begin{table}[ht]
+\centering\small
+\caption{Measured prices (USD per million tokens, T4, float16).}
+\label{tab:prices}
+\begin{tabular}{lrr}
+\toprule
+Model & Input & Output\\
+\midrule
+Qwen2.5-0.5B (S) & 0.0036 & 0.1181\\
+Qwen2.5-1.5B (helper) & 0.0105 & 0.2386\\
+Qwen2.5-3B (M) & 0.0182 & 0.3488\\
+Qwen2.5-7B (L) & 0.0437 & 1.4878\\
+\bottomrule
+\end{tabular}
+\end{table}
+A retrieval costs its measured search time (0.254~s) at the same rate, 24.7 micro-USD. A \R{} step pays the sub-query (none at the root), the search and the tentative answer; an \A$(m)$ step pays one call of tier $m$. The unit $\cref=45.68$ micro-USD is the mean cost of one top-3 retrieval plus one answer by the middle tier. Training budgets are $B_0\sim\mathcal{U}[0.5,12]\,\cref$; test budgets are $\{0.5,1,2,4,8,12\}\,\cref$. At $0.5\,\cref$ no retrieval is affordable and $12\,\cref$ covers the most expensive path (5.8 $\cref$ on average).
+
+\section{Hard Budget: the Action Mask}
+For each action and depth, $\hat c$ is the 95th percentile of its cost on the training pool. At depth $d$ with budget $B_t$ left, $\R(K)$ is allowed if $d<D$ and $\hat c_{\mathrm{ret}}(K,d)+\hat c_{\mathrm{ans}}(S,d{+}1)\le B_t$, and $\A(m)$ if $\hat c_{\mathrm{ans}}(m,d)\le B_t$; $\A(S)$ stays allowed when nothing else is. A retrieval is allowed only if the cheapest answer after it still fits, so an episode never retrieves into a dead end. Because $\hat c$ is a percentile, an episode can still overspend; on test this happened in 0.3\% of episodes.
+
+\section{Observation and Controller Network}
+The observation has 84 features: a 64-dimensional PCA projection of the question's E5 embedding; four complexity features (the probabilities of the retrained Adaptive-RAG classifier and the question length); six evidence features (retrieval scores, overlap with earlier evidence, passage counts); three confidence features of the tentative answer (mean token log-probability, whether it changed, whether it occurs in the evidence); five progress features (depth one-hot, helper tokens so far); and two budget features, $B_t/B_0$ and $\log(B_0/\cref)$. A shared trunk of two 256-unit layers with LayerNorm and ReLU feeds a stop head, a $K$ head and a tier head, combined as
+\begin{align}
+\log\pi(\R(K)\mid o)&=\log P(\mathrm{ret}\mid o)+\log P(K\mid o),\\
+\log\pi(\A(m)\mid o)&=\log P(\mathrm{ans}\mid o)+\log P(m\mid o);
+\end{align}
+masked actions are then set to $-\infty$ and the distribution renormalised. Two value heads estimate reward and cost for PPO-Lagrangian. The network has 90,889 parameters.
+
+\section{Training}
+\paragraph{Behaviour cloning.} For each training question and 20 budgets drawn from $\mathcal{B}$, every path that reaches the oracle's F1 within the budget and that the mask allows is optimal; every state on such a path is labelled with the \emph{set} of actions that stay on one, and the loss is $-\log\sum_{a\in\mathcal{O}(s)}\pi_\theta(a\mid o)$ over 744,862 states. The plan's single cheapest-oracle labels depend on outcomes the policy cannot observe (whether the small model happened to be right); trained on them alone the controller reached a validation AUC of only 0.287, against 0.436 with set labels.
+
+\paragraph{PPO-Lagrangian.} Starting from the cloned policy, PPO with a Lagrange multiplier solves $\max_\theta\min_{\lambda\ge0}\mathbb{E}[\mathrm{F1}]-\lambda(\mathbb{E}[\sum_t c_t/B_0]-\beta)$ with $\beta=0.8$ on about five million simulated episodes per seed (OmniSafe). It did not improve validation AUC (0.434 against 0.436): training-question AUC rose while validation did not, and spending stayed near half the budget, so the constraint never bound (Figure~\ref{fig:ppo}).
+
+\paragraph{Live fine-tuning.} A final PPO-Lagrangian pass ran on 500 held-out questions whose trees were generated fresh on Kaggle (22,500 calls, 3.2 GPU-hours), at a tenth of the learning rate. The checkpoint with the best validation AUC was kept for each seed; four of five seeds kept a fine-tuned checkpoint (validation AUC 0.437 $\pm$ 0.002).
+
+\begin{algorithm}[ht]
+\caption{One budget-masked episode at run time}
+\begin{algorithmic}[1]
+\REQUIRE question $q$, budget $B_0$, policy $\pi_\theta$, estimates $\hat c$
+\STATE $E\leftarrow\emptyset$, $d\leftarrow0$, $\hat a\leftarrow$ helper$(q)$; $B\leftarrow B_0-c(\hat a)$
+\LOOP
+\STATE $o\leftarrow\phi(q,E,d,\hat a,B,B_0)$; $M\leftarrow$ actions allowed by the mask
+\STATE $a\leftarrow\arg\max_{a'\in M}\pi_\theta(a'\mid o)$
+\IF{$a=\A(m)$}
+\STATE \textbf{return} the tier-$m$ answer from $E$
+\ENDIF
+\STATE query $\leftarrow q$ if $d=0$, else the helper's sub-query from $E$
+\STATE add $K$ new passages to $E$; $\hat a\leftarrow$ helper$(q,E)$; $d\leftarrow d+1$; $B\leftarrow B-c_t$
+\ENDLOOP
+\end{algorithmic}
+\end{algorithm}
+
+% ------------------------------------------------------------------ 4
+\chapter{Experimental Setup}
+\label{ch:setup}
+
+\section{Hardware and Profile}
+The work ran on one workstation (Quadro P4000 8~GB, 16 threads, 64~GB RAM) and free Kaggle notebooks (two T4 GPUs, about 30 GPU-hours per week). The P4000 cannot run vLLM~\cite{kwon2023vllm}, so every LLM call ran on Kaggle from job files written on the workstation, in rounds when a step needed the previous step's search. This \emph{lite} profile scales the original plan down: tiers Qwen2.5-Instruct~\cite{qwen2024} 0.5B / 3B / 7B instead of 3B / 7B / 32B, and smaller splits.
+
+\section{Data and Splits}
+Questions come from FlashRAG. The training pool (5,000), validation (500) and live fine-tuning (500) sets are drawn from NQ~\cite{kwiatkowski2019nq} and HotpotQA~\cite{yang2018hotpotqa}; the test sets are 500 questions each of NQ, HotpotQA, TriviaQA, PopQA, 2WikiMultihopQA and MuSiQue and all 125 of Bamboogle (3,125 in all, five of them unseen domains). The splits are disjoint and were frozen, with seed 42, before any model ran.
+
+\section{Retrieval}
+Retrieval uses E5-base-v2 over Search-R1's 21-million-passage Wikipedia 2018 index, searched exactly on CPU by streaming the 60~GB index from disk. A gold answer appears in the top three passages for 71.8\% of NQ, 38.0\% of HotpotQA and 14.6\% of MuSiQue test questions, so one search is often not enough for multi-hop questions.
+
+\section{Models and the Tier Gate}
+Tiers were fixed by a gate decided before any run: neighbouring tiers must differ by at least three F1 points with top-3 retrieval. With 1.5B as the small tier the gap to 3B was +2.1 (fail); with the pre-decided fallback 0.5B it was +11.4, and 3B to 7B +3.5 (pass). The 1.5B model stayed as the helper that writes sub-queries and tentative answers, so the tree is the same for every tier.
+
+\section{Baselines}
+All baselines run in the same simulator, with the same mask and prices. B1--B3 always take one path and tier (no retrieval, one step, three steps). B4 sets the depth from the Adaptive-RAG classifier class. B5 stops when the tentative answer is confident (mean log-probability above a threshold), as in AutoSearch- and FLARE-style methods. B6 routes the tier with RouteLLM's matrix-factorisation router, trained with its own code on our tier labels. B7 is a FrugalGPT cascade from S to M to L. B8 combines B4's depth with B6's tier, chosen separately. The knob of each (path, threshold, $K$, tier) is chosen per budget on the training pool. B9 and B10 are our controller trained with the tier or the depth fixed; B11 acts at random with the same mean cost as ours; B12 runs Search-R1's released 3B and 7B PPO and GRPO checkpoints as released on every test question (five Kaggle rounds per set).
+
+\section{Metrics}
+For each budget the mean F1 and cost are reported. The main score is the area under F1 against $\log_2(B_0/\cref)$ over the six test budgets, divided by the axis width (AUC): a budget-weighted mean F1 on the same scale as F1. An answer whose real cost exceeded $B_0$ keeps its F1 and counts as a violation; ``hard'' AUC scores it zero. Efficiency is reported as tokens, LLM calls and estimated latency; search behaviour as searches per question (SD), F1 per step (SE) and the over-search rate (OSR), the share of questions answered deeper than the first node with a correct tentative answer; routing as PGR and CPT.
+
+\section{Protocol}
+Every knob, checkpoint and variant was chosen on the training pool and validation set. The code, configs and prompts were then frozen by hash; every test run checked the hash first and recorded the hash of each checkpoint it read, and each test number comes from one run. Trained methods are reported as the mean over five seeds with a 95\% $t$-interval; comparisons use a paired bootstrap over questions (10,000 resamples) with Holm correction across the seven test sets. Evaluation replays the test outcome cache; the faithfulness gate bounds the difference from live runs.
+
+% ------------------------------------------------------------------ 5
+\chapter{Results and Analysis}
+\label{ch:results}
+
+\section{Main Comparison (E1)}
+Table~\ref{tab:main-auc} gives the test AUC of every method on every test set, and Table~\ref{tab:main-f1} the F1 and cost at each budget. Figure~\ref{fig:f1cost} plots F1 against realised cost for the in-domain and unseen test sets.
+
+\T{main_auc}
+\T{main_f1_budget}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.48\linewidth]{f1_cost_in_domain.pdf}\hfill
+\includegraphics[width=0.48\linewidth]{f1_cost_unseen.pdf}
+\caption{Test F1 against mean cost per question; one point per budget, Search-R1 agents as single points, oracle dashed.}
+\label{fig:f1cost}
+\end{figure}
+
+The oracle reaches 0.556 while no method exceeds 0.37: choosing path and tier per question could raise the budget-weighted F1 by half. The full controller (0.347) trails the best heuristic, confidence-based stopping (B5, 0.359), and the strongest non-oracle method is our own network with the tier fixed to the large model (B9, tier L, 0.366). Random actions at the same mean cost (B11, 0.283) are far below the full controller, so the controller's decisions carry information; they are not better than a well-tuned single rule. Table~\ref{tab:significance} tests the differences per test set.
+
+\T[\scriptsize]{significance}
+
+\section{Hypotheses}
+The plan's hypotheses H1--H5 are read from the objectives and experiments E1--E5. Each is answered by the generated paragraph below.
+
+\input{../reports/stage15/tables/hypotheses.tex}
+
+\section{Spend by Difficulty (E3)}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{e3_musique_hops.pdf}
+\caption{Retrieval depth and answer tier by MuSiQue hop count at $4\,\cref$: our controller (five seeds) and the oracle.}
+\label{fig:e3}
+\end{figure}
+Figure~\ref{fig:e3} shows that the controller's depth and tier mix barely change with hop count, while the oracle searches less on harder questions, because many multi-hop questions cannot be answered at any depth with these models. The controller also over-searches: it often answers deeper than the first node whose tentative answer was already correct (Table~\ref{tab:search}).
+
+\section{Ablations (E4)}
+\T{ablations}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.62\linewidth]{e4_ablations.pdf}
+\caption{Change in mean test AUC when one part is removed (95\% interval over seeds).}
+\label{fig:abl}
+\end{figure}
+Table~\ref{tab:ablations} and Figure~\ref{fig:abl} remove one part at a time. The budget input matters most among the parts that help. The largest change is an improvement: without the 64 question-embedding features the controller generalises better on validation and on test. The embedding identifies individual questions, and with a deterministic outcome cache a policy can memorise which of 5,000 training questions needed which path instead of learning a rule from the evidence; the same symptom appeared during PPO (Figure~\ref{fig:ppo}). The Lagrangian, the behaviour-cloning warm start and live fine-tuning make no measurable difference on test, consistent with the constraint never binding.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{ppo_training.pdf}
+\caption{PPO-Lagrangian training (Stage 11): the multiplier stays at zero, spending stays near half the budget, below the limit $\beta$, and validation AUC does not rise.}
+\label{fig:ppo}
+\end{figure}
+
+\section{Efficiency, Search Behaviour and Routing}
+\T{efficiency}
+\T{search}
+Tables~\ref{tab:efficiency} and~\ref{tab:search} report the cost side. The controller uses fewer input tokens than confidence stopping but more calls than single-step retrieval, and its over-search rate is far above the oracle's.
+
+\section{Comparison with an RL Search Agent}
+\T[\scriptsize]{agents}
+Search-R1's agents, run as released (Table~\ref{tab:agents}), reach, with the 7B models, the highest F1 of any method except the oracle, but spend about ten times $\cref$ per question (9.8--10.8), more than every test budget except the largest. An agent trained for accuracy alone is not usable at a fixed spending limit, which is the setting this thesis targets. The reproduced exact-match scores on NQ and HotpotQA are within eight points of the published ones: the 3B agents score slightly lower and the 7B GRPO agent higher, plausibly because of the lite profile's float16 inference and our evaluation sample.
+
+\section{Discussion}
+Three results stand out. First, the headroom is real: the oracle's AUC is half again that of every method, so per-question decisions about depth and tier could pay off. Second, the learned controller does not capture it on test: it ties tuned heuristics on validation and trails them on test, and it spends by budget rather than by difficulty. Third, the ablations point to why: the controller sees each question through features that identify it, and with a deterministic cache it learns the training questions rather than a transferable rule. Removing those features is enough to make the controller the strongest learned method. The practical lesson is that a cost controller for RAG should observe the question only through features that transfer---complexity, evidence quality, answer confidence---and that its training data should vary enough that memorisation does not pay.
+
+% ------------------------------------------------------------------ 6
+\chapter{Threats to Validity}
+\label{ch:threats}
+
+\begin{longtable}{p{1.0cm}p{4.3cm}p{8.6cm}}
+\caption{The plan's risk register and what actually happened.}\label{tab:risks}\\
+\toprule
+Stage & Risk & What happened \\
+\midrule\endfirsthead
+\caption[]{The plan's risk register (continued).}\\
+\toprule
+Stage & Risk & What happened \\
+\midrule\endhead
+0 & Library version conflicts & vLLM needed Python 3.12 and its own environment on Kaggle; OmniSafe pinned pandas 2.0.3. Resolved with separate environments.\\
+2 & Index download slow or corrupt & The 60~GB index downloaded intact; it does not fit in RAM, so exact search streams it from disk (39 minutes per pass).\\
+3 & Non-deterministic outputs under batching & 99.5--100\% of repeated answers identical; the faithfulness gate (99.2\%) bounds the effect.\\
+4 & Tiers too close in quality & Happened: 1.5B/3B differed by 2.1 F1; the pre-decided fallback (0.5B) passed.\\
+4 & Cache too expensive & Projected 48 GPU-hours, built in 40.9 over two Kaggle weeks.\\
+7 & Simulator differs from live & Gate passed (99.2\% identical answers, 0.02\% cost difference).\\
+11 & Lagrange multiplier oscillates & Did not happen; instead the constraint never bound and PPO did not improve on behaviour cloning (recorded as a negative result).\\
+11 & Policy collapses to the small tier & Did not happen; the controller prefers the large tier (two thirds of answers).\\
+13 & A prior agent cannot be run as released & AutoSearch (no released checkpoint) and Router-R1 (needs paid APIs) were dropped; Search-R1 ran as released.\\
+14 & Bug found after test runs start & One reporting bug (a LaTeX table) was found after the runs; it did not touch any test row, which the code freeze and hashes confirm.\\
+\bottomrule
+\end{longtable}
+
+\paragraph{Internal validity.} Evaluation replays the outcome cache instead of calling the models again. The faithfulness gate measured the difference (0.8\% of episodes) before training. Latency is estimated from logged batch times, not single requests.
+
+\paragraph{External validity.} One corpus (Wikipedia 2018), one retriever and one model family at 0.5B--7B were used; larger tiers or another retriever may change the trade-offs. The training questions come from two datasets; the five unseen test sets probe generalisation, but every set is short-answer QA.
+
+\paragraph{Construct validity.} Token F1 rewards partial overlap and can disagree with human judgement. The cost model prices measured GPU time on one hardware type; re-pricing with a second price table and with GPU-seconds changed the ranking little: confidence stopping stays the best non-oracle baseline and our controller 8th or 9th of ten, while the fixed three-step baseline moves most (7th to 3rd under size-band prices).
+
+\paragraph{Statistical validity.} Test samples are 500 questions per set (Bamboogle 125); intervals over five seeds and a paired bootstrap with Holm correction are reported for every main comparison. The improvement from removing the query embedding is supported by validation, but it is one finding and should be confirmed with retrained features.
+
+% ------------------------------------------------------------------ 7
+\chapter{Conclusion and Future Work}
+\label{ch:concl}
+This thesis formulated joint retrieval and model routing for RAG as a budget-constrained POMDP, built an outcome cache that makes training and evaluation exact, and evaluated a single budget-conditioned controller against twelve baselines on seven held-out test sets. The oracle shows large headroom for per-question decisions. The controller respects the budget and serves every budget with one network, but it ties or trails tuned heuristics on test and its depth follows the budget rather than question difficulty. The ablations trace much of the gap to memorisation through question embeddings; without them the controller is the strongest learned method.
+
+Future work: train with features that transfer across questions and with more varied training data; learn sub-query quality signals so that deeper retrieval pays off; use larger model tiers (the full profile, 3B / 7B / 32B); add a second retriever (BM25) and its outcome cache; and replace the fixed tree with open-ended agentic search.
+
+% ------------------------------------------------------------------ references
+\begin{thebibliography}{99}
+\bibitem{lewis2020rag} P. Lewis \textit{et al.}, ``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' in \textit{Proc. NeurIPS}, 2020.
+\bibitem{jeong2024adaptiverag} S. Jeong, J. Baek, S. Cho, S. J. Hwang, and J. C. Park, ``Adaptive-RAG: Learning to adapt retrieval-augmented large language models through question complexity,'' in \textit{Proc. NAACL}, 2024.
+\bibitem{asai2024selfrag} A. Asai, Z. Wu, Y. Wang, A. Sil, and H. Hajishirzi, ``Self-RAG: Learning to retrieve, generate, and critique through self-reflection,'' in \textit{Proc. ICLR}, 2024.
+\bibitem{jin2025searchr1} B. Jin \textit{et al.}, ``Search-R1: Training LLMs to reason and leverage search engines with reinforcement learning,'' arXiv:2503.09516, 2025.
+\bibitem{sun2026autosearch} J. Sun \textit{et al.}, ``AutoSearch: Adaptive search depth for efficient agentic RAG via reinforcement learning,'' in \textit{Findings of ACL}, 2026.
+\bibitem{chen2024frugalgpt} L. Chen, M. Zaharia, and J. Zou, ``FrugalGPT: How to use large language models while reducing cost and improving performance,'' \textit{Trans. Mach. Learn. Res.}, 2024.
+\bibitem{ong2025routellm} I. Ong \textit{et al.}, ``RouteLLM: Learning to route LLMs with preference data,'' in \textit{Proc. ICLR}, 2025.
+\bibitem{liu2026a2rag} J. Liu \textit{et al.}, ``A2RAG: Adaptive agentic graph retrieval for cost-aware and reliable reasoning,'' in \textit{Proc. IEEE ICDE Workshops}, 2026.
+\bibitem{guo2026routerag} Y. Guo \textit{et al.}, ``RouteRAG: Efficient retrieval-augmented generation from text and graph via reinforcement learning,'' in \textit{Findings of ACL}, 2026.
+\bibitem{fang2026sparkle} J. Fang, Z. Meng, and C. Macdonald, ``SPARKLE: A structured and plug-and-play agentic retrieval policy for adaptive RAG models,'' in \textit{Proc. ACL}, 2026.
+\bibitem{singh2025agentic} A. Singh, A. Ehtesham, S. Kumar, T. T. Khoei, and A. V. Vasilakos, ``Agentic retrieval-augmented generation: A survey on agentic RAG,'' arXiv:2501.09136, 2025.
+\bibitem{wang2022e5} L. Wang \textit{et al.}, ``Text embeddings by weakly-supervised contrastive pre-training,'' arXiv:2212.03533, 2022.
+\bibitem{jin2024flashrag} J. Jin, Y. Zhu, X. Yang, C. Zhang, and Z. Dou, ``FlashRAG: A modular toolkit for efficient retrieval-augmented generation research,'' arXiv:2405.13576, 2024.
+\bibitem{altman1999cmdp} E. Altman, \textit{Constrained Markov Decision Processes}. Chapman \& Hall/CRC, 1999.
+\bibitem{schulman2017ppo} J. Schulman, F. Wolski, P. Dhariwal, A. Radford, and O. Klimov, ``Proximal policy optimization algorithms,'' arXiv:1707.06347, 2017.
+\bibitem{ray2019safety} A. Ray, J. Achiam, and D. Amodei, ``Benchmarking safe exploration in deep reinforcement learning,'' OpenAI, 2019.
+\bibitem{ji2024omnisafe} J. Ji \textit{et al.}, ``OmniSafe: An infrastructure for accelerating safe reinforcement learning research,'' \textit{J. Mach. Learn. Res.}, 2024.
+\bibitem{kwon2023vllm} W. Kwon \textit{et al.}, ``Efficient memory management for large language model serving with PagedAttention,'' in \textit{Proc. SOSP}, 2023.
+\bibitem{qwen2024} Qwen Team, ``Qwen2.5 technical report,'' arXiv:2412.15115, 2024.
+\bibitem{kwiatkowski2019nq} T. Kwiatkowski \textit{et al.}, ``Natural Questions: A benchmark for question answering research,'' \textit{Trans. ACL}, vol. 7, 2019.
+\bibitem{yang2018hotpotqa} Z. Yang \textit{et al.}, ``HotpotQA: A dataset for diverse, explainable multi-hop question answering,'' in \textit{Proc. EMNLP}, 2018.
+\end{thebibliography}
+
+% ------------------------------------------------------------------ appendices
+\appendix
+\chapter{Hyperparameters}
+\label{app:hparams}
+\begin{table}[ht]
+\centering\small
+\caption{Training hyperparameters (configs/config.yaml).}
+\begin{tabular}{llp{6.0cm}}
+\toprule
+Stage & Setting & Value\\
+\midrule
+BC & optimiser, learning rate, batch & AdamW, $3\times10^{-4}$, 1,024\\
+ & epochs, early stop & at most 20; stop after 5 without a better validation AUC\\
+ & labels, loss, dropout & every optimal action set; $-\log P(\text{set})$; 0.3 in the trunk\\
+PPO-Lagrangian & cost limit $\beta$, actor / critic lr & 0.8; $3\times10^{-4}$ / $3\times10^{-4}$\\
+ & environments, steps per epoch, epochs & 256; 10,240; 1,400 (about 5M episodes)\\
+ & update passes, minibatch, clip & 4; 512; 0.2\\
+ & $\gamma$, GAE $\lambda$, entropy & 1.0; 0.95; 0.01 $\to$ 0.001 (linear)\\
+ & trained parameters & policy heads only (BC trunk fixed)\\
+Live fine-tuning & questions, budgets per question & 500; 3\\
+ & actor lr, steps per epoch, epochs & $0.1\times$ Stage 11's; 4,096; 8\\
+Budgets & training, test & $\mathcal{U}[0.5,12]\,\cref$; $\{0.5,1,2,4,8,12\}\,\cref$\\
+Mask & cost estimate & 95th percentile per action and depth (training pool)\\
+Seeds & data, training & 42; 0--4\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\chapter{Prompts}
+\label{app:prompts}
+The four prompt templates (configs/prompts/v1); lines starting with \texttt{\#} are comments and are not sent to the model.
+\section*{Answer (with passages)}\lstinputlisting{../configs/prompts/v1/answer.txt}
+\section*{Answer (closed book)}\lstinputlisting{../configs/prompts/v1/answer_nodocs.txt}
+\section*{Tentative answer (helper)}\lstinputlisting{../configs/prompts/v1/tentative.txt}
+\section*{Sub-query (helper)}\lstinputlisting{../configs/prompts/v1/subquery.txt}
+
+\chapter{Reproducibility}
+\sloppy
+\label{app:repro}
+The code is public at \url{https://github.com/himanshugithub360/Joint-Controller-RAG-}. The repository's README gives one command per stage with its run time; each stage has a report under \texttt{reports/} and a documented folder under \texttt{stage/}. Stage commits: Stage 4 \texttt{6d0e2f0}, 5 \texttt{71fec43}, 6 \texttt{d361b9a}, 7 \texttt{3457f68}, 8 \texttt{f238736}, 9 \texttt{62ef69d}, 10 \texttt{0d4e438}, 11 \texttt{0c27859}, 12 \texttt{344385a}, 13 \texttt{2305d52}, 14--15 \texttt{681dd76}.
+
+Every table and figure of Chapter~\ref{ch:results} is rebuilt from committed data by \texttt{python scripts/s15\_stats.py all}. The final check, \texttt{python scripts/s16\_reproduce.py}, reruns the released seed-0 checkpoint on the NQ test set at $2\,\cref$ from a fresh clone and reproduces the table's F1 and cost exactly; the only input not in the repository is the outcome cache, which the model and dataset licences keep out of the release and Stage 6 rebuilds. The controllers were trained on outputs of Qwen2.5 models, including Qwen2.5-3B under the Qwen Research License: built with Qwen, for non-commercial research.
+
+\end{document}

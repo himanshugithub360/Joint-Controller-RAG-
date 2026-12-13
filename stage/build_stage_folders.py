@@ -188,6 +188,10 @@ FILES: dict[int, list[tuple[str, str]]] = {
         ("Makefile", "make data / tables / figures / report / all."),
         ("tests/test_stats.py", "AUC weights, t-intervals, bootstrap and Holm."),
     ],
+    16: [
+        ("scripts/s16_reproduce.py", "Final check: reruns a released checkpoint on one test set and budget and compares with the table."),
+        ("THIRD_PARTY.md", "Licences of every model, dataset and reused repository, and what this repository releases."),
+    ],
 }
 
 NO_HEADER = {".md", ".ipynb", ".json"}          # a comment would change what these files are

@@ -73,7 +73,7 @@ Weak = `1-step K=3 M` (3B, single-step), strong = `3-step K=3 L` (7B, three step
 
 ## Outputs
 
-- Tables (LaTeX, booktabs): `reports/stage15/tables/` - `ablations.tex`, `agents.tex`, `efficiency.tex`, `main_auc.tex`, `main_f1_budget.tex`, `search.tex`, `significance.tex`
+- Tables (LaTeX, booktabs): `reports/stage15/tables/` - `ablations.tex`, `agents.tex`, `efficiency.tex`, `hypotheses.tex`, `main_auc.tex`, `main_f1_budget.tex`, `search.tex`, `significance.tex`
 - Figures (PDF): `reports/stage15/figures/` - `e3_musique_hops.pdf`, `e4_ablations.pdf`, `f1_cost_in_domain.pdf`, `f1_cost_unseen.pdf`, `ppo_training.pdf`
 - Data: `reports/stage15/data/questions.parquet`, `seeds.parquet` (from Stage 14, by `s15_stats.py data`)
 

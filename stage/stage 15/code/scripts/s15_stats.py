@@ -112,6 +112,8 @@ def cmd_data(cfg) -> None:
     s = rows.groupby(key + ["seed", "budget"], sort=False)[val].mean().reset_index()
     d = out(cfg, "data")
     q.to_parquet(d / "questions.parquet", index=False, compression="zstd")
+    qm = pd.read_parquet(repo_path(cfg.paths.questions), columns=["qid", "dataset", "hops"])
+    qm[qm.dataset == "musique"][["qid", "hops"]].to_csv(d / "musique_hops.csv", index=False)   # H3 (clean checkout)
     s.to_parquet(d / "seeds.parquet", index=False, compression="zstd")
     meta = {"rows": int(len(rows)), "questions_rows": int(len(q)), "seed_rows": int(len(s)),
             "methods": sorted(rows.method.unique()), "groups": sorted(rows.group.unique())}
@@ -193,7 +195,8 @@ def tex_table(df: pd.DataFrame, cols, header, align: str, caption: str, label: s
     L = [f"\\begin{{{env}}}[t]", "\\centering", f"\\caption{{{caption}}}", f"\\label{{{label}}}", "\\small",
          f"\\begin{{tabular}}{{{align}}}", "\\toprule", " & ".join(header) + " \\\\", "\\midrule"]
     for _, r in df.iterrows():
-        if r.get("_rule", False):
+        rule = r.get("_rule", False)
+        if isinstance(rule, (bool, np.bool_)) and rule:     # NaN (rows without the flag) is not a rule
             L.append("\\midrule")
             continue
         L.append(" & ".join(str(r[c]) for c in cols) + " \\\\")
@@ -501,7 +504,7 @@ def hypotheses(cfg, q, s, res) -> list[str]:
     sd = d.assign(w=d.value * d.share).groupby("hops").w.sum()
     from scipy.stats import spearmanr
     rows = q[(q.view == "primary") & (q.method == OURS) & (q.dataset == "musique") & (q.budget == 4.0)]
-    hops = pd.read_parquet(repo_path(cfg.paths.questions), columns=["qid", "hops"]).set_index("qid").hops
+    hops = pd.read_csv(out(cfg, "data") / "musique_hops.csv").set_index("qid").hops
     rho, p = spearmanr(rows.qid.map(hops).astype(int), rows.searches)
     verdict = "supported" if rho > 0 and p < 0.05 else "not supported"
     L += [f"**H3 (E3, Objective 4) - spend rises with question difficulty: {verdict}.** At 4 x c_ref our controller "
@@ -530,6 +533,15 @@ def hypotheses(cfg, q, s, res) -> list[str]:
     return L
 
 
+def md_to_tex(x: str) -> str:
+    """One hypothesis paragraph (Markdown) as LaTeX, for the thesis (tables/hypotheses.tex)."""
+    import re
+    x = x.replace("%", r"\%").replace("&", r"\&").replace("_", r"\_")
+    x = x.replace("±", r"$\pm$").replace(r" x c\_ref", r" $\times c_{\mathrm{ref}}$").replace("rho", r"$\rho$")
+    x = x.replace(" - ", " -- ").replace(" < ", " $<$ ").replace(" > ", " $>$ ")
+    return re.sub(r"\*\*(.+?)\*\*", r"\\textbf{\1}", x)
+
+
 def cmd_report(cfg) -> None:
     q, s = load(cfg)
     res = build_tables(cfg, q, s)
@@ -545,7 +557,9 @@ def cmd_report(cfg) -> None:
          f"questions ({N_BOOT:,} resamples) on per-question AUC and on F1 at each budget, Holm-corrected across the "
          "seven test sets. The plan names hypotheses H1-H5 without stating them; they are read here from the thesis "
          "objectives and experiments E1-E5.", "", "## Hypotheses", ""]
-    L += [x + "\n" for x in hypotheses(cfg, q, s, res)]
+    hyp = hypotheses(cfg, q, s, res)
+    L += [x + "\n" for x in hyp]
+    (out(cfg, "tables") / "hypotheses.tex").write_text("\n\n".join(md_to_tex(x) for x in hyp) + "\n", encoding="utf-8")
     L += ["## Main result (test AUC, 95% CI over seeds)", "",
           "| Method | " + " | ".join(DS_NAME[d] for d in DS) + " | Mean |", "|" + "---|" * (len(DS) + 2)]
     for _, r in ct.iterrows():
