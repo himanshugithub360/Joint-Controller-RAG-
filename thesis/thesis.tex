@@ -74,7 +74,7 @@ A retrieval-augmented generation (RAG) system makes two costly choices for every
 
 To make training and evaluation exact, every path of a depth-three retrieval tree was answered by every model tier once and stored (an \emph{outcome cache} of 388,125 answers for 8,625 questions, built in 40.9 Kaggle GPU-hours). A simulator over this cache reproduces live runs on 99.2\% of episodes and yields the true oracle. The controller is trained by behaviour cloning on set-valued oracle labels, PPO-Lagrangian and live fine-tuning, and evaluated once, from frozen code and checkpoints, on seven held-out question-answering test sets at six budgets against twelve baselines, including the released Search-R1 agents.
 
-The oracle reaches an area under the F1--budget curve (AUC) of 0.556, while every method stays below 0.37: per-question joint decisions have large headroom. The learned controller (0.347) does not beat tuned heuristics such as confidence-based stopping (0.359), and its search depth follows the budget rather than question difficulty. Ablations locate a cause: without the 64 question-embedding features the controller generalises better on validation and reaches 0.364 on test. The thesis reports these results with confidence intervals and paired bootstrap tests, and releases the code, checkpoints and per-question results so that every number can be rebuilt.
+The oracle reaches an area under the F1--budget curve (AUC) of 0.556, while every method stays below 0.37: per-question joint decisions have large headroom. The learned controller (0.347) does not beat tuned heuristics such as confidence-based stopping (0.359), and its search depth follows the budget rather than question difficulty. Ablations locate a cause: without the 64 question-embedding features the controller generalises better on validation and reaches 0.364 on test. A confirmation run with fresh seeds, chosen on validation alone and tested once from a second freeze, reproduces this (0.364 $\pm$ 0.001): the corrected controller beats every heuristic baseline, significantly on two of seven test sets and never significantly worse. The thesis reports these results with confidence intervals and paired bootstrap tests, and releases the code, checkpoints and per-question results so that every number can be rebuilt.
 
 \tableofcontents
 \listoffigures
@@ -356,8 +356,33 @@ Tables~\ref{tab:efficiency} and~\ref{tab:search} report the cost side. The contr
 \T[\scriptsize]{agents}
 Search-R1's agents, run as released (Table~\ref{tab:agents}), reach, with the 7B models, the highest F1 of any method except the oracle, but spend about ten times $\cref$ per question (9.8--10.8), more than every test budget except the largest. An agent trained for accuracy alone is not usable at a fixed spending limit, which is the setting this thesis targets. The reproduced exact-match scores on NQ and HotpotQA are within eight points of the published ones: the 3B agents score slightly lower and the 7B GRPO agent higher, plausibly because of the lite profile's float16 inference and our evaluation sample.
 
+\section{Confirmation Run (Stage 17)}
+\label{sec:confirm}
+The variant without the question embedding was found among the test-set ablations, so it was confirmed in a separate run rather than promoted. It was retrained with five new seeds (5--9) by behaviour cloning only, as neither RL stage changed test AUC. Two further steps were tried on validation: averaging the five networks' action probabilities, and a per-budget bias on the stop and tier decisions (two numbers per test budget, from a $9\times9$ grid), which gives the controller the same per-budget tuning as the baselines. A rule written into the code before any test run kept a step only if it raised validation AUC, and the bias only if it also helped on a held-out half of the validation questions.
+
+\begin{table}[ht]
+\centering\small
+\caption{Confirmation run: validation decides, test is run once.}
+\label{tab:confirm}
+\begin{tabular}{lccc}
+\toprule
+Method & Val AUC & Test AUC & Over budget \\
+\midrule
+Stage 12 controller (reference) & 0.437 & 0.347 & 0.24\% \\
+No query embedding, seeds 5--9 (\textbf{chosen}) & 0.449 & \textbf{0.364} $\pm$ 0.001 & 0.29\% \\
+\quad + seed ensemble (rejected) & 0.447 & 0.365 & 0.31\% \\
+\quad + per-budget bias (rejected; held-out gain $-0.0035$) & 0.450 & 0.364 & 0.28\% \\
+\midrule
+B5 confidence stop & -- & 0.359 & 0.29\% \\
+B9 ours, tier fixed to L & -- & 0.366 & 1.96\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:confirm} gives the outcome. In a paired bootstrap over questions with Holm correction across the seven sets, the chosen controller is significantly better than confidence stopping on TriviaQA ($+0.013$) and MuSiQue ($+0.015$) and not significantly worse on any set, and significantly better than the Stage 12 controller on six of seven sets. The gain lies at the middle budget: at $4\,\cref$ it reaches 0.437 F1 against 0.412 for B5, and the two are level at the smallest and largest budgets. B9 with the large tier is 0.002 higher but overspends seven times as often. The rejected steps were level with the chosen one on test, as validation predicted: what separates the controller from the baselines is its inputs, not per-budget tuning.
+
 \section{Discussion}
-Three results stand out. First, the headroom is real: the oracle's AUC is half again that of every method, so per-question decisions about depth and tier could pay off. Second, the learned controller does not capture it on test: it ties tuned heuristics on validation and trails them on test, and it spends by budget rather than by difficulty. Third, the ablations point to why: the controller sees each question through features that identify it, and with a deterministic cache it learns the training questions rather than a transferable rule. Removing those features is enough to make the controller the strongest learned method. The practical lesson is that a cost controller for RAG should observe the question only through features that transfer---complexity, evidence quality, answer confidence---and that its training data should vary enough that memorisation does not pay.
+Three results stand out. First, the headroom is real: the oracle's AUC is half again that of every method, so per-question decisions about depth and tier could pay off. Second, the learned controller does not capture it on test: it ties tuned heuristics on validation and trails them on test, and it spends by budget rather than by difficulty. Third, the ablations point to why: the controller sees each question through features that identify it, and with a deterministic cache it learns the training questions rather than a transferable rule. Removing those features is enough to make the controller beat every heuristic baseline, which a separately frozen run with new seeds confirms (Section~\ref{sec:confirm}). The practical lesson is that a cost controller for RAG should observe the question only through features that transfer---complexity, evidence quality, answer confidence---and that its training data should vary enough that memorisation does not pay.
 
 % ------------------------------------------------------------------ 6
 \chapter{Threats to Validity}
@@ -391,12 +416,12 @@ Stage & Risk & What happened \\
 
 \paragraph{Construct validity.} Token F1 rewards partial overlap and can disagree with human judgement. The cost model prices measured GPU time on one hardware type; re-pricing with a second price table and with GPU-seconds changed the ranking little: confidence stopping stays the best non-oracle baseline and our controller 8th or 9th of ten, while the fixed three-step baseline moves most (7th to 3rd under size-band prices).
 
-\paragraph{Statistical validity.} Test samples are 500 questions per set (Bamboogle 125); intervals over five seeds and a paired bootstrap with Holm correction are reported for every main comparison. The improvement from removing the query embedding is supported by validation, but it is one finding and should be confirmed with retrained features.
+\paragraph{Statistical validity.} Test samples are 500 questions per set (Bamboogle 125); intervals over five seeds and a paired bootstrap with Holm correction are reported for every main comparison. The improvement from removing the query embedding is supported by validation and confirmed by a second frozen run with new seeds, but that run came after a first look at the test sets, and its margin over confidence stopping is small (0.005 AUC, significant on two of seven sets).
 
 % ------------------------------------------------------------------ 7
 \chapter{Conclusion and Future Work}
 \label{ch:concl}
-This thesis formulated joint retrieval and model routing for RAG as a budget-constrained POMDP, built an outcome cache that makes training and evaluation exact, and evaluated a single budget-conditioned controller against twelve baselines on seven held-out test sets. The oracle shows large headroom for per-question decisions. The controller respects the budget and serves every budget with one network, but it ties or trails tuned heuristics on test and its depth follows the budget rather than question difficulty. The ablations trace much of the gap to memorisation through question embeddings; without them the controller is the strongest learned method.
+This thesis formulated joint retrieval and model routing for RAG as a budget-constrained POMDP, built an outcome cache that makes training and evaluation exact, and evaluated a single budget-conditioned controller against twelve baselines on seven held-out test sets. The oracle shows large headroom for per-question decisions. The controller respects the budget and serves every budget with one network, but it ties or trails tuned heuristics on test and its depth follows the budget rather than question difficulty. The ablations trace much of the gap to memorisation through question embeddings; without them, in a confirmation run with new seeds and a separate freeze, the controller beats every heuristic baseline (0.364 against 0.359) while keeping to the budget.
 
 Future work: train with features that transfer across questions and with more varied training data; learn sub-query quality signals so that deeper retrieval pays off; use larger model tiers (the full profile, 3B / 7B / 32B); add a second retriever (BM25) and its outcome cache; and replace the fixed tree with open-ended agentic search.
 
@@ -464,7 +489,7 @@ The four prompt templates (configs/prompts/v1); lines starting with \texttt{\#} 
 \chapter{Reproducibility}
 \sloppy
 \label{app:repro}
-The code is public at \url{https://github.com/himanshugithub360/Joint-Controller-RAG-}. The repository's README gives one command per stage with its run time; each stage has a report under \texttt{reports/} and a documented folder under \texttt{stage/}. Stage commits: Stage 4 \texttt{6d0e2f0}, 5 \texttt{71fec43}, 6 \texttt{d361b9a}, 7 \texttt{3457f68}, 8 \texttt{f238736}, 9 \texttt{62ef69d}, 10 \texttt{0d4e438}, 11 \texttt{0c27859}, 12 \texttt{344385a}, 13 \texttt{2305d52}, 14--15 \texttt{681dd76}.
+The code is public at \url{https://github.com/himanshugithub360/Joint-Controller-RAG-}. The repository's README gives one command per stage with its run time; each stage has a report under \texttt{reports/} and a documented folder under \texttt{stage/}. Stage commits: Stage 4 \texttt{6d0e2f0}, 5 \texttt{71fec43}, 6 \texttt{d361b9a}, 7 \texttt{3457f68}, 8 \texttt{f238736}, 9 \texttt{62ef69d}, 10 \texttt{0d4e438}, 11 \texttt{0c27859}, 12 \texttt{344385a}, 13 \texttt{2305d52}, 14--15 \texttt{681dd76}, 16 \texttt{01ff34c}, 17 \texttt{38c8712}.
 
 Every table and figure of Chapter~\ref{ch:results} is rebuilt from committed data by \texttt{python scripts/s15\_stats.py all}. The final check, \texttt{python scripts/s16\_reproduce.py}, reruns the released seed-0 checkpoint on the NQ test set at $2\,\cref$ from a fresh clone and reproduces the table's F1 and cost exactly; the only input not in the repository is the outcome cache, which the model and dataset licences keep out of the release and Stage 6 rebuilds. The controllers were trained on outputs of Qwen2.5 models, including Qwen2.5-3B under the Qwen Research License: built with Qwen, for non-commercial research.
 
