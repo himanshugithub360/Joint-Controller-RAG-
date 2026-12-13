@@ -35,6 +35,7 @@ TITLES = {
     15: "Statistics, figures and tables",
     16: "Packaging, release and thesis writing",
     17: "Post-freeze improvement (no query embedding)",
+    18: "Value-model controller (post-freeze)",
 }
 
 # stage -> [(path in the repo, what the file does in this stage)]
@@ -195,6 +196,9 @@ FILES: dict[int, list[tuple[str, str]]] = {
     ],
     17: [
         ("scripts/s17_improve.py", "Retrains the controller without the question embedding (fresh seeds), tests the seed ensemble and per-budget bias on validation, freezes and runs the test sets once."),
+    ],
+    18: [
+        ("scripts/s18_value.py", "Outcome predictor and planner: predicts every reachable outcome from transferable features, plans within the budget; knobs on validation, one frozen test run."),
     ],
 }
 
