@@ -55,7 +55,7 @@ on, add a `GITHUB_TOKEN` secret if this repo is private, then run all cells.
 ```
 configs/              Hydra config, scale profiles, versioned prompt templates (configs/prompts/v1)
 envs/                 local conda env, Kaggle pip requirements
-src/budgetrag/        thesis code (data, retrieval, llm, eval, cache tree, cost now; env, features, controller next)
+src/budgetrag/        thesis code: data, retrieval, llm, cache, cost, env, features, controller, baselines, eval
 scripts/sNN_*.py      one entry script per stage
 kaggle/               notebooks and scripts that run on Kaggle GPUs
 tests/                pytest unit tests
@@ -63,6 +63,40 @@ data/splits/          frozen split ID lists (committed); everything else in data
 reports/              STAGE_N reports (thesis appendix material)
 third_party/          reused repos at pinned commits (fetched, not committed; see THIRD_PARTY.md)
 ```
+
+## Reproducing the thesis
+
+One command (or one round loop) per stage. Times are from this run's own logs on the hardware above;
+"Kaggle" steps run on a T4 x2 notebook (`bash kaggle/run_stage6.sh <round> "<shards>"`, job files published
+with `bash scripts/publish_jobs.sh <round>`), everything else on the workstation.
+
+| Stage | Command(s) | Where | Time |
+|---|---|---|---|
+| 0 | `python scripts/s00_check_env.py --label local`; `python scripts/s00_fetch_third_party.py`; `pytest` | both | ~30 min setup; Kaggle smoke test ~10 min |
+| 1 | `python scripts/s01_make_splits.py` | workstation | < 1 min (after the FlashRAG download) |
+| 2 | `python third_party/Search-R1/scripts/download.py --save_path data/wiki18`; `python scripts/s02_build_retrieval_cache.py` | workstation | download (60 GB) + 39 min retrieval pass |
+| 3 | `python scripts/s03_build_prompts.py`; Kaggle `kaggle/stage3.ipynb`; `python scripts/s03_score.py` | both | ~25 min on Kaggle |
+| 4 | `python scripts/s04_pilot.py round 1..3` (Kaggle between rounds); `... report` | both | 2.8 GPU-h + 17 min retrieval |
+| 5 | `python scripts/s05_cost.py fit`; `... report` | workstation | < 1 min |
+| 6 | `python scripts/s06_cache.py round 1..3` (Kaggle between rounds); `... build` | both | 40.9 GPU-h (two Kaggle weeks) + 79 min retrieval |
+| 7 | `python scripts/s07_sim.py oracle`; `python scripts/s07_gate.py plan / round 1..3 / compare`; `python scripts/s07_sim.py report` | both | minutes + 0.6 GPU-h gate |
+| 8 | `python scripts/s08_features.py export`; Kaggle `bash kaggle/run_stage8.sh`; `... classifier / embed / build / check` | both | 2.3 GPU-h classifier; features 50 s |
+| 9 | `pytest tests/test_controller.py` | workstation | seconds |
+| 10 | `python scripts/s10_bc.py data`; `... train`; `... report` | workstation | ~90 s per seed |
+| 11 | `python scripts/s11_ppo.py run --seed=<s> --tag=final`; `... report` | workstation | ~3.8 h per seed (CPU, five in parallel) |
+| 12 | `python scripts/s12_live.py round 1..3` (Kaggle); `... build`; `... finetune --seed=<s>`; `... report` | both | 3.2 GPU-h + minutes |
+| 13 | `python scripts/s13_baselines.py cache`; `... ours --variant=<v> --seed=<s>`; `python scripts/s13_agents.py round 1..5` (Kaggle); `... finish`; `python scripts/s13_baselines.py report` | both | 4 min cache baselines; ~2 min per B9/B10 run; 2.1 GPU-h agents |
+| 14 | `python scripts/s14_eval.py train --variant=<v> --seed=<s>` (70 runs); `... ppo --variant=<v> --seed=<s>` (10 runs); `... freeze`; `... test --group=main/variants/ppo/recost`; `... traces`; `... report` | workstation (+ Kaggle for B12) | ~2-4 min per BC variant; ~3.8 h per PPO variant; ~3 min per test group |
+| 15 | `python scripts/s15_stats.py data`; `python scripts/s15_stats.py all` (or `make all`) | workstation | ~2 min + ~3 min |
+| 16 | `python scripts/s16_reproduce.py cache.out=<rebuilt cache>` | workstation | < 1 min |
+
+The final check of Stage 16 reproduces one main-table cell (NQ, budget 2 x c_ref, seed 0) from the released
+checkpoint; everything it needs is in the repository except the outcome cache, which is not released (see
+[THIRD_PARTY.md](THIRD_PARTY.md)) and is rebuilt by Stage 6.
+
+**Licences.** The controller checkpoints were trained on outputs of Qwen2.5 models, including Qwen2.5-3B under
+the Qwen Research License: **Built with Qwen**, for non-commercial research use. Datasets and the other models
+are listed with their licences in [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ## Stages
 
