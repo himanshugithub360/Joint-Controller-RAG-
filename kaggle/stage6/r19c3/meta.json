@@ -1,0 +1,45 @@
+{
+  "stage": 6,
+  "round": 3,
+  "profile": "lite",
+  "prompt_version": "v1",
+  "git_hash": "150d08e3ccf6ac985b38b663a92168e1a0196af1",
+  "tokenizer": "Qwen/Qwen2.5-7B-Instruct",
+  "n_jobs": 88008,
+  "jobs_per_tier": {
+    "H": 22002,
+    "S": 22002,
+    "M": 22002,
+    "L": 22002
+  },
+  "run_tiers": [
+    "H",
+    "S",
+    "M",
+    "L"
+  ],
+  "models": {
+    "H": "Qwen/Qwen2.5-1.5B-Instruct",
+    "S": "Qwen/Qwen2.5-0.5B-Instruct",
+    "M": "Qwen/Qwen2.5-3B-Instruct",
+    "L": "Qwen/Qwen2.5-7B-Instruct"
+  },
+  "tensor_parallel": {
+    "H": 1,
+    "S": 1,
+    "M": 1,
+    "L": 2
+  },
+  "dtype": "float16",
+  "max_model_len": 4096,
+  "seed": 0,
+  "gpu_memory_utilization": 0.9,
+  "batch_size": 256,
+  "shards": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ]
+}
