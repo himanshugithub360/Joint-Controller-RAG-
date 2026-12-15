@@ -35,5 +35,6 @@ and `src/budgetrag/env/sim.py`) show their current version in their first stage.
 | [16](stage%2016/README.md) | Release and thesis | done, review pending | Fresh clone reproduces NQ 2x c_ref seed 0 exactly; thesis draft |
 | [17](stage%2017/README.md) | Post-freeze improvement | done (after freeze) | No query embedding: test AUC 0.364 > best baseline 0.359 |
 | [18](stage%2018/README.md) | Value-model controller | negative result (after freeze) | Val 0.445 < 0.449, not adopted; test 0.366, level with Stage 17 |
+| [19](stage%2019/README.md) | Twice the training data | done, adopted (after freeze) | 10k training questions: val 0.451 > 0.449, adopted; test 0.366 vs Stage 17 0.364, B5 0.359 |
 
 Full reports: `reports/STAGE_N_REPORT.md`. Plan: the project plan doc.

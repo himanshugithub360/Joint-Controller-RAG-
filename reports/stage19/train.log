@@ -1,0 +1,66 @@
+no_query seed 10: net shared, 64 dropped columns, mask reports\stage6\mask_costs.json, budgets [0.5, 1.0, 2.0, 4.0, 8.0, 12.0], 1,500,500 labelled states
+  seed 10 epoch  1: loss 0.3075 acc 0.880 | val AUC 0.4482 acc nan
+  seed 10 epoch  2: loss 0.3004 acc 0.883 | val AUC 0.4471 acc nan
+  seed 10 epoch  3: loss 0.2987 acc 0.884 | val AUC 0.4461 acc nan
+  seed 10 epoch  4: loss 0.2975 acc 0.884 | val AUC 0.4515 acc nan
+  seed 10 epoch  5: loss 0.2963 acc 0.884 | val AUC 0.4496 acc nan
+  seed 10 epoch  6: loss 0.2954 acc 0.884 | val AUC 0.4489 acc nan
+  seed 10 epoch  7: loss 0.2946 acc 0.885 | val AUC 0.4491 acc nan
+  seed 10 epoch  8: loss 0.2937 acc 0.885 | val AUC 0.4494 acc nan
+  seed 10 epoch  9: loss 0.2930 acc 0.885 | val AUC 0.4484 acc nan
+  seed 10: no better validation AUC for 5 epochs, stopping after epoch 9
+no_query seed 10: best epoch 4, val AUC 0.4515 (hard 0.4506), over 0.0043, 193 s
+no_query seed 11: net shared, 64 dropped columns, mask reports\stage6\mask_costs.json, budgets [0.5, 1.0, 2.0, 4.0, 8.0, 12.0], 1,500,500 labelled states
+  seed 11 epoch  1: loss 0.3076 acc 0.880 | val AUC 0.4469 acc nan
+  seed 11 epoch  2: loss 0.3003 acc 0.883 | val AUC 0.4479 acc nan
+  seed 11 epoch  3: loss 0.2986 acc 0.884 | val AUC 0.4518 acc nan
+  seed 11 epoch  4: loss 0.2973 acc 0.884 | val AUC 0.4484 acc nan
+  seed 11 epoch  5: loss 0.2963 acc 0.884 | val AUC 0.4480 acc nan
+  seed 11 epoch  6: loss 0.2954 acc 0.884 | val AUC 0.4489 acc nan
+  seed 11 epoch  7: loss 0.2945 acc 0.884 | val AUC 0.4492 acc nan
+  seed 11 epoch  8: loss 0.2936 acc 0.885 | val AUC 0.4479 acc nan
+  seed 11: no better validation AUC for 5 epochs, stopping after epoch 8
+no_query seed 11: best epoch 3, val AUC 0.4518 (hard 0.4509), over 0.0043, 168 s
+no_query seed 12: net shared, 64 dropped columns, mask reports\stage6\mask_costs.json, budgets [0.5, 1.0, 2.0, 4.0, 8.0, 12.0], 1,500,500 labelled states
+  seed 12 epoch  1: loss 0.3076 acc 0.880 | val AUC 0.4445 acc nan
+  seed 12 epoch  2: loss 0.3004 acc 0.883 | val AUC 0.4474 acc nan
+  seed 12 epoch  3: loss 0.2986 acc 0.884 | val AUC 0.4475 acc nan
+  seed 12 epoch  4: loss 0.2975 acc 0.884 | val AUC 0.4491 acc nan
+  seed 12 epoch  5: loss 0.2964 acc 0.884 | val AUC 0.4453 acc nan
+  seed 12 epoch  6: loss 0.2954 acc 0.884 | val AUC 0.4485 acc nan
+  seed 12 epoch  7: loss 0.2945 acc 0.885 | val AUC 0.4516 acc nan
+  seed 12 epoch  8: loss 0.2937 acc 0.885 | val AUC 0.4496 acc nan
+  seed 12 epoch  9: loss 0.2930 acc 0.885 | val AUC 0.4476 acc nan
+  seed 12 epoch 10: loss 0.2922 acc 0.885 | val AUC 0.4482 acc nan
+  seed 12 epoch 11: loss 0.2913 acc 0.885 | val AUC 0.4507 acc nan
+  seed 12 epoch 12: loss 0.2907 acc 0.886 | val AUC 0.4478 acc nan
+  seed 12: no better validation AUC for 5 epochs, stopping after epoch 12
+no_query seed 12: best epoch 7, val AUC 0.4516 (hard 0.4507), over 0.0040, 247 s
+no_query seed 13: net shared, 64 dropped columns, mask reports\stage6\mask_costs.json, budgets [0.5, 1.0, 2.0, 4.0, 8.0, 12.0], 1,500,500 labelled states
+  seed 13 epoch  1: loss 0.3076 acc 0.880 | val AUC 0.4464 acc nan
+  seed 13 epoch  2: loss 0.3004 acc 0.883 | val AUC 0.4486 acc nan
+  seed 13 epoch  3: loss 0.2986 acc 0.884 | val AUC 0.4498 acc nan
+  seed 13 epoch  4: loss 0.2972 acc 0.884 | val AUC 0.4482 acc nan
+  seed 13 epoch  5: loss 0.2963 acc 0.884 | val AUC 0.4495 acc nan
+  seed 13 epoch  6: loss 0.2955 acc 0.884 | val AUC 0.4476 acc nan
+  seed 13 epoch  7: loss 0.2947 acc 0.885 | val AUC 0.4511 acc nan
+  seed 13 epoch  8: loss 0.2938 acc 0.885 | val AUC 0.4489 acc nan
+  seed 13 epoch  9: loss 0.2930 acc 0.885 | val AUC 0.4503 acc nan
+  seed 13 epoch 10: loss 0.2922 acc 0.885 | val AUC 0.4474 acc nan
+  seed 13 epoch 11: loss 0.2915 acc 0.885 | val AUC 0.4457 acc nan
+  seed 13 epoch 12: loss 0.2906 acc 0.886 | val AUC 0.4433 acc nan
+  seed 13: no better validation AUC for 5 epochs, stopping after epoch 12
+no_query seed 13: best epoch 7, val AUC 0.4511 (hard 0.4502), over 0.0040, 246 s
+no_query seed 14: net shared, 64 dropped columns, mask reports\stage6\mask_costs.json, budgets [0.5, 1.0, 2.0, 4.0, 8.0, 12.0], 1,500,500 labelled states
+  seed 14 epoch  1: loss 0.3074 acc 0.880 | val AUC 0.4459 acc nan
+  seed 14 epoch  2: loss 0.3002 acc 0.883 | val AUC 0.4468 acc nan
+  seed 14 epoch  3: loss 0.2986 acc 0.884 | val AUC 0.4467 acc nan
+  seed 14 epoch  4: loss 0.2973 acc 0.884 | val AUC 0.4469 acc nan
+  seed 14 epoch  5: loss 0.2962 acc 0.884 | val AUC 0.4506 acc nan
+  seed 14 epoch  6: loss 0.2954 acc 0.884 | val AUC 0.4501 acc nan
+  seed 14 epoch  7: loss 0.2946 acc 0.885 | val AUC 0.4473 acc nan
+  seed 14 epoch  8: loss 0.2938 acc 0.885 | val AUC 0.4463 acc nan
+  seed 14 epoch  9: loss 0.2930 acc 0.885 | val AUC 0.4477 acc nan
+  seed 14 epoch 10: loss 0.2922 acc 0.885 | val AUC 0.4481 acc nan
+  seed 14: no better validation AUC for 5 epochs, stopping after epoch 10
+no_query seed 14: best epoch 5, val AUC 0.4506 (hard 0.4497), over 0.0040, 206 s

@@ -74,7 +74,7 @@ A retrieval-augmented generation (RAG) system makes two costly choices for every
 
 To make training and evaluation exact, every path of a depth-three retrieval tree was answered by every model tier once and stored (an \emph{outcome cache} of 388,125 answers for 8,625 questions, built in 40.9 Kaggle GPU-hours). A simulator over this cache reproduces live runs on 99.2\% of episodes and yields the true oracle. The controller is trained by behaviour cloning on set-valued oracle labels, PPO-Lagrangian and live fine-tuning, and evaluated once, from frozen code and checkpoints, on seven held-out question-answering test sets at six budgets against twelve baselines, including the released Search-R1 agents.
 
-The oracle reaches an area under the F1--budget curve (AUC) of 0.556, while every method stays below 0.37: per-question joint decisions have large headroom. The learned controller (0.347) does not beat tuned heuristics such as confidence-based stopping (0.359), and its search depth follows the budget rather than question difficulty. Ablations locate a cause: without the 64 question-embedding features the controller generalises better on validation and reaches 0.364 on test. A confirmation run with fresh seeds, chosen on validation alone and tested once from a second freeze, reproduces this (0.364 $\pm$ 0.001): the corrected controller beats every heuristic baseline, significantly on two of seven test sets and never significantly worse. The thesis reports these results with confidence intervals and paired bootstrap tests, and releases the code, checkpoints and per-question results so that every number can be rebuilt.
+The oracle reaches an area under the F1--budget curve (AUC) of 0.556, while every method stays below 0.37: per-question joint decisions have large headroom. The learned controller (0.347) does not beat tuned heuristics such as confidence-based stopping (0.359), and its search depth follows the budget rather than question difficulty. Ablations locate a cause: without the 64 question-embedding features the controller generalises better on validation and reaches 0.364 on test. A confirmation run with fresh seeds, chosen on validation alone and tested once from a second freeze, reproduces this (0.364 $\pm$ 0.001): the corrected controller beats every heuristic baseline, significantly on two of seven test sets and never significantly worse. Doubling the training questions to 10,000 raises this slightly (0.366, adopted on validation). The thesis reports these results with confidence intervals and paired bootstrap tests, and releases the code, checkpoints and per-question results so that every number can be rebuilt.
 
 \tableofcontents
 \listoffigures
@@ -387,6 +387,29 @@ Because the cache stores the outcome of every path and tier, a controller can al
 
 The planner reached a validation AUC of 0.445 (five seeds), below Stage~17's 0.449, so it was not adopted. Its single test run gave 0.366 $\pm$ 0.002, level with Stage~17 (no test set significantly different) and above confidence stopping on Bamboogle and MuSiQue. The predictor explains little of the variance in F1 (squared error 0.177 against 0.212 for a constant prediction): from features that transfer across questions, whether an answer will be right is hard to predict. This is the limit shared by imitation, reinforcement learning and planning here, and it is why every method sits near 0.36 while the oracle reaches 0.556; the planner, uncertain, answers with the large tier 87\% of the time.
 
+\section{Twice the Training Data (Stage 19)}
+\label{sec:moredata}
+All controllers so far learned from the same 5,000 training questions. Since correctness is hard to predict from transferable features, more examples are the most direct remedy, so 5,000 further NQ and HotpotQA training questions were added: the next slice of the Stage~1 permutation, which overlaps no earlier split. Their outcome cache was built exactly as before (three Kaggle rounds, 225,000 answers, 30.8 GPU-hours), and its outcome profile matches the validation split's (best reachable F1 0.754 against 0.748). Each new question received 20 budgets and set-valued oracle labels, appended to the Stage~10 labels (1.5 million labelled states in all). The Stage~17 controller was then retrained unchanged on the 10,000 questions with fresh seeds (10--14), under a rule fixed before testing: adopt only if its mean validation AUC exceeds Stage~17's.
+
+\begin{table}[ht]
+\centering\small
+\caption{Twice the training data: validation decides, test is run once.}
+\label{tab:moredata}
+\begin{tabular}{lccc}
+\toprule
+Method & Val AUC & Test AUC & Over budget \\
+\midrule
+Stage 17, 5,000 questions & 0.449 & 0.364 $\pm$ 0.001 & 0.29\% \\
+Stage 19, 10,000 questions (\textbf{adopted}) & \textbf{0.451} & \textbf{0.366} $\pm$ 0.0003 & 0.31\% \\
+\midrule
+B5 confidence stop & -- & 0.359 & 0.29\% \\
+B9 ours, tier fixed to L & -- & 0.366 & 1.96\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every new seed scored above Stage~17 on validation (0.4506--0.4518 against a mean of 0.4489), so the larger training set was adopted. On test (Table~\ref{tab:moredata}) it is higher than Stage~17 on four sets, level on MuSiQue and slightly lower on two, with no difference significant after Holm correction; against confidence stopping it remains significantly better on TriviaQA ($+0.015$) and MuSiQue ($+0.015$) and not significantly worse on any set. The gain lies at the large budgets (at $8\,\cref$, 0.453 F1 against 0.449), where the controller decides whether a further search pays. Doubling the data thus helps consistently but little, at a high cost in GPU time; with the Stage~18 result, this points to the observation (what the controller can know before answering), not the amount of data or the learning method, as the limit.
+
 \section{Discussion}
 Three results stand out. First, the headroom is real: the oracle's AUC is half again that of every method, so per-question decisions about depth and tier could pay off. Second, the learned controller does not capture it on test: it ties tuned heuristics on validation and trails them on test, and it spends by budget rather than by difficulty. Third, the ablations point to why: the controller sees each question through features that identify it, and with a deterministic cache it learns the training questions rather than a transferable rule. Removing those features is enough to make the controller beat every heuristic baseline, which a separately frozen run with new seeds confirms (Section~\ref{sec:confirm}). The practical lesson is that a cost controller for RAG should observe the question only through features that transfer---complexity, evidence quality, answer confidence---and that its training data should vary enough that memorisation does not pay.
 
@@ -422,14 +445,14 @@ Stage & Risk & What happened \\
 
 \paragraph{Construct validity.} Token F1 rewards partial overlap and can disagree with human judgement. The cost model prices measured GPU time on one hardware type; re-pricing with a second price table and with GPU-seconds changed the ranking little: confidence stopping stays the best non-oracle baseline and our controller 8th or 9th of ten, while the fixed three-step baseline moves most (7th to 3rd under size-band prices).
 
-\paragraph{Statistical validity.} Test samples are 500 questions per set (Bamboogle 125); intervals over five seeds and a paired bootstrap with Holm correction are reported for every main comparison. The improvement from removing the query embedding is supported by validation and confirmed by a second frozen run with new seeds, but that run came after a first look at the test sets, and its margin over confidence stopping is small (0.005 AUC, significant on two of seven sets).
+\paragraph{Statistical validity.} Test samples are 500 questions per set (Bamboogle 125); intervals over five seeds and a paired bootstrap with Holm correction are reported for every main comparison. The improvement from removing the query embedding is supported by validation and confirmed by a second frozen run with new seeds, but that run came after a first look at the test sets, and its margin over confidence stopping is small (0.005 AUC, significant on two of seven sets). The Stage 19 gain over Stage 17 (0.0014 AUC) is supported by every validation seed but is not significant on any single test set.
 
 % ------------------------------------------------------------------ 7
 \chapter{Conclusion and Future Work}
 \label{ch:concl}
 This thesis formulated joint retrieval and model routing for RAG as a budget-constrained POMDP, built an outcome cache that makes training and evaluation exact, and evaluated a single budget-conditioned controller against twelve baselines on seven held-out test sets. The oracle shows large headroom for per-question decisions. The controller respects the budget and serves every budget with one network, but it ties or trails tuned heuristics on test and its depth follows the budget rather than question difficulty. The ablations trace much of the gap to memorisation through question embeddings; without them, in a confirmation run with new seeds and a separate freeze, the controller beats every heuristic baseline (0.364 against 0.359) while keeping to the budget.
 
-A value-model controller that plans with predicted outcomes (Stage 18) matched but did not improve on the confirmed controller, because answer correctness is hard to predict from features that transfer. Future work: train with more varied training data and with features that predict correctness better; learn sub-query quality signals so that deeper retrieval pays off; use larger model tiers (the full profile, 3B / 7B / 32B); add a second retriever (BM25) and its outcome cache; and replace the fixed tree with open-ended agentic search.
+A value-model controller that plans with predicted outcomes (Stage 18) matched but did not improve on the confirmed controller, because answer correctness is hard to predict from features that transfer. Doubling the training questions (Stage 19) gave a small, consistent gain (0.366 on test) at 31 GPU-hours, so more data of the same kind has a low return. Future work: train on more varied datasets and with features that predict correctness better; learn sub-query quality signals so that deeper retrieval pays off; use larger model tiers (the full profile, 3B / 7B / 32B); add a second retriever (BM25) and its outcome cache; and replace the fixed tree with open-ended agentic search.
 
 % ------------------------------------------------------------------ references
 \begin{thebibliography}{99}

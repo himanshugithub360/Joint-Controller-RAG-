@@ -1,0 +1,10 @@
+{
+ "train_pool2_questions": 5000,
+ "draws": 20,
+ "label_seed": 19,
+ "states_train_pool": 744862,
+ "states_train_pool2": 755638,
+ "states_total": 1500500,
+ "mean_set_size_new": 2.607014205214666,
+ "seconds": 16.3
+}

@@ -36,6 +36,7 @@ TITLES = {
     16: "Packaging, release and thesis writing",
     17: "Post-freeze improvement (no query embedding)",
     18: "Value-model controller (post-freeze)",
+    19: "Twice the training data (post-freeze)",
 }
 
 # stage -> [(path in the repo, what the file does in this stage)]
@@ -199,6 +200,12 @@ FILES: dict[int, list[tuple[str, str]]] = {
     ],
     18: [
         ("scripts/s18_value.py", "Outcome predictor and planner: predicts every reachable outcome from transferable features, plans within the budget; knobs on validation, one frozen test run."),
+    ],
+    19: [
+        ("scripts/s19_data.py", "5,000 new NQ + HotpotQA training questions (train_pool2): split, root search, embeddings, complexity, then the Stage 6 rounds and cache build pointed at data/stage19/."),
+        ("kaggle/stage19/drive.sh", "Runs the three Kaggle cache rounds end to end (push, poll, download, unpack) with the local sub-query searches in between, then builds the cache."),
+        ("kaggle/stage19/make_kernel.py", "Writes the Kaggle notebook and kernel metadata for one Stage 19 cache session."),
+        ("scripts/s19_train.py", "Oracle labels for the new questions joined to Stage 10's, retrains the Stage 17 controller on 10,000 questions (seeds 10-14), decides on validation, freezes and runs the test sets once."),
     ],
 }
 
